@@ -14,8 +14,7 @@ function getSafeBaseUrl(): string {
 export const BASE_URL = getSafeBaseUrl();
 
 export const CATEGORY_LABELS = {
-  SMARTPHONE: "Phones",
-  TABLET: "Tablets",
+  MOBILE_DEVICES: "Mobile Devices",
   SMARTWATCH: "Smartwatches",
   LAPTOP: "Laptops",
   EARBUDS: "Earbuds",

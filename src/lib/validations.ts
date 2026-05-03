@@ -10,7 +10,7 @@ export const deviceSchema = z.object({
   name: z.string().min(2),
   slug: z.string().min(2),
   brandId: z.string().min(1),
-  category: z.nativeEnum(Category).default(Category.SMARTPHONE),
+  category: z.nativeEnum(Category).default(Category.MOBILE_DEVICES),
   price: z.number().int().nonnegative().nullable().optional(),
   images: z.array(z.string()).default([]),
   mainImage: z.string().nullable().optional(),

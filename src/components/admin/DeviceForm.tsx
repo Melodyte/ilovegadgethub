@@ -43,7 +43,7 @@ function inferInitial(device: Device | undefined, firstBrandId: string): FormSta
     name: device?.name || "",
     slug: device?.slug || "",
     brandId: device?.brandId || firstBrandId,
-    category: device?.category || Category.SMARTPHONE,
+    category: device?.category || Category.MOBILE_DEVICES,
     price: typeof device?.price === "number" ? String(device.price) : "",
     mainImage: device?.mainImage || "",
     imagesCsv: device?.images?.join(", ") || "",
@@ -191,4 +191,3 @@ export function DeviceForm({ mode, brands, device }: DeviceFormProps) {
     </form>
   );
 }
-

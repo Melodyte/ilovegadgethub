@@ -10,11 +10,8 @@ import { SearchBar } from "@/components/search/SearchBar";
 
 const PAGE_SIZE = 24;
 const CATEGORY_ORDER: Category[] = [
-  Category.SMARTPHONE,
+  Category.MOBILE_DEVICES,
   Category.SMARTWATCH,
-  Category.TABLET,
-  Category.EARBUDS,
-  Category.ACCESSORY,
 ];
 
 const brandPageDeviceSelect = {
@@ -28,16 +25,10 @@ type BrandPageDevice = Prisma.DeviceGetPayload<{ select: typeof brandPageDeviceS
 
 function categoryLabel(category: Category) {
   switch (category) {
-    case Category.SMARTPHONE:
-      return "Phones";
+    case Category.MOBILE_DEVICES:
+      return "Mobile Devices";
     case Category.SMARTWATCH:
       return "Watches";
-    case Category.TABLET:
-      return "Tablets";
-    case Category.EARBUDS:
-      return "Buds";
-    case Category.ACCESSORY:
-      return "Accessories";
     default:
       return "Other";
   }
