@@ -411,6 +411,7 @@ model Comparison {
 }
 
 enum Category {
+  MOBILE_DEVICES
   SMARTPHONE
   TABLET
   SMARTWATCH
