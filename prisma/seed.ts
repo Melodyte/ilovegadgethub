@@ -75,6 +75,7 @@ async function main() {
   );
 
   const deviceTargets: Record<Category, number> = {
+    MOBILE_DEVICES: 1200,
     SMARTPHONE: 1000,
     TABLET: 200,
     SMARTWATCH: 100,
