@@ -1,0 +1,72 @@
+[
+  {
+    "slug": "vivo-t5-pro-14599",
+    "mainImage": "https://fdn2.gsmarena.com/vv/bigpic/vivo-t5-pro.jpg",
+    "images": [
+      "https://fdn2.gsmarena.com/vv/bigpic/vivo-t5-pro.jpg"
+    ]
+  },
+  {
+    "slug": "vivo-x300-ultra",
+    "mainImage": "https://fdn2.gsmarena.com/vv/bigpic/vivo-x300-ultra.jpg",
+    "images": [
+      "https://fdn2.gsmarena.com/vv/bigpic/vivo-x300-ultra.jpg"
+    ]
+  },
+  {
+    "slug": "vivo-y500s-14631",
+    "mainImage": "https://fdn2.gsmarena.com/vv/bigpic/vivo-y500i.jpg",
+    "images": [
+      "https://fdn2.gsmarena.com/vv/bigpic/vivo-y500i.jpg"
+    ]
+  },
+  {
+    "slug": "vivo-y6-14632",
+    "mainImage": "https://fdn2.gsmarena.com/vv/bigpic/vivo-y500i.jpg",
+    "images": [
+      "https://fdn2.gsmarena.com/vv/bigpic/vivo-y500i.jpg"
+    ]
+  },
+  {
+    "slug": "vivo-y60-14633",
+    "mainImage": "https://fdn2.gsmarena.com/vv/bigpic/vivo-y60.jpg",
+    "images": [
+      "https://fdn2.gsmarena.com/vv/bigpic/vivo-y60.jpg"
+    ]
+  },
+  {
+    "slug": "vivo-y600-pro-14634",
+    "mainImage": "https://fdn2.gsmarena.com/vv/bigpic/vivo-y600-pro-.jpg",
+    "images": [
+      "https://fdn2.gsmarena.com/vv/bigpic/vivo-y600-pro-.jpg"
+    ]
+  },
+  {
+    "slug": "vivo-xplay6",
+    "mainImage": "/images/devices/vivo/generic-device.svg",
+    "images": [
+      "/images/devices/vivo/generic-device.svg"
+    ]
+  },
+  {
+    "slug": "vivo-y65",
+    "mainImage": "/images/devices/vivo/generic-device.svg",
+    "images": [
+      "/images/devices/vivo/generic-device.svg"
+    ]
+  },
+  {
+    "slug": "vivo-y67",
+    "mainImage": "/images/devices/vivo/generic-device.svg",
+    "images": [
+      "/images/devices/vivo/generic-device.svg"
+    ]
+  },
+  {
+    "slug": "vivo-y69",
+    "mainImage": "/images/devices/vivo/generic-device.svg",
+    "images": [
+      "/images/devices/vivo/generic-device.svg"
+    ]
+  }
+]

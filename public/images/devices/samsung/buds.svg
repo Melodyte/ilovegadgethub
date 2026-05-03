@@ -1,0 +1,27 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="96" y1="52" x2="416" y2="452" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0F172A"/>
+      <stop offset="1" stop-color="#020617"/>
+    </linearGradient>
+    <linearGradient id="shell" x1="140" y1="120" x2="376" y2="392" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E2E8F0"/>
+      <stop offset="1" stop-color="#94A3B8"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="176" y1="168" x2="336" y2="344" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#38BDF8"/>
+      <stop offset="1" stop-color="#8B5CF6"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="48" fill="url(#bg)"/>
+  <path d="M154 182C154 153.833 176.833 131 205 131H307C335.167 131 358 153.833 358 182V330C358 358.167 335.167 381 307 381H205C176.833 381 154 358.167 154 330V182Z" fill="url(#shell)"/>
+  <path d="M189 178C189 166.954 197.954 158 209 158H303C314.046 158 323 166.954 323 178V334C323 345.046 314.046 354 303 354H209C197.954 354 189 345.046 189 334V178Z" fill="#0F172A"/>
+  <path d="M222 210C222 198.954 230.954 190 242 190H270C281.046 190 290 198.954 290 210V262C290 273.046 281.046 282 270 282H242C230.954 282 222 273.046 222 262V210Z" fill="url(#accent)"/>
+  <circle cx="256" cy="236" r="28" fill="#0F172A"/>
+  <circle cx="256" cy="236" r="12" fill="#E2E8F0"/>
+  <circle cx="256" cy="236" r="5" fill="#38BDF8"/>
+  <path d="M142 346C142 327.222 157.222 312 176 312C194.778 312 210 327.222 210 346V365C210 383.778 194.778 399 176 399C157.222 399 142 383.778 142 365V346Z" fill="#E2E8F0"/>
+  <path d="M302 346C302 327.222 317.222 312 336 312C354.778 312 370 327.222 370 346V365C370 383.778 354.778 399 336 399C317.222 399 302 383.778 302 365V346Z" fill="#E2E8F0"/>
+  <path d="M189 345C189 335.059 197.059 327 207 327H305C314.941 327 323 335.059 323 345V356C323 365.941 314.941 374 305 374H207C197.059 374 189 365.941 189 356V345Z" fill="#CBD5E1"/>
+  <rect x="218" y="402" width="76" height="18" rx="9" fill="#38BDF8" fill-opacity="0.85"/>
+</svg>

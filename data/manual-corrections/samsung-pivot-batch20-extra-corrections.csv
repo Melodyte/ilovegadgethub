@@ -1,0 +1,67 @@
+action,deviceId,fieldKey,correctedValue,note
+accept,5949781e-8fb2-4467-b6f2-010c31e54856,announced_date,2022-01-03,Samsung S21 FE official announcement
+accept,5949781e-8fb2-4467-b6f2-010c31e54856,status,"Available. Released 2022, January 7",Samsung S21 FE release timing
+accept,5949781e-8fb2-4467-b6f2-010c31e54856,display_size_in,6.4,Samsung S21 FE display size
+accept,5949781e-8fb2-4467-b6f2-010c31e54856,display_resolution,1080x2400,Samsung S21 FE FHD+ resolution
+accept,5949781e-8fb2-4467-b6f2-010c31e54856,battery_mah,4500,Samsung S21 FE battery capacity
+accept,5949781e-8fb2-4467-b6f2-010c31e54856,chipset,Snapdragon 888 5G / Exynos 2100,Samsung S21 FE regional chipset variants
+accept,180555ca-4358-481d-bf0b-18996f3b6ee2,announced_date,2021-01-14,Samsung S21 series official announcement
+accept,180555ca-4358-481d-bf0b-18996f3b6ee2,status,"Available. Released 2021, January 29",Samsung S21 series release timing
+accept,180555ca-4358-481d-bf0b-18996f3b6ee2,display_size_in,6.2,Samsung S21 display size
+accept,180555ca-4358-481d-bf0b-18996f3b6ee2,display_resolution,1080x2400,Samsung S21 FHD+ resolution
+accept,180555ca-4358-481d-bf0b-18996f3b6ee2,battery_mah,4000,Samsung S21 battery capacity
+accept,180555ca-4358-481d-bf0b-18996f3b6ee2,chipset,Snapdragon 888 5G / Exynos 2100,Samsung S21 regional chipset variants
+accept,df5e41c4-122a-42d5-82e5-7cdc681a9493,announced_date,2021-01-14,Samsung S21 series official announcement
+accept,df5e41c4-122a-42d5-82e5-7cdc681a9493,status,"Available. Released 2021, January 29",Samsung S21 series release timing
+accept,df5e41c4-122a-42d5-82e5-7cdc681a9493,display_size_in,6.7,Samsung S21+ display size
+accept,df5e41c4-122a-42d5-82e5-7cdc681a9493,display_resolution,1080x2400,Samsung S21+ FHD+ resolution
+accept,df5e41c4-122a-42d5-82e5-7cdc681a9493,battery_mah,4800,Samsung S21+ battery capacity
+accept,df5e41c4-122a-42d5-82e5-7cdc681a9493,chipset,Snapdragon 888 5G / Exynos 2100,Samsung S21+ regional chipset variants
+accept,cmnnasw7n000ytywoil9gwvhb,announced_date,2021-01-14,Samsung S21 series official announcement
+accept,cmnnasw7n000ytywoil9gwvhb,status,"Available. Released 2021, January 29",Samsung S21 series release timing
+accept,cmnnasw7n000ytywoil9gwvhb,display_size_in,6.8,Samsung S21 Ultra display size
+accept,cmnnasw7n000ytywoil9gwvhb,display_resolution,1440x3200,Samsung S21 Ultra QHD+ resolution
+accept,cmnnasw7n000ytywoil9gwvhb,battery_mah,5000,Samsung S21 Ultra battery capacity
+accept,cmnnasw7n000ytywoil9gwvhb,chipset,Snapdragon 888 5G / Exynos 2100,Samsung S21 Ultra regional chipset variants
+accept,9ed4ce60-ff0b-4dfd-8484-c11014f86432,announced_date,2022-02-09,Samsung S22 series official announcement
+accept,9ed4ce60-ff0b-4dfd-8484-c11014f86432,status,"Available. Released 2022, February 25",Samsung S22 series release timing
+accept,9ed4ce60-ff0b-4dfd-8484-c11014f86432,display_size_in,6.1,Samsung S22 display size
+accept,9ed4ce60-ff0b-4dfd-8484-c11014f86432,display_resolution,1080x2340,Samsung S22 FHD+ resolution
+accept,9ed4ce60-ff0b-4dfd-8484-c11014f86432,battery_mah,3700,Samsung S22 battery capacity
+accept,9ed4ce60-ff0b-4dfd-8484-c11014f86432,chipset,Snapdragon 8 Gen 1 / Exynos 2200,Samsung S22 regional chipset variants
+accept,a40c1700-cac8-4f59-b171-32806aaf64fc,announced_date,2022-02-09,Samsung S22 series official announcement
+accept,a40c1700-cac8-4f59-b171-32806aaf64fc,status,"Available. Released 2022, February 25",Samsung S22 series release timing
+accept,a40c1700-cac8-4f59-b171-32806aaf64fc,display_size_in,6.6,Samsung S22+ display size
+accept,a40c1700-cac8-4f59-b171-32806aaf64fc,display_resolution,1080x2340,Samsung S22+ FHD+ resolution
+accept,a40c1700-cac8-4f59-b171-32806aaf64fc,battery_mah,4500,Samsung S22+ battery capacity
+accept,a40c1700-cac8-4f59-b171-32806aaf64fc,chipset,Snapdragon 8 Gen 1 / Exynos 2200,Samsung S22+ regional chipset variants
+accept,30dae4d1-7a7c-4e17-85cf-e2108bf970e1,announced_date,2022-02-09,Samsung S22 series official announcement
+accept,30dae4d1-7a7c-4e17-85cf-e2108bf970e1,status,"Available. Released 2022, February 25",Samsung S22 series release timing
+accept,30dae4d1-7a7c-4e17-85cf-e2108bf970e1,display_size_in,6.8,Samsung S22 Ultra display size
+accept,30dae4d1-7a7c-4e17-85cf-e2108bf970e1,display_resolution,1440x3088,Samsung S22 Ultra QHD+ resolution
+accept,30dae4d1-7a7c-4e17-85cf-e2108bf970e1,battery_mah,5000,Samsung S22 Ultra battery capacity
+accept,30dae4d1-7a7c-4e17-85cf-e2108bf970e1,chipset,Snapdragon 8 Gen 1 / Exynos 2200,Samsung S22 Ultra regional chipset variants
+accept,cmnn5c9bq000mtydoymq43xc0,announced_date,2023-12-11,Samsung Galaxy A15 5G announcement
+accept,cmnn5c9bq000mtydoymq43xc0,status,"Available. Released 2023, December 16",Samsung Galaxy A15 5G release timing
+accept,cmnn5c9bq000mtydoymq43xc0,display_size_in,6.5,Samsung Galaxy A15 5G display size
+accept,cmnn5c9bq000mtydoymq43xc0,display_resolution,1080x2340,Samsung Galaxy A15 5G FHD+ resolution
+accept,cmnn5c9bq000mtydoymq43xc0,battery_mah,5000,Samsung Galaxy A15 5G battery capacity
+accept,cmnn5c9bq000mtydoymq43xc0,chipset,Mediatek Dimensity 6100+,Samsung Galaxy A15 5G chipset
+accept,cmnn5c91f000ktydo39t4egh2,announced_date,2024-03-11,Samsung Galaxy A35 announcement
+accept,cmnn5c91f000ktydo39t4egh2,status,"Available. Released 2024, March 15",Samsung Galaxy A35 release timing
+accept,cmnn5c91f000ktydo39t4egh2,display_size_in,6.6,Samsung Galaxy A35 display size
+accept,cmnn5c91f000ktydo39t4egh2,display_resolution,1080x2340,Samsung Galaxy A35 FHD+ resolution
+accept,cmnn5c91f000ktydo39t4egh2,battery_mah,5000,Samsung Galaxy A35 battery capacity
+accept,cmnn5c91f000ktydo39t4egh2,chipset,Exynos 1380,Samsung Galaxy A35 chipset
+accept,cmnn5c8tz000itydoopeq0ghn,announced_date,2024-03-11,Samsung Galaxy A55 announcement
+accept,cmnn5c8tz000itydoopeq0ghn,status,"Available. Released 2024, March 15",Samsung Galaxy A55 release timing
+accept,cmnn5c8tz000itydoopeq0ghn,display_size_in,6.6,Samsung Galaxy A55 display size
+accept,cmnn5c8tz000itydoopeq0ghn,display_resolution,1080x2340,Samsung Galaxy A55 FHD+ resolution
+accept,cmnn5c8tz000itydoopeq0ghn,battery_mah,5000,Samsung Galaxy A55 battery capacity
+accept,cmnn5c8tz000itydoopeq0ghn,chipset,Exynos 1480,Samsung Galaxy A55 chipset
+accept,cmnn5c80x000atydo0daqo9s4,announced_date,2024-07-10,Samsung Galaxy Z Flip6 announcement
+accept,cmnn5c80x000atydo0daqo9s4,status,"Available. Released 2024, July 24",Samsung Galaxy Z Flip6 release timing
+accept,cmnn5c80x000atydo0daqo9s4,display_size_in,6.7,Samsung Galaxy Z Flip6 main display size
+accept,cmnn5c80x000atydo0daqo9s4,display_resolution,1080x2640,Samsung Galaxy Z Flip6 main display resolution
+accept,cmnn5c80x000atydo0daqo9s4,battery_mah,4000,Samsung Galaxy Z Flip6 battery capacity
+accept,cmnn5c80x000atydo0daqo9s4,chipset,Snapdragon 8 Gen 3 for Galaxy,Samsung Galaxy Z Flip6 chipset

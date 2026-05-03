@@ -1,0 +1,32 @@
+import { NextRequest } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { articleSchema } from "@/lib/validations";
+import { failure, success } from "@/lib/api-response";
+import { requireRole } from "@/lib/auth-guards";
+import { readTimeEstimate } from "@/lib/utils";
+
+export async function GET() {
+  const articles = await prisma.article.findMany({ include: { author: true }, orderBy: { publishedAt: "desc" }, take: 100 });
+  return success(articles);
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const user = await requireRole(["ADMIN", "EDITOR"]);
+    const body = await req.json();
+    const parsed = articleSchema.safeParse(body);
+    if (!parsed.success) return failure(400, { code: "BAD_REQUEST", message: "Invalid payload", details: parsed.error.flatten() });
+    const article = await prisma.article.create({
+      data: {
+        ...parsed.data,
+        authorId: user.id,
+        readTime: readTimeEstimate(parsed.data.content),
+        publishedAt: parsed.data.published ? new Date() : null,
+      },
+    });
+    return success(article);
+  } catch {
+    return failure(403, { code: "FORBIDDEN", message: "Editor/Admin required" });
+  }
+}
+

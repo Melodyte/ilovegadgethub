@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" role="img" aria-label="Xiaomi wearable placeholder">
+  <defs>
+    <linearGradient id="w" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#fff8f1"/>
+      <stop offset="100%" stop-color="#ffe5cc"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="900" fill="url(#w)"/>
+  <rect x="330" y="90" width="240" height="720" rx="120" fill="#1f2937"/>
+  <rect x="350" y="300" width="200" height="280" rx="44" fill="#0f172a"/>
+  <circle cx="450" cy="440" r="70" fill="#f97316" opacity="0.3"/>
+</svg>

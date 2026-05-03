@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+  .glass-panel {
+    @apply bg-white/60 backdrop-blur-2xl border border-white/50 shadow-xl shadow-slate-200/50 dark:bg-slate-900/50 dark:border-white/10 dark:shadow-2xl dark:shadow-black/50 transition-all duration-300;
+  }
+}
+
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-slate-50 text-slate-800 dark:bg-[#020617] dark:text-slate-200 overflow-x-hidden w-full;
+  background-image: 
+    radial-gradient(circle at 0% 0%, rgba(59, 130, 246, 0.05), transparent 40%),
+    radial-gradient(circle at 100% 0%, rgba(16, 185, 129, 0.05), transparent 40%),
+    radial-gradient(circle at 50% 100%, rgba(139, 92, 246, 0.05), transparent 40%);
+  background-attachment: fixed;
+}
+
+html {
+  @apply overflow-x-hidden w-full;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+.dark body {
+  background-image: 
+    radial-gradient(circle at 0% 0%, rgba(59, 130, 246, 0.1), transparent 40%),
+    radial-gradient(circle at 100% 0%, rgba(16, 185, 129, 0.1), transparent 40%),
+    radial-gradient(circle at 50% 100%, rgba(139, 92, 246, 0.1), transparent 40%);
+  background-attachment: fixed;
+}
+
+.container-page {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+
+/* Premium Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-300 rounded-full dark:bg-slate-700/60;
+}
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-slate-400 dark:bg-slate-600;
+}

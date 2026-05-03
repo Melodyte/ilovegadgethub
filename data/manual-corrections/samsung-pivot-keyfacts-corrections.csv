@@ -1,0 +1,37 @@
+action,deviceId,fieldKey,correctedValue,note
+accept,03a7fa8a-ee11-4286-ac05-1f238ddbffa6,display_size_in,6.2,Samsung S25 official display size
+accept,03a7fa8a-ee11-4286-ac05-1f238ddbffa6,display_resolution,1080x2340,Samsung S25 FHD+ resolution
+accept,03a7fa8a-ee11-4286-ac05-1f238ddbffa6,battery_mah,4000,Samsung S25 official battery capacity
+accept,03a7fa8a-ee11-4286-ac05-1f238ddbffa6,chipset,Snapdragon 8 Elite for Galaxy,Samsung S25 official chipset
+accept,4eb7f2fa-605e-4aba-a057-af8e98f3a726,display_size_in,6.8,Samsung S24 Ultra official display size
+accept,4eb7f2fa-605e-4aba-a057-af8e98f3a726,display_resolution,1440x3120,Samsung S24 Ultra QHD+ resolution
+accept,4eb7f2fa-605e-4aba-a057-af8e98f3a726,battery_mah,5000,Samsung S24 Ultra official battery capacity
+accept,4eb7f2fa-605e-4aba-a057-af8e98f3a726,chipset,Snapdragon 8 Gen 3 for Galaxy,Samsung S24 Ultra official chipset
+accept,c73f8730-2a9d-42f7-9413-b6ace30e3f96,display_size_in,6.7,Samsung S24+ official display size
+accept,c73f8730-2a9d-42f7-9413-b6ace30e3f96,display_resolution,1440x3120,Samsung S24+ official QHD+ resolution
+accept,c73f8730-2a9d-42f7-9413-b6ace30e3f96,battery_mah,4900,Samsung S24+ official battery capacity
+accept,c73f8730-2a9d-42f7-9413-b6ace30e3f96,chipset,Snapdragon 8 Gen 3 for Galaxy / Exynos 2400,Samsung S24+ regional chipset variants
+accept,9f567dbd-7fba-4682-936b-63b204e40039,display_size_in,6.2,Samsung S24 official display size
+accept,9f567dbd-7fba-4682-936b-63b204e40039,display_resolution,1080x2340,Samsung S24 official FHD+ resolution
+accept,9f567dbd-7fba-4682-936b-63b204e40039,battery_mah,4000,Samsung S24 official battery capacity
+accept,9f567dbd-7fba-4682-936b-63b204e40039,chipset,Snapdragon 8 Gen 3 for Galaxy / Exynos 2400,Samsung S24 regional chipset variants
+accept,31b5c2fa-7dd6-4aaa-b46d-98faec94e27c,display_size_in,6.7,Samsung S24 FE official display size
+accept,31b5c2fa-7dd6-4aaa-b46d-98faec94e27c,display_resolution,1080x2340,Samsung S24 FE official FHD+ resolution
+accept,31b5c2fa-7dd6-4aaa-b46d-98faec94e27c,battery_mah,4700,Samsung S24 FE official battery capacity
+accept,31b5c2fa-7dd6-4aaa-b46d-98faec94e27c,chipset,Exynos 2400e,Samsung S24 FE official chipset
+accept,0331d4c1-5ed6-4f42-969c-082da218e9ba,display_size_in,6.8,Samsung S23 Ultra official display size
+accept,0331d4c1-5ed6-4f42-969c-082da218e9ba,display_resolution,1440x3088,Samsung S23 Ultra official QHD+ resolution
+accept,0331d4c1-5ed6-4f42-969c-082da218e9ba,battery_mah,5000,Samsung S23 Ultra official battery capacity
+accept,0331d4c1-5ed6-4f42-969c-082da218e9ba,chipset,Snapdragon 8 Gen 2 for Galaxy,Samsung S23 Ultra official chipset
+accept,5e9a5e10-36b8-4a25-9607-6f4e1a0b9f58,display_size_in,6.6,Samsung S23+ official display size
+accept,5e9a5e10-36b8-4a25-9607-6f4e1a0b9f58,display_resolution,1080x2340,Samsung S23+ official FHD+ resolution
+accept,5e9a5e10-36b8-4a25-9607-6f4e1a0b9f58,battery_mah,4700,Samsung S23+ official battery capacity
+accept,5e9a5e10-36b8-4a25-9607-6f4e1a0b9f58,chipset,Snapdragon 8 Gen 2 for Galaxy,Samsung S23+ official chipset
+accept,c7c36c53-1144-4048-ba38-45a46fa1b5d0,display_size_in,6.1,Samsung S23 official display size
+accept,c7c36c53-1144-4048-ba38-45a46fa1b5d0,display_resolution,1080x2340,Samsung S23 official FHD+ resolution
+accept,c7c36c53-1144-4048-ba38-45a46fa1b5d0,battery_mah,3900,Samsung S23 official battery capacity
+accept,c7c36c53-1144-4048-ba38-45a46fa1b5d0,chipset,Snapdragon 8 Gen 2 for Galaxy,Samsung S23 official chipset
+accept,8d18c59d-db47-47bf-9efb-d865a3efa092,display_size_in,6.4,Samsung S23 FE official display size
+accept,8d18c59d-db47-47bf-9efb-d865a3efa092,display_resolution,1080x2340,Samsung S23 FE official FHD+ resolution
+accept,8d18c59d-db47-47bf-9efb-d865a3efa092,battery_mah,4500,Samsung S23 FE official battery capacity
+accept,8d18c59d-db47-47bf-9efb-d865a3efa092,chipset,Snapdragon 8 Gen 1 / Exynos 2200,Samsung S23 FE regional chipset variants

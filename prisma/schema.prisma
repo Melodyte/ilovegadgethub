@@ -1,0 +1,499 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Brand {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  logo        String?
+  description String?  @db.Text
+  website     String?
+  devices     Device[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([slug])
+}
+
+model Device {
+  id                String    @id @default(cuid())
+  name              String
+  slug              String    @unique
+  brand             Brand     @relation(fields: [brandId], references: [id])
+  brandId           String
+  category          Category  @default(SMARTPHONE)
+  releaseDate       DateTime?
+  announcedDate     DateTime?
+  price             Int?
+  priceHistory      Json?
+  images            String[]
+  mainImage         String?
+  displaySpecs      Json?
+  performanceSpecs  Json?
+  cameraSpecs       Json?
+  batterySpecs      Json?
+  connectivitySpecs Json?
+  designSpecs       Json?
+  softwareSpecs     Json?
+  fullSpecs         Json?
+  specialFeatures   String[]
+  views             Int       @default(0)
+  avgRating         Float?
+  reviewCount       Int       @default(0)
+  reviews           Review[]
+  favorites         Favorite[]
+  specSections      DeviceSpecSection[]
+  specItems         DeviceSpecItem[]
+  keyFacts          DeviceKeyFacts?
+  factIssues        DeviceFactIssue[]
+  variants          DeviceVariant[]
+  status            Status    @default(PUBLISHED)
+  featured          Boolean   @default(false)
+  metaTitle         String?
+  metaDescription   String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([slug])
+  @@index([brandId])
+  @@index([category])
+  @@index([featured])
+}
+
+model DeviceSpecSection {
+  id               BigInt           @id @default(autoincrement())
+  deviceId         String           @map("device_id")
+  device           Device           @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  sectionName      String           @map("section_name")
+  sortOrder        Int              @default(0) @map("sort_order")
+  sourceSnapshotId String?          @map("source_snapshot_id")
+  sourceType       SpecSourceType?  @map("source_type")
+  sourceUrl        String?          @map("source_url") @db.Text
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @default(now()) @updatedAt @map("updated_at")
+  items            DeviceSpecItem[]
+
+  @@unique([deviceId, sectionName])
+  @@index([deviceId, sortOrder])
+  @@map("device_spec_sections")
+}
+
+model DeviceSpecItem {
+  id               BigInt          @id @default(autoincrement())
+  sectionId        BigInt          @map("section_id")
+  section          DeviceSpecSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  deviceId         String          @map("device_id")
+  device           Device          @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  sectionName      String          @map("section_name")
+  label            String
+  value            String          @db.Text
+  sortOrder        Int             @default(0) @map("sort_order")
+  sourceSnapshotId String?         @map("source_snapshot_id")
+  createdAt        DateTime        @default(now()) @map("created_at")
+  updatedAt        DateTime        @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([sectionId, label])
+  @@index([deviceId, sectionName, sortOrder])
+  @@index([deviceId, sectionId, sortOrder])
+  @@map("device_spec_items")
+}
+
+model DeviceKeyFacts {
+  id                 BigInt    @id @default(autoincrement())
+  deviceId           String    @unique @map("device_id")
+  device             Device    @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  brand              String?
+  modelName          String?   @map("model_name")
+  announcedDate      DateTime? @map("announced_date")
+  status             String?
+  displaySizeIn      Float?    @map("display_size_in")
+  displayResolutionW Int?      @map("display_resolution_w")
+  displayResolutionH Int?      @map("display_resolution_h")
+  refreshRateHz      Int?      @map("refresh_rate_hz")
+  chipset            String?
+  ramOptionsGb       Json?     @map("ram_options_gb")
+  storageOptionsGb   Json?     @map("storage_options_gb")
+  cardSlot           String?   @map("card_slot")
+  batteryMah         Int?      @map("battery_mah")
+  nfc                Boolean?
+  esim               Boolean?
+  usbType            String?   @map("usb_type")
+  jack35mm           Boolean?  @map("jack_3_5mm")
+  parserVersion      String    @default("key-facts-v1") @map("parser_version")
+  confidenceJson     Json?     @map("confidence_json")
+  updatedAt          DateTime  @default(now()) @updatedAt @map("updated_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+
+  @@index([brand])
+  @@index([chipset])
+  @@index([batteryMah])
+  @@index([displaySizeIn])
+  @@map("device_key_facts")
+}
+
+model DeviceFactIssue {
+  id             BigInt          @id @default(autoincrement())
+  deviceId       String          @map("device_id")
+  device         Device          @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  fieldKey       String          @map("field_key")
+  rawValue       String?         @map("raw_value") @db.Text
+  rawValueKey    String          @default("") @map("raw_value_key")
+  parsedValue    Json?           @map("parsed_value")
+  confidence     Decimal         @db.Decimal(4, 3)
+  reason         String?         @db.Text
+  status         FactIssueStatus @default(OPEN)
+  parserVersion  String          @default("key-facts-v1") @map("parser_version")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([deviceId, fieldKey, rawValueKey, parserVersion])
+  @@index([status, fieldKey, confidence(sort: Asc)])
+  @@index([deviceId, status])
+  @@map("device_fact_issues")
+}
+
+model SpecSource {
+  id             BigInt                @id @default(autoincrement())
+  sourceUrl      String                @unique @map("source_url") @db.Text
+  sourceType     SpecSourceType        @map("source_type")
+  sourceTrust    Decimal               @map("source_trust") @db.Decimal(4, 2)
+  publisher      String?
+  sourceLastSeen DateTime              @default(now()) @map("source_last_seen")
+  observations   SpecObservation[]
+  currentValues  DeviceSpecCurrent[]
+
+  @@map("spec_source")
+}
+
+model DeviceVariant {
+  id                 BigInt                       @id @default(autoincrement())
+  deviceId           String                       @map("device_id")
+  device             Device                       @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  modelNumber        String?                      @map("model_number")
+  region             String?
+  sku                String?
+  isPrimary          Boolean                      @default(false) @map("is_primary")
+  createdAt          DateTime                     @default(now()) @map("created_at")
+  observations       SpecObservation[]
+  currentValues      DeviceSpecCurrent[]
+  decisions          SpecReconciliationDecision[]
+  reviewQueueEntries SpecReviewQueue[]
+
+  @@unique([deviceId, modelNumber, region, sku])
+  @@index([deviceId])
+  @@map("device_variant")
+}
+
+model SpecObservation {
+  id              BigInt                @id @default(autoincrement())
+  deviceVariantId BigInt                @map("device_variant_id")
+  deviceVariant   DeviceVariant         @relation(fields: [deviceVariantId], references: [id], onDelete: Cascade)
+  fieldKey        String                @map("field_key")
+  rawValue        String?               @map("raw_value") @db.Text
+  rawValueKey     String                @default("") @map("raw_value_key") @db.Text
+  parserVersion   String                @map("parser_version")
+  sourceId        BigInt                @map("source_id")
+  source          SpecSource            @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+  observedAt      DateTime              @default(now()) @map("observed_at")
+  normalized      SpecNormalizedValue[]
+
+  @@unique([deviceVariantId, fieldKey, parserVersion, sourceId, rawValueKey])
+  @@index([deviceVariantId, fieldKey])
+  @@map("spec_observation")
+}
+
+model SpecNormalizedValue {
+  id               BigInt                     @id @default(autoincrement())
+  observationId    BigInt                     @map("observation_id")
+  observation      SpecObservation            @relation(fields: [observationId], references: [id], onDelete: Cascade)
+  normalizedJson   Json?                      @map("normalized_json")
+  normalizedHash   String                     @map("normalized_hash")
+  parseConfidence  Decimal                    @map("parse_confidence") @db.Decimal(4, 3)
+  classification   SpecMismatchClassification
+  createdAt        DateTime                   @default(now()) @map("created_at")
+  decisions        SpecReconciliationDecision[]
+
+  @@unique([observationId, normalizedHash, classification])
+  @@index([observationId])
+  @@index([normalizedHash])
+  @@map("spec_normalized_value")
+}
+
+model DeviceSpecCurrent {
+  id              BigInt        @id @default(autoincrement())
+  deviceVariantId BigInt        @map("device_variant_id")
+  deviceVariant   DeviceVariant @relation(fields: [deviceVariantId], references: [id], onDelete: Cascade)
+  fieldKey        String        @map("field_key")
+  valueJson       Json          @map("value_json")
+  confidenceScore Decimal       @map("confidence_score") @db.Decimal(4, 3)
+  sourceId        BigInt        @map("source_id")
+  source          SpecSource    @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+  parserVersion   String        @map("parser_version")
+  updatedAt       DateTime      @default(now()) @map("updated_at")
+
+  @@unique([deviceVariantId, fieldKey])
+  @@map("device_spec_current")
+}
+
+model SpecReconciliationDecision {
+  id                         BigInt                     @id @default(autoincrement())
+  deviceVariantId            BigInt                     @map("device_variant_id")
+  deviceVariant              DeviceVariant              @relation(fields: [deviceVariantId], references: [id], onDelete: Cascade)
+  fieldKey                   String                     @map("field_key")
+  candidateNormalizedValueId BigInt                     @map("candidate_normalized_value_id")
+  candidateNormalizedValue   SpecNormalizedValue        @relation(fields: [candidateNormalizedValueId], references: [id], onDelete: Restrict)
+  decision                   SpecDecision
+  reason                     String?                    @db.Text
+  decidedBy                  String                     @default("system") @map("decided_by")
+  decidedAt                  DateTime                   @default(now()) @map("decided_at")
+
+  @@unique([deviceVariantId, fieldKey, candidateNormalizedValueId, decision])
+  @@index([deviceVariantId, fieldKey])
+  @@map("spec_reconciliation_decision")
+}
+
+model SpecReviewQueue {
+  id              BigInt                     @id @default(autoincrement())
+  deviceVariantId BigInt                     @map("device_variant_id")
+  deviceVariant   DeviceVariant              @relation(fields: [deviceVariantId], references: [id], onDelete: Cascade)
+  fieldKey        String                     @map("field_key")
+  priority        Int                        @default(50)
+  status          SpecReviewStatus           @default(OPEN)
+  mismatchType    SpecReviewMismatchType     @map("mismatch_type")
+  notes           String?                    @db.Text
+  createdAt       DateTime                   @default(now()) @map("created_at")
+  updatedAt       DateTime                   @default(now()) @updatedAt @map("updated_at")
+
+  @@index([status, priority(sort: Desc)])
+  @@index([status, mismatchType, priority(sort: Desc)])
+  @@index([deviceVariantId, fieldKey])
+  @@map("spec_review_queue")
+}
+
+model Review {
+  id                String       @id @default(cuid())
+  device            Device       @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  deviceId          String
+  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId            String
+  overallRating     Int
+  designRating      Int?
+  performanceRating Int?
+  cameraRating      Int?
+  batteryRating     Int?
+  valueRating       Int?
+  title             String
+  content           String       @db.Text
+  pros              String[]
+  cons              String[]
+  images            String[]
+  verified          Boolean      @default(false)
+  helpfulCount      Int          @default(0)
+  notHelpfulCount   Int          @default(0)
+  status            ReviewStatus @default(PENDING)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  @@index([deviceId])
+  @@index([userId])
+  @@index([status])
+}
+
+model Article {
+  id              String          @id @default(cuid())
+  title           String
+  slug            String          @unique
+  content         String          @db.Text
+  excerpt         String?
+  coverImage      String?
+  author          User            @relation(fields: [authorId], references: [id])
+  authorId        String
+  category        ArticleCategory
+  tags            String[]
+  published       Boolean         @default(false)
+  views           Int             @default(0)
+  readTime        Int?
+  metaTitle       String?
+  metaDescription String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  publishedAt     DateTime?
+
+  @@index([slug])
+  @@index([authorId])
+  @@index([category])
+  @@index([published])
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  role          Role      @default(USER)
+  bio           String?
+  website       String?
+  reviews       Review[]
+  favorites     Favorite[]
+  articles      Article[]
+  accounts      Account[]
+  sessions      Session[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([email])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  device    Device   @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  deviceId  String
+  listName  String?
+  createdAt DateTime @default(now())
+
+  @@unique([userId, deviceId])
+  @@index([userId])
+}
+
+model Comparison {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  deviceIds String[]
+  views     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([slug])
+}
+
+enum Category {
+  SMARTPHONE
+  TABLET
+  SMARTWATCH
+  LAPTOP
+  EARBUDS
+  CAMERA
+  GAMING_CONSOLE
+  ACCESSORY
+}
+
+enum ArticleCategory {
+  NEWS
+  REVIEW
+  RUMOR
+  GUIDE
+  COMPARISON
+  LAUNCH_EVENT
+}
+
+enum Status {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum SpecSourceType {
+  manufacturer
+  official_pdf
+  retailer_carrier
+  aggregator_import
+  community
+}
+
+enum SpecMismatchClassification {
+  MATCH
+  FORMAT_ONLY_DIFFERENCE
+  POSSIBLE_VARIANT_DIFFERENCE
+  SOURCE_CONFLICT
+  MISSING
+  LOW_CONFIDENCE_PARSE
+  NEEDS_MANUAL_REVIEW
+}
+
+enum SpecDecision {
+  AUTO_ACCEPTED
+  AUTO_REJECTED
+  REVIEW_ACCEPTED
+  REVIEW_REJECTED
+  DEFERRED
+}
+
+enum SpecReviewStatus {
+  OPEN
+  IN_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+enum SpecReviewMismatchType {
+  FORMAT_ONLY_DIFFERENCE
+  POSSIBLE_VARIANT_DIFFERENCE
+  SOURCE_CONFLICT
+  MISSING
+  LOW_CONFIDENCE_PARSE
+  NEEDS_MANUAL_REVIEW
+}
+
+enum FactIssueStatus {
+  OPEN
+  NEEDS_RESEARCH
+  RESOLVED
+  DISMISSED
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum Role {
+  USER
+  EDITOR
+  ADMIN
+}
+

@@ -1,0 +1,29 @@
+﻿<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="74" y1="62" x2="432" y2="448" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0F172A"/>
+      <stop offset="1" stop-color="#020617"/>
+    </linearGradient>
+    <linearGradient id="case" x1="160" y1="120" x2="352" y2="392" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E2E8F0"/>
+      <stop offset="1" stop-color="#94A3B8"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="178" y1="150" x2="334" y2="362" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0F172A"/>
+      <stop offset="1" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="192" y1="184" x2="320" y2="326" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#38BDF8"/>
+      <stop offset="1" stop-color="#22C55E"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="48" fill="url(#bg)"/>
+  <rect x="190" y="42" width="132" height="66" rx="26" fill="url(#case)"/>
+  <rect x="190" y="404" width="132" height="66" rx="26" fill="url(#case)"/>
+  <rect x="154" y="118" width="204" height="276" rx="58" fill="url(#case)"/>
+  <rect x="176" y="140" width="160" height="232" rx="46" fill="url(#screen)"/>
+  <circle cx="256" cy="256" r="72" fill="url(#accent)"/>
+  <circle cx="256" cy="256" r="34" fill="#0F172A"/>
+  <circle cx="256" cy="256" r="14" fill="#E2E8F0"/>
+  <rect x="232" y="372" width="48" height="14" rx="7" fill="#38BDF8" fill-opacity="0.8"/>
+</svg>

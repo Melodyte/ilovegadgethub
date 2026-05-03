@@ -1,0 +1,20 @@
+<svg width="900" height="1200" viewBox="0 0 900 1200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="900" height="1200" rx="72" fill="#F8FAFC"/>
+  <rect x="180" y="80" width="540" height="1040" rx="70" fill="#111827"/>
+  <rect x="212" y="112" width="476" height="976" rx="52" fill="url(#screen)"/>
+  <rect x="335" y="132" width="230" height="30" rx="15" fill="#0F172A"/>
+  <circle cx="620" cy="230" r="70" fill="#CBD5E1"/>
+  <circle cx="620" cy="230" r="34" fill="#64748B"/>
+  <circle cx="520" cy="310" r="54" fill="#CBD5E1"/>
+  <circle cx="520" cy="310" r="24" fill="#64748B"/>
+  <circle cx="670" cy="355" r="28" fill="#CBD5E1"/>
+  <rect x="260" y="790" width="260" height="26" rx="13" fill="#E2E8F0"/>
+  <rect x="260" y="840" width="320" height="22" rx="11" fill="#CBD5E1"/>
+  <rect x="260" y="888" width="280" height="22" rx="11" fill="#CBD5E1"/>
+  <defs>
+    <linearGradient id="screen" x1="450" y1="112" x2="450" y2="1088" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E2E8F0"/>
+      <stop offset="1" stop-color="#CBD5E1"/>
+    </linearGradient>
+  </defs>
+</svg>

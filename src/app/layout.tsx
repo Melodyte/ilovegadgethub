@@ -1,0 +1,52 @@
+import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import { Analytics } from "@vercel/analytics/react";
+import Script from "next/script";
+import "./globals.css";
+import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import { AppSessionProvider } from "@/components/providers/SessionProvider";
+import { ToastProvider } from "@/components/providers/ToastProvider";
+import { PWARegister } from "@/components/providers/PWARegister";
+
+const inter = Inter({ subsets: ["latin"], display: "swap" });
+const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+const metadataBase = (() => {
+  const candidate = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  try {
+    return new URL(candidate && candidate.length > 0 ? candidate : "https://ilovegadgethub.vercel.app");
+  } catch {
+    return new URL("https://ilovegadgethub.vercel.app");
+  }
+})();
+
+export const metadata: Metadata = {
+  title: "ilovegadgethub - Specs, Reviews, and Comparisons",
+  description: "Comprehensive gadget database, expert reviews, and side-by-side comparison tools.",
+  metadataBase,
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <body className={inter.className}>
+        <a href="#main-content" className="sr-only focus:not-sr-only">Skip to main content</a>
+        <AppSessionProvider>
+          <ThemeProvider>
+            <ToastProvider>{children}</ToastProvider>
+          </ThemeProvider>
+        </AppSessionProvider>
+        <PWARegister />
+        {gaId ? (
+          <>
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" />
+            <Script id="ga-init" strategy="afterInteractive">
+              {`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', '${gaId}');`}
+            </Script>
+          </>
+        ) : null}
+        <Analytics />
+      </body>
+    </html>
+  );
+}
+

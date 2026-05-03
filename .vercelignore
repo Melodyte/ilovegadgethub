@@ -1,0 +1,11 @@
+node_modules
+.next
+.cache
+scratch
+tests
+coverage
+playwright-report
+test-results
+.env.local
+.DS_Store
+*.log

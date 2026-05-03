@@ -1,0 +1,20 @@
+<svg width="640" height="640" viewBox="0 0 640 640" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="96" y1="80" x2="544" y2="560" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#111827"/>
+      <stop offset="1" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="148" y1="140" x2="480" y2="500" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#60A5FA" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#34D399" stop-opacity="0.12"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="24" width="592" height="592" rx="120" fill="url(#bg)"/>
+  <circle cx="320" cy="320" r="180" fill="url(#glow)"/>
+  <circle cx="320" cy="320" r="112" stroke="#E5E7EB" stroke-width="30"/>
+  <circle cx="320" cy="320" r="48" fill="#E5E7EB"/>
+  <rect x="230" y="250" width="180" height="24" rx="12" fill="#94A3B8"/>
+  <rect x="230" y="366" width="180" height="24" rx="12" fill="#94A3B8"/>
+  <rect x="250" y="220" width="140" height="24" rx="12" fill="#94A3B8" transform="rotate(45 250 220)"/>
+  <rect x="250" y="396" width="140" height="24" rx="12" fill="#94A3B8" transform="rotate(-45 250 396)"/>
+</svg>

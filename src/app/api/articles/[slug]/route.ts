@@ -1,0 +1,35 @@
+import { NextRequest } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { articleSchema } from "@/lib/validations";
+import { failure, success } from "@/lib/api-response";
+import { requireRole } from "@/lib/auth-guards";
+
+export async function GET(_: NextRequest, { params }: { params: { slug: string } }) {
+  const article = await prisma.article.findUnique({ where: { slug: params.slug }, include: { author: true } });
+  if (!article) return failure(404, { code: "NOT_FOUND", message: "Article not found" });
+  return success(article);
+}
+
+export async function PUT(req: NextRequest, { params }: { params: { slug: string } }) {
+  try {
+    await requireRole(["ADMIN", "EDITOR"]);
+    const body = await req.json();
+    const parsed = articleSchema.partial().safeParse(body);
+    if (!parsed.success) return failure(400, { code: "BAD_REQUEST", message: "Invalid payload", details: parsed.error.flatten() });
+    const article = await prisma.article.update({ where: { slug: params.slug }, data: parsed.data });
+    return success(article);
+  } catch {
+    return failure(403, { code: "FORBIDDEN", message: "Editor/Admin required" });
+  }
+}
+
+export async function DELETE(_: NextRequest, { params }: { params: { slug: string } }) {
+  try {
+    await requireRole(["ADMIN", "EDITOR"]);
+    await prisma.article.delete({ where: { slug: params.slug } });
+    return success({ deleted: true });
+  } catch {
+    return failure(403, { code: "FORBIDDEN", message: "Editor/Admin required" });
+  }
+}
+
