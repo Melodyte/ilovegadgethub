@@ -6,6 +6,7 @@ import { promises as fs } from "fs";
 import { existsSync, readFileSync } from "fs";
 import path from "path";
 import { Category, Prisma, PrismaClient, Status } from "@prisma/client";
+import { detectCategoryFromDeviceName } from "./spec-pipeline-utils";
 
 type CliOptions = {
   mode: "gsmarena" | "csv";
@@ -358,7 +359,7 @@ function buildDeviceData(input: ParsedDevice, brandId: string): Prisma.DeviceUnc
     name: input.name,
     slug,
     brandId,
-    category: Category.SMARTPHONE,
+    category: Category[detectCategoryFromDeviceName(input.name)],
     releaseDate,
     announcedDate,
     price: parseNumber(misc.Price),

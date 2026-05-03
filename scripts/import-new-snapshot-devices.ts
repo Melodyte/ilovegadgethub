@@ -4,6 +4,7 @@ import * as cheerio from "cheerio";
 import { Category, Prisma, PrismaClient, Status } from "@prisma/client";
 import { extractKeyFacts } from "../src/lib/specs/pivot";
 import {
+  detectCategoryFromDeviceName,
   loadEnvLocal,
   parseGsmaDate,
   parseListArg,
@@ -122,7 +123,7 @@ async function main() {
         name: catalogName,
         slug,
         brandId: brand.id,
-        category: Category.SMARTPHONE,
+        category: Category[detectCategoryFromDeviceName(fullName)],
         releaseDate,
         announcedDate,
         price: parseNumber(misc.Price),

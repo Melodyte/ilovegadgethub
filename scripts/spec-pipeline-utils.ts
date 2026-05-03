@@ -132,6 +132,33 @@ export function slugToBrandName(slug: string): string {
     .join(" ");
 }
 
+export function detectCategoryFromDeviceName(name: string): "SMARTPHONE" | "TABLET" | "SMARTWATCH" | "EARBUDS" | "ACCESSORY" {
+  const normalized = name.trim().toLowerCase();
+
+  const hasWord = (word: string) => new RegExp(`(^|[\\s-])${word}([\\s-]|$)`, "i").test(normalized);
+  const includesAny = (...patterns: string[]) => patterns.some((pattern) => normalized.includes(pattern));
+
+  if (
+    hasWord("tablet") ||
+    hasWord("tab") ||
+    hasWord("pad") ||
+    hasWord("book") ||
+    includesAny("ipad", "matepad", "mediapad", "multipad", "touchpad", "toughpad", "slatepad", "ideapad", "lepad", "megapad", "xpad", "thinkpad")
+  ) {
+    return "TABLET";
+  }
+
+  if (hasWord("watch") || hasWord("gear") || hasWord("fit") || hasWord("band")) {
+    return "SMARTWATCH";
+  }
+
+  if (hasWord("buds") || hasWord("earbuds") || hasWord("earbud")) {
+    return "EARBUDS";
+  }
+
+  return "SMARTPHONE";
+}
+
 export function resolveBrandRefs(inputSlugs: string[]): BrandRef[] {
   const roots = path.resolve(process.cwd(), ".cache", "gsmarena");
   if (!existsSync(roots)) return [];
