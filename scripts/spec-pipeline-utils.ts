@@ -143,12 +143,40 @@ export function detectCategoryFromDeviceName(name: string): "SMARTPHONE" | "TABL
     hasWord("tab") ||
     hasWord("pad") ||
     hasWord("book") ||
-    includesAny("ipad", "matepad", "mediapad", "multipad", "touchpad", "toughpad", "slatepad", "ideapad", "lepad", "megapad", "xpad", "thinkpad")
+    includesAny(
+      "tab",
+      "pad",
+      "book",
+      "ipad",
+      "matepad",
+      "mediapad",
+      "multipad",
+      "touchpad",
+      "toughpad",
+      "slatepad",
+      "ideatab",
+      "ideapad",
+      "lepad",
+      "megapad",
+      "xpad",
+      "vivotab",
+      "playbook",
+      "funbook",
+      "vistatab",
+      "touchbook",
+      "qtab"
+    )
   ) {
     return "TABLET";
   }
 
-  if (hasWord("watch") || hasWord("gear") || hasWord("fit") || hasWord("band")) {
+  if (
+    hasWord("watch") ||
+    hasWord("gear") ||
+    hasWord("fit") ||
+    hasWord("band") ||
+    includesAny("watch", "smartwatch", "allwatch", "magicwatch", "zenwatch", "prowatch", "watchfit")
+  ) {
     return "SMARTWATCH";
   }
 

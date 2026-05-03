@@ -8,7 +8,6 @@ async function main() {
   const prisma = new PrismaClient();
 
   const devices = await prisma.device.findMany({
-    where: { category: Category.SMARTPHONE },
     select: {
       id: true,
       name: true,
@@ -23,7 +22,7 @@ async function main() {
       ...device,
       nextCategory: detectCategoryFromDeviceName(device.name),
     }))
-    .filter((device) => device.nextCategory !== Category.SMARTPHONE);
+    .filter((device) => device.nextCategory !== device.category);
 
   for (const device of updates) {
     await prisma.device.update({
