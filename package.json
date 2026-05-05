@@ -19,6 +19,8 @@
     "import:gsmarena": "tsx scripts/import-devices.ts gsmarena --max-devices=500 --concurrency=4 --delay-ms=900",
     "import:csv": "tsx scripts/import-devices.ts csv --file=./data/devices.csv",
     "import:api-enrich": "tsx scripts/enrich-images-from-api.ts",
+    "audit:image-queue": "tsx scripts/audit-image-assignment-queue.ts",
+    "apply:image-queue-fixes": "tsx scripts/apply-image-queue-fixes.ts",
     "cleanup:api-imports": "tsx scripts/delete-api-imports.ts",
     "cleanup:keep-samsung-batch": "tsx scripts/keep-only-samsung-batch.ts",
     "import:samsung": "tsx scripts/import-samsung-curated.ts",
