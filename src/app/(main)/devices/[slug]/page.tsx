@@ -12,11 +12,15 @@ import { buildMetadata, productJsonLd } from "@/lib/seo";
 import { prisma } from "@/lib/prisma";
 import {
   BatteryCharging,
+  BadgeCheck,
   Camera,
   ChevronRight,
   Cpu,
   Database,
   Gauge,
+  Heart,
+  LayoutGrid,
+  List,
   MessageSquare,
   Newspaper,
   Ruler,
@@ -60,18 +64,17 @@ function sanitizeSpecsDescription(description: string | null | undefined, pageNa
   return text;
 }
 
-function normalizeSectionTitle(title: string): string {
-  const normalized = title.trim().toLowerCase();
-  if (normalized === "platform") return "Performance";
-  if (normalized === "body") return "Design";
-  if (normalized === "main camera") return "Rear camera";
-  if (normalized === "selfie camera") return "Front camera";
-  if (normalized === "comms") return "Wireless & ports";
-  if (normalized === "misc") return "Model info";
-  if (normalized === "launch") return "Availability";
-  if (normalized === "memory") return "Memory & storage";
-  if (normalized === "features") return "Sensors & extras";
-  return title;
+function swatchColor(label: string): string {
+  const value = label.toLowerCase();
+  if (value.includes("black") || value.includes("graphite")) return "#3A3A3A";
+  if (value.includes("gray") || value.includes("grey") || value.includes("silver") || value.includes("titanium")) return "#9A948D";
+  if (value.includes("white") || value.includes("cream")) return "#E8E1D2";
+  if (value.includes("blue")) return "#7D89B8";
+  if (value.includes("green")) return "#80937C";
+  if (value.includes("gold") || value.includes("yellow")) return "#C7AE6B";
+  if (value.includes("purple") || value.includes("violet")) return "#8A79A8";
+  if (value.includes("red")) return "#AE5D5D";
+  return "#6B7280";
 }
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
@@ -262,16 +265,6 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
     { label: "Battery", value: summarizeValue(batterySpecs?.Type || batterySpecs?.type || (keyFacts?.batteryMah ? `${keyFacts.batteryMah} mAh` : null)) },
     { label: "Status", value: summarizeValue(keyFacts?.status || launchSpecs?.Status || device.releaseDate?.toISOString().slice(0, 10) || "TBA") },
   ];
-  const quickFacts = [
-    { label: "Brand", value: keyFacts?.brand || device.brand.name },
-    { label: "Category", value: device.category.replace(/_/g, " ") },
-    { label: "Announced", value: String(formatGsmaDate(keyFacts?.announcedDate) || launchSpecs?.Announced || formatGsmaDate(device.announcedDate) || "TBA") },
-    { label: "Status", value: String(keyFacts?.status || launchSpecs?.Status || device.releaseDate?.toISOString().slice(0, 10) || "TBA") },
-  ];
-  const sectionLinks = sectionsToRender.map((section) => ({
-    name: normalizeSectionTitle(section.name),
-    href: `#specs-${section.name.toLowerCase().replace(/\s+/g, "-")}`,
-  }));
   const heroMetrics = [
     { label: "Display", value: topSpecs[0]?.value || "-", icon: Star },
     { label: "Camera", value: topSpecs[1]?.label === "Chipset" ? summarizeValue(sectionLookup["Main Camera"]?.Setup || sectionLookup["Main Camera"]?.Single || sectionLookup["Main Camera"]?.Dual || sectionLookup["Main Camera"]?.Triple || sectionLookup["Main Camera"]?.Quad) : topSpecs[1]?.value || "-", icon: Camera },
@@ -281,75 +274,52 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
   const approvedReviewCount = device.reviews.length;
   const categoryLabel = device.category === "SMARTWATCH" ? "Smartwatch" : "Mobile devices";
   const score = device.avgRating ? Number(device.avgRating.toFixed(1)) : 8.8;
+  const ratingStars = Math.max(1, Math.min(5, Math.round(score / 2)));
+  const statusLabel = String(keyFacts?.status || launchSpecs?.Status || "Official");
   const comparisonLinks = relatedDevices.map((related) => ({
     label: `${device.name} vs ${related.name}`,
     href: `/compare?seed=${encodeURIComponent(`${device.id},${related.id}`)}`,
     meta: related.releaseDate ? related.releaseDate.getUTCFullYear() : null,
   }));
-  const overviewSpecs = [
+  const quickSpecificationRows = [
+    { label: "Display", value: summarizeValue([sectionLookup.Display?.Size, sectionLookup.Display?.Resolution, sectionLookup.Display?.["Refresh rate"] || sectionLookup.Display?.RefreshRate].filter(Boolean).join(", ")), icon: TabletSmartphone },
+    { label: "Battery", value: summarizeValue([keyFacts?.batteryMah ? `${keyFacts.batteryMah} mAh` : null, sectionLookup.Battery?.Charging].filter(Boolean).join(", ")), icon: BatteryCharging },
+    { label: "Platform", value: summarizeValue([sectionLookup.Platform?.OS, sectionLookup.Platform?.UI].filter(Boolean).join(", ")), icon: Sparkles },
+    { label: "Dimensions", value: summarizeValue(sectionLookup.Body?.Dimensions), icon: Ruler },
+    { label: "Chipset", value: summarizeValue(sectionLookup.Platform?.Chipset || keyFacts?.chipset), icon: Cpu },
+    { label: "Weight", value: summarizeValue(sectionLookup.Body?.Weight), icon: Gauge },
+    { label: "RAM", value: summarizeValue(sectionLookup.Memory?.RAM || sectionLookup.Memory?.Internal), icon: Database },
+    { label: "SIM", value: summarizeValue(sectionLookup.Body?.SIM), icon: BadgeCheck },
+    { label: "Storage", value: summarizeValue(sectionLookup.Memory?.Internal), icon: Database },
+    { label: "Build", value: summarizeValue([sectionLookup.Body?.Build, sectionLookup.Body?.Protection].filter(Boolean).join(", ")), icon: Sparkles },
     {
-      label: "Display",
-      value: summarizeValue(
-        sectionLookup.Display?.Type ||
-          [sectionLookup.Display?.Size, sectionLookup.Display?.Resolution].filter(Boolean).join(" · "),
-      ),
-      icon: TabletSmartphone,
-    },
-    {
-      label: "Performance",
-      value: summarizeValue(
-        sectionLookup.Platform?.Chipset || [sectionLookup.Platform?.OS, sectionLookup.Platform?.CPU].filter(Boolean).join(" · "),
-      ),
-      icon: Cpu,
-    },
-    {
-      label: "Memory",
-      value: summarizeValue(
-        sectionLookup.Memory?.Internal || [sectionLookup.Memory?.RAM, sectionLookup.Memory?.CardSlot || sectionLookup.Memory?.["Card slot"]].filter(Boolean).join(" · "),
-      ),
-      icon: Database,
-    },
-    {
-      label: "Rear camera",
+      label: "Main camera",
       value: summarizeValue(
         sectionLookup["Main Camera"]?.Setup ||
-          sectionLookup["Main Camera"]?.Triple ||
-          sectionLookup["Main Camera"]?.Dual ||
-          sectionLookup["Main Camera"]?.Single,
+          [sectionLookup["Main Camera"]?.Single, sectionLookup["Main Camera"]?.Features].filter(Boolean).join(", "),
       ),
       icon: Camera,
     },
+    { label: "Water & dust", value: summarizeValue(sectionLookup.Body?.["IP rating"] || sectionLookup.Body?.Protection), icon: BadgeCheck },
     {
       label: "Front camera",
       value: summarizeValue(
         sectionLookup["Selfie camera"]?.Single ||
-          sectionLookup["Selfie camera"]?.Dual ||
-          sectionLookup["Selfie camera"]?.Setup,
+          [sectionLookup["Selfie camera"]?.Features, sectionLookup["Selfie camera"]?.Video].filter(Boolean).join(", "),
       ),
       icon: ScanFace,
     },
-    {
-      label: "Battery",
-      value: summarizeValue(
-        [sectionLookup.Battery?.Type, sectionLookup.Battery?.Charging].filter(Boolean).join(" · "),
-      ),
-      icon: BatteryCharging,
-    },
-    {
-      label: "Design",
-      value: summarizeValue(
-        [sectionLookup.Body?.Dimensions, sectionLookup.Body?.Weight].filter(Boolean).join(" · "),
-      ),
-      icon: Ruler,
-    },
-    {
-      label: "Connectivity",
-      value: summarizeValue(
-        [sectionLookup.Comms?.WLAN || sectionLookup.Comms?.WiFi, sectionLookup.Comms?.Bluetooth, sectionLookup.Comms?.USB].filter(Boolean).join(" · "),
-      ),
-      icon: Gauge,
-    },
+    { label: "Colors", value: summarizeValue(sectionLookup.Misc?.Colors), icon: Sparkles },
   ].filter((entry) => entry.value !== "-");
+  const quickSpecColumns = [
+    quickSpecificationRows.filter((_, index) => index % 2 === 0),
+    quickSpecificationRows.filter((_, index) => index % 2 === 1),
+  ];
+  const colorTokens = String(sectionLookup.Misc?.Colors || "")
+    .split(/[;,/]/)
+    .map((value) => value.trim())
+    .filter(Boolean)
+    .slice(0, 4);
   const scoreDistribution = [5, 4, 3, 2, 1].map((value) => {
     const count = device.reviews.filter((review) => Math.round(review.overallRating) === value).length;
     const maxCount = Math.max(approvedReviewCount, 1);
@@ -377,225 +347,231 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
           ),
         }}
       />
-      <div className="surface-panel overflow-hidden">
-        <div className="border-b border-research-border px-4 py-4 sm:px-6">
+      <div className="overflow-hidden rounded-[2rem] border border-research-border bg-white shadow-[0_28px_80px_rgba(15,23,42,0.08)]">
+        <div className="px-5 py-5 sm:px-8">
           <Breadcrumbs items={[{ href: "/", label: "Home" }, { href: "/devices", label: categoryLabel }, { href: `/brands/${device.brand.slug}`, label: device.brand.name }, { href: `/devices/${device.slug}`, label: pageName }]} />
         </div>
 
-        <section className="border-b border-research-border bg-[linear-gradient(180deg,rgba(255,255,255,0.56),rgba(255,255,255,0.08))] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-          <div className="grid gap-8 xl:grid-cols-[minmax(0,520px)_minmax(0,1fr)]">
+        <section className="px-5 pb-6 sm:px-8 lg:pb-8">
+          <div className="grid gap-8 xl:grid-cols-[520px_minmax(0,1fr)]">
             <ImageGallery images={device.images} name={pageName} />
 
-            <div className="space-y-6">
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-research-textMuted">
+            <div className="space-y-6 pt-2">
+              <div>
+                <p className="text-xl font-semibold text-primary">{device.brand.name}</p>
+                <h1 className="mt-2 font-sans text-4xl font-bold tracking-tight text-slate-950 md:text-[3.5rem] md:leading-[1.02]">{pageName}</h1>
+                <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-slate-500">
                   <span>{device.releaseDate ? device.releaseDate.getUTCFullYear() : "Recent"}</span>
-                  <span className="h-1 w-1 rounded-full bg-research-borderStrong" />
-                  <span>{categoryLabel}</span>
-                  <span className="h-1 w-1 rounded-full bg-research-borderStrong" />
-                  <span>{device.brand.name}</span>
-                </div>
-
-                <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_200px]">
-                  <div>
-                    <h1 className="font-display text-4xl font-semibold tracking-tight text-research-text md:text-[3rem]">{pageName}</h1>
-                    <p className="mt-3 max-w-3xl text-sm leading-7 text-research-textMuted">{pageDescription}</p>
-                  </div>
-                  <div className="surface-elevated flex flex-col justify-between p-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="text-3xl font-semibold leading-none text-research-text">{score}</p>
-                        <p className="mt-1 text-[10px] font-black uppercase tracking-[0.18em] text-primary">Very good</p>
-                      </div>
-                      <Star className="h-5 w-5 text-primary" />
-                    </div>
-                    <p className="text-xs text-research-textMuted">{approvedReviewCount} user reviews</p>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3">
-                  <AddToCompareButton deviceId={device.id} />
-                  <Link href="#reviews" className="inline-flex items-center gap-2 rounded-full border border-research-border bg-research-elevated px-4 py-2 text-sm font-semibold text-research-text transition hover:border-primary/30 hover:text-primary">
-                    <MessageSquare className="h-4 w-4" />
-                    Read reviews
-                  </Link>
-                  <Link href="#related-news" className="inline-flex items-center gap-2 rounded-full border border-research-border bg-research-elevated px-4 py-2 text-sm font-semibold text-research-text transition hover:border-primary/30 hover:text-primary">
-                    <Newspaper className="h-4 w-4" />
-                    Related news
-                  </Link>
+                  <span className="h-1 w-1 rounded-full bg-slate-300" />
+                  <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
+                    {statusLabel}
+                    <BadgeCheck className="h-4 w-4 text-primary" />
+                  </span>
                 </div>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                {heroMetrics.map((fact) => {
+              <div className="grid gap-4 xl:grid-cols-[118px_minmax(0,1fr)_122px_168px] xl:items-center">
+                <div className="rounded-[1rem] border border-research-border bg-slate-50 px-5 py-4">
+                  <div className="flex items-end gap-2">
+                    <span className="text-5xl font-semibold leading-none text-slate-950">{score}</span>
+                    <span className="pb-1 text-sm text-slate-400">/10</span>
+                  </div>
+                  <p className="mt-2 text-sm font-medium text-primary">Very good</p>
+                </div>
+
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    {Array.from({ length: 5 }).map((_, index) => (
+                      <Star
+                        key={index}
+                        className={`h-5 w-5 ${index < ratingStars ? "fill-[#FDBA3B] text-[#FDBA3B]" : "fill-slate-200 text-slate-200"}`}
+                      />
+                    ))}
+                  </div>
+                  <p className="mt-2 text-sm text-slate-500">{approvedReviewCount} user reviews</p>
+                </div>
+
+                <button
+                  type="button"
+                  className="inline-flex h-14 items-center justify-center gap-2 rounded-[1rem] border border-research-border bg-white px-4 text-sm font-semibold text-slate-700 transition hover:border-primary/30 hover:text-primary"
+                >
+                  <Heart className="h-4 w-4" />
+                  Save
+                </button>
+
+                <AddToCompareButton
+                  deviceId={device.id}
+                  className="h-14 justify-center rounded-[1rem] border-primary bg-primary px-5 text-white hover:border-primary hover:bg-primary/95 hover:text-white"
+                />
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                {heroMetrics.map((fact, index) => {
                   const Icon = fact.icon;
+                  const iconStyles = [
+                    "border-blue-100 bg-blue-50 text-primary",
+                    "border-sky-100 bg-sky-50 text-sky-600",
+                    "border-emerald-100 bg-emerald-50 text-emerald-600",
+                    "border-indigo-100 bg-indigo-50 text-indigo-600",
+                  ];
                   return (
-                    <div key={fact.label} className="surface-elevated px-4 py-3">
-                      <div className="flex items-center justify-between gap-3">
-                        <p className="text-[10px] font-black uppercase tracking-[0.18em] text-research-textMuted">{fact.label}</p>
-                        <Icon className="h-4 w-4 text-primary" />
+                    <div key={fact.label} className="rounded-[1.25rem] border border-research-border bg-white px-4 py-4 shadow-[0_10px_26px_rgba(15,23,42,0.04)]">
+                      <div className={`flex h-10 w-10 items-center justify-center rounded-xl border ${iconStyles[index % iconStyles.length]}`}>
+                        <Icon className="h-5 w-5" />
                       </div>
-                      <p className="mt-2 text-sm font-semibold leading-relaxed text-research-text">{fact.value}</p>
+                      <p className="mt-5 text-[2rem] font-semibold leading-none text-slate-950">{fact.label === "Display" ? topSpecs[0]?.value?.split(" ")[0] || fact.value : fact.label === "Camera" ? String(fact.value).split(" ")[0] : fact.label === "Battery" ? String(fact.value).split(" ")[0] : fact.value}</p>
+                      <p className="mt-3 text-sm font-medium text-slate-500">{fact.value}</p>
                     </div>
                   );
                 })}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-5 border-b border-research-border/80 pb-1">
-                <a href="#overview" className="border-b-2 border-primary pb-3 text-sm font-semibold text-primary">Overview</a>
-                <a href="#full-specs" className="border-b-2 border-transparent pb-3 text-sm font-semibold text-research-textMuted transition hover:text-primary">Full specs</a>
-                <a href="#reviews" className="border-b-2 border-transparent pb-3 text-sm font-semibold text-research-textMuted transition hover:text-primary">Reviews ({approvedReviewCount})</a>
-                <Link href="/compare" className="border-b-2 border-transparent pb-3 text-sm font-semibold text-research-textMuted transition hover:text-primary">Compare</Link>
               </div>
             </div>
           </div>
         </section>
 
-        <div id="overview" className="grid gap-6 px-4 py-6 sm:px-6 xl:grid-cols-[minmax(0,1fr)_320px] lg:px-8 lg:py-8">
-          <div className="space-y-6">
-            <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_250px]">
-              <div className="surface-elevated p-5">
-                <div className="flex items-start justify-between gap-4 border-b border-research-border pb-4">
-                  <div>
-                    <h2 className="text-base font-black uppercase tracking-[0.18em] text-research-text">Overview</h2>
-                    <p className="mt-1 text-sm text-research-textMuted">Refined from the full spec archive into a cleaner device snapshot.</p>
-                  </div>
-                  <div className="rounded-full border border-primary/20 bg-research-highlightSoft/70 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-primary">
-                    {categoryLabel}
-                  </div>
-                </div>
-                <div className="mt-5 grid gap-3">
-                  {overviewSpecs.length > 0 ? (
-                    overviewSpecs.map((item) => {
-                      const Icon = item.icon;
-                      return (
-                        <div key={item.label} className="grid gap-3 rounded-[1.25rem] border border-research-border bg-research-muted/35 px-4 py-4 sm:grid-cols-[56px_minmax(0,1fr)] sm:items-center">
-                          <div className="flex h-12 w-12 items-center justify-center rounded-[1rem] border border-primary/20 bg-white/80 text-primary shadow-[0_12px_30px_rgba(47,112,227,0.1)]">
-                            <Icon className="h-5 w-5" />
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-[11px] font-black uppercase tracking-[0.16em] text-research-textMuted">{item.label}</p>
-                            <p className="mt-1 text-sm font-medium leading-relaxed text-research-text">{item.value}</p>
-                          </div>
-                        </div>
-                      );
-                    })
-                  ) : (
-                    <p className="text-sm text-research-textMuted">Overview highlights are not available yet.</p>
-                  )}
-                </div>
-              </div>
+        <section id="overview" className="px-5 pb-8 sm:px-8">
+          <div className="overflow-hidden rounded-[1.6rem] border border-research-border bg-white">
+            <div className="flex flex-wrap items-center gap-6 border-b border-research-border px-5 pt-2">
+              <a href="#overview" className="inline-flex items-center gap-2 border-b-2 border-primary px-1 py-4 text-sm font-semibold text-primary">
+                <LayoutGrid className="h-4 w-4" />
+                Overview
+              </a>
+              <a href="#full-specs" className="inline-flex items-center gap-2 border-b-2 border-transparent px-1 py-4 text-sm font-medium text-slate-500 transition hover:text-primary">
+                <List className="h-4 w-4" />
+                Full specs
+              </a>
+              <a href="#reviews" className="inline-flex items-center gap-2 border-b-2 border-transparent px-1 py-4 text-sm font-medium text-slate-500 transition hover:text-primary">
+                <MessageSquare className="h-4 w-4" />
+                Reviews ({approvedReviewCount})
+              </a>
+              <a href="#related-news" className="inline-flex items-center gap-2 border-b-2 border-transparent px-1 py-4 text-sm font-medium text-slate-500 transition hover:text-primary">
+                <Newspaper className="h-4 w-4" />
+                News
+              </a>
+              <Link href="/compare" className="inline-flex items-center gap-2 border-b-2 border-transparent px-1 py-4 text-sm font-medium text-slate-500 transition hover:text-primary">
+                <Gauge className="h-4 w-4" />
+                Compare
+              </Link>
+            </div>
 
-              <div className="surface-muted p-5">
-                <h2 className="text-base font-black uppercase tracking-[0.18em] text-research-text">Device facts</h2>
-                <div className="mt-4 space-y-3">
-                  {quickFacts.map((fact) => (
-                    <div key={fact.label} className="flex items-start justify-between gap-3 border-b border-research-border pb-3 last:border-0 last:pb-0">
-                      <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-research-textMuted">{fact.label}</span>
-                      <span className="text-right text-sm font-semibold text-research-text">{fact.value}</span>
+            <div className="grid gap-6 px-5 py-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+              <div className="rounded-[1.4rem] border border-research-border bg-white p-5">
+                <h2 className="text-[1.45rem] font-semibold tracking-tight text-slate-950">Quick specifications</h2>
+                <div className="mt-5 grid gap-x-10 gap-y-2 lg:grid-cols-2">
+                  {quickSpecColumns.map((column, columnIndex) => (
+                    <div key={columnIndex} className="space-y-1">
+                      {column.map((item) => {
+                        const Icon = item.icon;
+                        return (
+                          <div key={item.label} className="grid grid-cols-[28px_82px_minmax(0,1fr)] items-start gap-3 border-b border-slate-100 py-3 last:border-b-0">
+                            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-50 text-slate-500">
+                              <Icon className="h-4 w-4" />
+                            </div>
+                            <span className="pt-0.5 text-sm font-medium text-slate-600">{item.label}</span>
+                            {item.label === "Colors" && colorTokens.length > 0 ? (
+                              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                                {colorTokens.map((token) => (
+                                  <span
+                                    key={token}
+                                    className="h-4 w-4 rounded-full border border-slate-200"
+                                    style={{ backgroundColor: swatchColor(token) }}
+                                    title={token}
+                                  />
+                                ))}
+                              </div>
+                            ) : (
+                              <span className="pt-0.5 text-sm leading-6 text-slate-500">{item.value}</span>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
                   ))}
                 </div>
-                {device.specialFeatures.length > 0 ? (
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {device.specialFeatures.slice(0, 8).map((feature) => (
-                      <span key={feature} className="inline-flex items-center gap-1 rounded-full border border-research-border bg-white/70 px-3 py-1 text-[11px] font-semibold text-research-text">
-                        <Sparkles className="h-3.5 w-3.5 text-primary" />
-                        {feature}
-                      </span>
+              </div>
+
+              <div className="space-y-4">
+                <div className="rounded-[1.4rem] border border-research-border bg-white p-5">
+                  <div className="flex items-end justify-between gap-3">
+                    <div>
+                      <p className="text-[1.55rem] font-semibold text-slate-950">User score</p>
+                      <div className="mt-2 flex items-center gap-3">
+                        <span className="text-5xl font-semibold leading-none text-slate-950">{score}</span>
+                        <span className="text-base font-medium text-primary">Very good</span>
+                      </div>
+                    </div>
+                    <p className="text-sm text-slate-400">{approvedReviewCount} user reviews</p>
+                  </div>
+                  <div className="mt-5 space-y-3">
+                    {scoreDistribution.map((row) => (
+                      <div key={row.value} className="grid grid-cols-[10px_minmax(0,1fr)_28px] items-center gap-3">
+                        <span className="text-sm font-medium text-slate-600">{row.value}</span>
+                        <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+                          <div className={`h-full rounded-full ${row.value === 5 ? "bg-primary" : row.value === 4 ? "bg-blue-400" : row.value === 3 ? "bg-amber-400" : row.value === 2 ? "bg-orange-400" : "bg-red-400"}`} style={{ width: row.width }} />
+                        </div>
+                        <span className="text-right text-sm text-slate-500">{row.count}</span>
+                      </div>
                     ))}
                   </div>
-                ) : null}
-              </div>
-            </section>
-
-            <section id="full-specs" className="overflow-hidden rounded-[1.6rem] border border-research-border bg-research-elevated shadow-card">
-              <div className="border-b border-research-border bg-research-muted/65 px-4 py-4">
-                <h2 className="text-base font-black uppercase tracking-[0.18em] text-research-text">Full specifications</h2>
-              </div>
-              <div className="p-3 md:p-4">
-                {sectionsToRender.length > 0 ? (
-                  sectionsToRender.map((section) => <SpecsTable key={section.name} title={section.name} specs={section.specs} rows={section.rows} />)
-                ) : (
-                  <p className="p-4 text-sm text-research-textMuted">No specification sections available yet.</p>
-                )}
-              </div>
-            </section>
-          </div>
-
-          <aside className="space-y-5">
-            <div className="surface-muted p-5 xl:sticky xl:top-24">
-              <h2 className="text-base font-black uppercase tracking-[0.18em] text-research-text">User score</h2>
-              <div className="mt-4 flex items-end justify-between gap-3">
-                <div>
-                  <p className="text-4xl font-semibold tracking-tight text-research-text">{score}</p>
-                  <p className="mt-1 text-xs text-research-textMuted">Based on {approvedReviewCount} reviews</p>
                 </div>
-                <div className="rounded-full border border-primary/25 bg-research-highlightSoft/75 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-primary">
-                  Very good
-                </div>
-              </div>
-              <div className="mt-5 space-y-2.5">
-                {scoreDistribution.map((row) => (
-                  <div key={row.value} className="grid grid-cols-[16px_minmax(0,1fr)_24px] items-center gap-2">
-                    <span className="text-xs font-semibold text-research-textMuted">{row.value}</span>
-                    <div className="h-1.5 overflow-hidden rounded-full bg-research-border">
-                      <div className="h-full rounded-full bg-primary" style={{ width: row.width }} />
-                    </div>
-                    <span className="text-right text-xs font-medium text-research-textMuted">{row.count}</span>
+
+                <div className="rounded-[1.4rem] border border-research-border bg-white p-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <h2 className="text-[1.35rem] font-semibold tracking-tight text-slate-950">Popular comparisons</h2>
+                    <Link href="/compare" className="text-sm font-medium text-primary">View all</Link>
                   </div>
-                ))}
+                  <div className="mt-4 space-y-2">
+                    {comparisonLinks.length > 0 ? (
+                      comparisonLinks.map((item, index) => (
+                        <Link key={item.href} href={item.href} className="flex items-center gap-3 rounded-[1rem] px-2 py-2 transition hover:bg-slate-50">
+                          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">{index + 1}</span>
+                          <span className="text-sm text-slate-500">vs</span>
+                          <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-700">{item.label.replace(`${device.name} vs `, "")}</span>
+                          <ChevronRight className="h-4 w-4 text-slate-400" />
+                        </Link>
+                      ))
+                    ) : (
+                      <p className="text-sm text-slate-500">Popular comparisons will appear here as more related devices are available.</p>
+                    )}
+                  </div>
+                </div>
               </div>
             </div>
+          </div>
+        </section>
 
-            <div className="surface-elevated p-5">
-              <h2 className="text-base font-black uppercase tracking-[0.18em] text-research-text">Popular comparisons</h2>
-              <div className="mt-4 space-y-3">
-                {comparisonLinks.length > 0 ? (
-                  comparisonLinks.map((item) => (
-                    <Link key={item.href} href={item.href} className="flex items-center justify-between gap-3 rounded-[1rem] border border-research-border bg-research-muted/35 px-3 py-3 text-sm transition hover:border-primary/25 hover:bg-white/70">
-                      <div className="min-w-0">
-                        <p className="truncate font-semibold text-research-text">{item.label}</p>
-                        <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-research-textMuted">{item.meta ? item.meta : "Compare now"}</p>
-                      </div>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-primary" />
-                    </Link>
-                  ))
-                ) : (
-                  <p className="text-sm text-research-textMuted">More same-brand comparisons will appear here as the archive grows.</p>
-                )}
-              </div>
+        <section id="full-specs" className="px-5 pb-8 sm:px-8">
+          <div className="overflow-hidden rounded-[1.6rem] border border-research-border bg-white">
+            <div className="border-b border-research-border px-5 py-4">
+              <h2 className="text-[1.35rem] font-semibold tracking-tight text-slate-950">Full specifications</h2>
             </div>
+            <div className="p-3 md:p-4">
+              {sectionsToRender.length > 0 ? (
+                sectionsToRender.map((section) => <SpecsTable key={section.name} title={section.name} specs={section.specs} rows={section.rows} />)
+              ) : (
+                <p className="p-4 text-sm text-research-textMuted">No specification sections available yet.</p>
+              )}
+            </div>
+          </div>
+        </section>
 
-            <div id="related-news" className="surface-elevated p-5">
-              <h2 className="text-base font-black uppercase tracking-[0.18em] text-research-text">In the news</h2>
-              <div className="mt-4 space-y-3">
-                {relatedArticles.length > 0 ? (
-                  relatedArticles.map((article) => (
-                    <Link key={article.id} href={`/news/${article.slug}`} className="block rounded-[1rem] border border-research-border bg-research-muted/35 px-3 py-3 text-sm transition hover:border-primary/25 hover:bg-white/70">
-                      <p className="font-semibold leading-relaxed text-research-text">{article.title}</p>
-                      <p className="mt-1 text-[11px] font-medium uppercase tracking-[0.14em] text-research-textMuted">{article.publishedAt ? article.publishedAt.toISOString().slice(0, 10) : "Recent"}</p>
-                    </Link>
-                  ))
-                ) : (
-                  <p className="text-sm text-research-textMuted">No related articles yet.</p>
-                )}
-              </div>
+        <section id="related-news" className="px-5 pb-8 sm:px-8">
+          <div className="rounded-[1.6rem] border border-research-border bg-white p-5">
+            <h2 className="text-[1.35rem] font-semibold tracking-tight text-slate-950">Related news</h2>
+            <div className="mt-4 grid gap-3 md:grid-cols-2">
+              {relatedArticles.length > 0 ? (
+                relatedArticles.map((article) => (
+                  <Link key={article.id} href={`/news/${article.slug}`} className="rounded-[1rem] border border-research-border bg-slate-50 px-4 py-4 transition hover:border-primary/25 hover:bg-white">
+                    <p className="font-medium leading-relaxed text-slate-900">{article.title}</p>
+                    <p className="mt-2 text-xs uppercase tracking-[0.14em] text-slate-400">{article.publishedAt ? article.publishedAt.toISOString().slice(0, 10) : "Recent"}</p>
+                  </Link>
+                ))
+              ) : (
+                <p className="text-sm text-slate-500">No related articles yet.</p>
+              )}
             </div>
-
-            <div className="surface-elevated p-5">
-              <h2 className="text-base font-black uppercase tracking-[0.18em] text-research-text">Spec index</h2>
-              <div className="mt-4 grid gap-2">
-                {sectionLinks.map((section, index) => (
-                  <a key={section.name} href={section.href} className="flex items-center justify-between rounded-[1rem] border border-transparent bg-research-muted/35 px-3 py-2.5 text-sm font-semibold text-research-text transition hover:border-primary/25 hover:bg-white/70 hover:text-primary">
-                    <span>{section.name}</span>
-                    <span className="text-[10px] font-black uppercase tracking-[0.14em] text-research-textMuted">{String(index + 1).padStart(2, "0")}</span>
-                  </a>
-                ))}
-              </div>
-            </div>
-          </aside>
-        </div>
+          </div>
+        </section>
       </div>
       <section id="reviews" className="space-y-3">
         <h2 className="section-title text-research-text">User Reviews</h2>

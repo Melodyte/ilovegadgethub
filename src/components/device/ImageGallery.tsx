@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { ChevronDown } from "lucide-react";
 
 export function ImageGallery({ images, name = "Device image" }: { images: string[]; name?: string }) {
   const normalized = images.length ? images : ["/images/placeholder.svg"];
@@ -12,8 +13,8 @@ export function ImageGallery({ images, name = "Device image" }: { images: string
 
   return (
     <div className="w-full">
-      <div className="grid gap-3 sm:grid-cols-[64px_minmax(0,1fr)] lg:grid-cols-[72px_minmax(0,1fr)]">
-        <div className="order-2 flex gap-2 overflow-x-auto pb-1 sm:order-1 sm:flex-col sm:overflow-visible">
+      <div className="grid gap-5 sm:grid-cols-[82px_minmax(0,1fr)]">
+        <div className="order-2 flex gap-3 overflow-x-auto pb-1 sm:order-1 sm:flex-col sm:overflow-visible sm:pb-0">
           {normalized.slice(0, 6).map((image, index) => {
             const isActive = index === safeIndex;
             const thumbUnoptimized = /^https?:\/\//.test(image);
@@ -22,8 +23,8 @@ export function ImageGallery({ images, name = "Device image" }: { images: string
                 key={`${image}-${index}`}
                 type="button"
                 onClick={() => setActiveIndex(index)}
-                className={`relative h-[72px] min-w-[56px] overflow-hidden rounded-[1rem] border bg-[linear-gradient(180deg,rgba(255,255,255,0.94),rgba(241,236,230,0.82))] px-2 py-2 transition sm:h-[86px] sm:min-w-0 ${
-                  isActive ? "border-primary shadow-[0_16px_32px_rgba(47,112,227,0.16)]" : "border-research-border hover:border-primary/35"
+                className={`relative h-[74px] min-w-[62px] overflow-hidden rounded-[0.95rem] border bg-white px-2 py-2 transition sm:h-[92px] sm:min-w-0 ${
+                  isActive ? "border-[2px] border-primary shadow-[0_10px_24px_rgba(47,112,227,0.16)]" : "border-research-border hover:border-primary/35"
                 }`}
                 aria-label={`View image ${index + 1} for ${name}`}
               >
@@ -39,34 +40,31 @@ export function ImageGallery({ images, name = "Device image" }: { images: string
               </button>
             );
           })}
+          {normalized.length > 3 ? (
+            <button
+              type="button"
+              onClick={() => setActiveIndex((current) => (current + 1) % normalized.length)}
+              className="hidden h-[42px] w-[42px] items-center justify-center rounded-full border border-research-border bg-white text-research-text shadow-sm transition hover:border-primary/35 hover:text-primary sm:flex"
+              aria-label={`Show next image for ${name}`}
+            >
+              <ChevronDown className="h-4 w-4" />
+            </button>
+          ) : null}
         </div>
 
-        <div className="order-1 rounded-[1.8rem] border border-research-border bg-[linear-gradient(180deg,rgba(255,255,255,0.94),rgba(244,240,235,0.88))] px-6 py-6 shadow-card dark:bg-[radial-gradient(circle_at_50%_30%,rgba(51,65,85,0.65),rgba(15,23,42,0.95)_58%,rgba(2,6,23,1))] sm:order-2 sm:px-8 sm:py-8">
-          <div className="relative mx-auto aspect-[4/5] w-full max-w-[320px] overflow-hidden lg:max-w-[360px]">
+        <div className="order-1 rounded-[1.6rem] bg-white px-2 py-2 sm:order-2 sm:px-4">
+          <div className="relative mx-auto aspect-[4/5] w-full max-w-[430px] overflow-hidden">
             <Image
               src={active}
               alt={name}
               fill
-              className="object-contain drop-shadow-[0_16px_28px_rgba(15,23,42,0.16)] dark:drop-shadow-[0_24px_32px_rgba(2,6,23,0.55)]"
-              sizes="(max-width: 640px) 280px, (max-width: 1280px) 340px, 360px"
+              className="object-contain"
+              sizes="(max-width: 640px) 280px, (max-width: 1280px) 420px, 430px"
               quality={95}
               priority
               unoptimized={useUnoptimized}
             />
           </div>
-          {normalized.length > 1 ? (
-            <div className="mt-4 flex items-center justify-center gap-2">
-              {normalized.slice(0, 6).map((_, index) => (
-                <button
-                  key={index}
-                  type="button"
-                  onClick={() => setActiveIndex(index)}
-                  className={`h-2 rounded-full transition-all ${index === safeIndex ? "w-7 bg-primary" : "w-2 bg-research-borderStrong/70 hover:bg-primary/40"}`}
-                  aria-label={`Go to image ${index + 1}`}
-                />
-              ))}
-            </div>
-          ) : null}
         </div>
       </div>
     </div>

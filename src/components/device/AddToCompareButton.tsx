@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { Scale } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const STORAGE_KEY = "ilovegadgethub-compare-seed";
 
@@ -16,7 +17,7 @@ function readStoredSeeds(): string[] {
   }
 }
 
-export function AddToCompareButton({ deviceId }: { deviceId: string }) {
+export function AddToCompareButton({ deviceId, className }: { deviceId: string; className?: string }) {
   const router = useRouter();
 
   function handleClick() {
@@ -29,7 +30,10 @@ export function AddToCompareButton({ deviceId }: { deviceId: string }) {
     <button
       type="button"
       onClick={handleClick}
-      className="inline-flex items-center gap-2 rounded-full border border-research-border bg-research-elevated px-4 py-2 text-sm font-semibold text-research-text transition hover:border-primary/30 hover:text-primary"
+      className={cn(
+        "inline-flex items-center gap-2 rounded-[1rem] border border-research-border bg-research-elevated px-4 py-2 text-sm font-semibold text-research-text transition hover:border-primary/30 hover:text-primary",
+        className,
+      )}
     >
       <Scale className="h-4 w-4" />
       Add to compare
