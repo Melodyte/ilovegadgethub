@@ -1,14 +1,29 @@
 type SpecRow = { label: string; value: string };
 
+function normalizeSectionTitle(title: string): string {
+  const normalized = title.trim().toLowerCase();
+  if (normalized === "our tests" || normalized === "tests") return "Tests";
+  if (normalized === "platform") return "Performance";
+  if (normalized === "body") return "Design";
+  if (normalized === "main camera") return "Rear camera";
+  if (normalized === "selfie camera") return "Front camera";
+  if (normalized === "comms") return "Wireless & ports";
+  if (normalized === "misc") return "Model info";
+  if (normalized === "launch") return "Availability";
+  if (normalized === "memory") return "Memory & storage";
+  if (normalized === "features") return "Sensors & extras";
+  return title;
+}
+
 export function SpecsTable({ title, specs, rows }: { title: string; specs?: Record<string, unknown> | null; rows?: SpecRow[] | null }) {
-  const displayTitle = title.trim().toLowerCase() === "our tests" ? "Tests" : title;
+  const displayTitle = normalizeSectionTitle(title);
   const entries = (rows && rows.length > 0
     ? rows.map((row) => [row.label, row.value] as [string, string])
     : Object.entries(specs || {}).filter(
         ([label, value]) => label.trim().toLowerCase() !== "price" && value !== null && value !== undefined && String(value).trim().length > 0,
       ))
     .filter(([label, value]) => label.trim().toLowerCase() !== "price" && value !== null && value !== undefined && String(value).trim().length > 0);
-  if (entries.length === 0) return null;
+  if (entries.length === 0 || displayTitle === "Tests") return null;
 
   const sectionId = `specs-${displayTitle.toLowerCase().replace(/\s+/g, "-")}`;
 

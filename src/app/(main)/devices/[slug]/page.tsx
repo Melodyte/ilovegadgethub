@@ -5,13 +5,26 @@ import { getDeviceBySlug } from "@/lib/db/devices";
 import { Breadcrumbs } from "@/components/common/Breadcrumbs";
 import { AddToCompareButton } from "@/components/device/AddToCompareButton";
 import { ImageGallery } from "@/components/device/ImageGallery";
-import { QuickSpecs } from "@/components/device/QuickSpecs";
 import { SpecsTable } from "@/components/device/SpecsTable";
 import { ReviewList } from "@/components/review/ReviewList";
 import { ReviewForm } from "@/components/review/ReviewForm";
 import { buildMetadata, productJsonLd } from "@/lib/seo";
 import { prisma } from "@/lib/prisma";
-import { BatteryCharging, Camera, ChevronRight, Cpu, MessageSquare, Newspaper, Star } from "lucide-react";
+import {
+  BatteryCharging,
+  Camera,
+  ChevronRight,
+  Cpu,
+  Database,
+  Gauge,
+  MessageSquare,
+  Newspaper,
+  Ruler,
+  ScanFace,
+  Sparkles,
+  Star,
+  TabletSmartphone,
+} from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +58,20 @@ function sanitizeSpecsDescription(description: string | null | undefined, pageNa
     return `${pageName} full specifications, key features, and comparisons on ilovegadgethub.`;
   }
   return text;
+}
+
+function normalizeSectionTitle(title: string): string {
+  const normalized = title.trim().toLowerCase();
+  if (normalized === "platform") return "Performance";
+  if (normalized === "body") return "Design";
+  if (normalized === "main camera") return "Rear camera";
+  if (normalized === "selfie camera") return "Front camera";
+  if (normalized === "comms") return "Wireless & ports";
+  if (normalized === "misc") return "Model info";
+  if (normalized === "launch") return "Availability";
+  if (normalized === "memory") return "Memory & storage";
+  if (normalized === "features") return "Sensors & extras";
+  return title;
 }
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
@@ -155,7 +182,6 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
     "Features",
     "Battery",
     "Misc",
-    "Tests",
   ];
 
   const fullSpecs = (device.fullSpecs as Record<string, Record<string, unknown>> | null) || null;
@@ -209,7 +235,7 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
     Features: (device.softwareSpecs as Record<string, unknown> | null) || null,
   };
 
-  const sectionsToRender = fullSpecs
+  const sectionsToRender = (fullSpecs
     ? [
         ...preferredOrder.filter((name) => fullSpecs[name] && Object.keys(fullSpecs[name]).length > 0),
         ...Object.keys(fullSpecs).filter((name) => !preferredOrder.includes(name)),
@@ -218,7 +244,10 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
     ? rowSections
     : Object.entries(fallbackSections)
         .filter((entry): entry is [string, Record<string, unknown>] => Boolean(entry[1] && Object.keys(entry[1]).length > 0))
-        .map(([name, specs]) => ({ name, specs, rows: null }));
+        .map(([name, specs]) => ({ name, specs, rows: null }))).filter((section) => {
+    const normalized = section.name.trim().toLowerCase();
+    return normalized !== "tests" && normalized !== "our tests";
+  });
 
   const sectionLookup = Object.fromEntries(sectionsToRender.map((section) => [section.name, section.specs])) as Record<string, Record<string, unknown>>;
 
@@ -240,7 +269,7 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
     { label: "Status", value: String(keyFacts?.status || launchSpecs?.Status || device.releaseDate?.toISOString().slice(0, 10) || "TBA") },
   ];
   const sectionLinks = sectionsToRender.map((section) => ({
-    name: section.name,
+    name: normalizeSectionTitle(section.name),
     href: `#specs-${section.name.toLowerCase().replace(/\s+/g, "-")}`,
   }));
   const heroMetrics = [
@@ -257,60 +286,69 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
     href: `/compare?seed=${encodeURIComponent(`${device.id},${related.id}`)}`,
     meta: related.releaseDate ? related.releaseDate.getUTCFullYear() : null,
   }));
-  const keySpecifications = [
-    ...(sectionLookup.Display
-      ? [
-          {
-            label: "Display",
-            value: summarizeValue(sectionLookup.Display.Type || sectionLookup.Display.Size || sectionLookup.Display.Resolution),
-          },
-        ]
-      : []),
-    ...(sectionLookup.Platform
-      ? [
-          {
-            label: "Platform",
-            value: summarizeValue(sectionLookup.Platform.OS || sectionLookup.Platform.Chipset || sectionLookup.Platform.CPU),
-          },
-        ]
-      : []),
-    ...(sectionLookup["Main Camera"]
-      ? [
-          {
-            label: "Main camera",
-            value: summarizeValue(
-              sectionLookup["Main Camera"].Setup ||
-                sectionLookup["Main Camera"].Triple ||
-                sectionLookup["Main Camera"].Dual ||
-                sectionLookup["Main Camera"].Single,
-            ),
-          },
-        ]
-      : []),
-    ...(sectionLookup["Selfie camera"]
-      ? [
-          {
-            label: "Selfie camera",
-            value: summarizeValue(sectionLookup["Selfie camera"].Single || sectionLookup["Selfie camera"].Dual || sectionLookup["Selfie camera"].Setup),
-          },
-        ]
-      : []),
-    ...(sectionLookup.Battery
-      ? [
-          {
-            label: "Battery",
-            value: summarizeValue(sectionLookup.Battery.Type || sectionLookup.Battery.Charging),
-          },
-        ]
-      : []),
-    ...(sectionLookup.Body
-      ? [
-          {
-            label: "Dimensions",
-            value: summarizeValue(sectionLookup.Body.Dimensions || sectionLookup.Body.Weight),
-          },
-        ]
-      : []),
+  const overviewSpecs = [
+    {
+      label: "Display",
+      value: summarizeValue(
+        sectionLookup.Display?.Type ||
+          [sectionLookup.Display?.Size, sectionLookup.Display?.Resolution].filter(Boolean).join(" · "),
+      ),
+      icon: TabletSmartphone,
+    },
+    {
+      label: "Performance",
+      value: summarizeValue(
+        sectionLookup.Platform?.Chipset || [sectionLookup.Platform?.OS, sectionLookup.Platform?.CPU].filter(Boolean).join(" · "),
+      ),
+      icon: Cpu,
+    },
+    {
+      label: "Memory",
+      value: summarizeValue(
+        sectionLookup.Memory?.Internal || [sectionLookup.Memory?.RAM, sectionLookup.Memory?.CardSlot || sectionLookup.Memory?.["Card slot"]].filter(Boolean).join(" · "),
+      ),
+      icon: Database,
+    },
+    {
+      label: "Rear camera",
+      value: summarizeValue(
+        sectionLookup["Main Camera"]?.Setup ||
+          sectionLookup["Main Camera"]?.Triple ||
+          sectionLookup["Main Camera"]?.Dual ||
+          sectionLookup["Main Camera"]?.Single,
+      ),
+      icon: Camera,
+    },
+    {
+      label: "Front camera",
+      value: summarizeValue(
+        sectionLookup["Selfie camera"]?.Single ||
+          sectionLookup["Selfie camera"]?.Dual ||
+          sectionLookup["Selfie camera"]?.Setup,
+      ),
+      icon: ScanFace,
+    },
+    {
+      label: "Battery",
+      value: summarizeValue(
+        [sectionLookup.Battery?.Type, sectionLookup.Battery?.Charging].filter(Boolean).join(" · "),
+      ),
+      icon: BatteryCharging,
+    },
+    {
+      label: "Design",
+      value: summarizeValue(
+        [sectionLookup.Body?.Dimensions, sectionLookup.Body?.Weight].filter(Boolean).join(" · "),
+      ),
+      icon: Ruler,
+    },
+    {
+      label: "Connectivity",
+      value: summarizeValue(
+        [sectionLookup.Comms?.WLAN || sectionLookup.Comms?.WiFi, sectionLookup.Comms?.Bluetooth, sectionLookup.Comms?.USB].filter(Boolean).join(" · "),
+      ),
+      icon: Gauge,
+    },
   ].filter((entry) => entry.value !== "-");
   const scoreDistribution = [5, 4, 3, 2, 1].map((value) => {
     const count = device.reviews.filter((review) => Math.round(review.overallRating) === value).length;
@@ -403,11 +441,11 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
                 })}
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-4">
-                <a href="#overview" className="rounded-[1rem] border border-primary/25 bg-research-highlightSoft/75 px-4 py-3 text-center text-sm font-semibold text-primary">Overview</a>
-                <a href="#full-specs" className="rounded-[1rem] border border-research-border bg-research-elevated px-4 py-3 text-center text-sm font-semibold text-research-text transition hover:border-primary/30 hover:text-primary">Full specs</a>
-                <a href="#reviews" className="rounded-[1rem] border border-research-border bg-research-elevated px-4 py-3 text-center text-sm font-semibold text-research-text transition hover:border-primary/30 hover:text-primary">Reviews ({approvedReviewCount})</a>
-                <Link href="/compare" className="rounded-[1rem] border border-research-border bg-research-elevated px-4 py-3 text-center text-sm font-semibold text-research-text transition hover:border-primary/30 hover:text-primary">Compare</Link>
+              <div className="flex flex-wrap items-center gap-5 border-b border-research-border/80 pb-1">
+                <a href="#overview" className="border-b-2 border-primary pb-3 text-sm font-semibold text-primary">Overview</a>
+                <a href="#full-specs" className="border-b-2 border-transparent pb-3 text-sm font-semibold text-research-textMuted transition hover:text-primary">Full specs</a>
+                <a href="#reviews" className="border-b-2 border-transparent pb-3 text-sm font-semibold text-research-textMuted transition hover:text-primary">Reviews ({approvedReviewCount})</a>
+                <Link href="/compare" className="border-b-2 border-transparent pb-3 text-sm font-semibold text-research-textMuted transition hover:text-primary">Compare</Link>
               </div>
             </div>
           </div>
@@ -415,24 +453,35 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
 
         <div id="overview" className="grid gap-6 px-4 py-6 sm:px-6 xl:grid-cols-[minmax(0,1fr)_320px] lg:px-8 lg:py-8">
           <div className="space-y-6">
-            <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
+            <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_250px]">
               <div className="surface-elevated p-5">
-                <div className="flex items-center justify-between gap-3 border-b border-research-border pb-4">
+                <div className="flex items-start justify-between gap-4 border-b border-research-border pb-4">
                   <div>
-                    <h2 className="text-base font-black uppercase tracking-[0.18em] text-research-text">Key specifications</h2>
-                    <p className="mt-1 text-sm text-research-textMuted">A fast read of the headline hardware and launch details.</p>
+                    <h2 className="text-base font-black uppercase tracking-[0.18em] text-research-text">Overview</h2>
+                    <p className="mt-1 text-sm text-research-textMuted">Refined from the full spec archive into a cleaner device snapshot.</p>
+                  </div>
+                  <div className="rounded-full border border-primary/20 bg-research-highlightSoft/70 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-primary">
+                    {categoryLabel}
                   </div>
                 </div>
-                <div className="mt-4 space-y-3">
-                  {keySpecifications.length > 0 ? (
-                    keySpecifications.map((item) => (
-                      <div key={item.label} className="grid gap-1 border-b border-research-border pb-3 last:border-0 last:pb-0 sm:grid-cols-[140px_minmax(0,1fr)]">
-                        <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-research-textMuted">{item.label}</span>
-                        <span className="text-sm font-medium leading-relaxed text-research-text">{item.value}</span>
-                      </div>
-                    ))
+                <div className="mt-5 grid gap-3">
+                  {overviewSpecs.length > 0 ? (
+                    overviewSpecs.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <div key={item.label} className="grid gap-3 rounded-[1.25rem] border border-research-border bg-research-muted/35 px-4 py-4 sm:grid-cols-[56px_minmax(0,1fr)] sm:items-center">
+                          <div className="flex h-12 w-12 items-center justify-center rounded-[1rem] border border-primary/20 bg-white/80 text-primary shadow-[0_12px_30px_rgba(47,112,227,0.1)]">
+                            <Icon className="h-5 w-5" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-[11px] font-black uppercase tracking-[0.16em] text-research-textMuted">{item.label}</p>
+                            <p className="mt-1 text-sm font-medium leading-relaxed text-research-text">{item.value}</p>
+                          </div>
+                        </div>
+                      );
+                    })
                   ) : (
-                    <p className="text-sm text-research-textMuted">Key specification highlights are not available yet.</p>
+                    <p className="text-sm text-research-textMuted">Overview highlights are not available yet.</p>
                   )}
                 </div>
               </div>
@@ -447,25 +496,17 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
                     </div>
                   ))}
                 </div>
+                {device.specialFeatures.length > 0 ? (
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {device.specialFeatures.slice(0, 8).map((feature) => (
+                      <span key={feature} className="inline-flex items-center gap-1 rounded-full border border-research-border bg-white/70 px-3 py-1 text-[11px] font-semibold text-research-text">
+                        <Sparkles className="h-3.5 w-3.5 text-primary" />
+                        {feature}
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
               </div>
-            </section>
-
-            <section className="surface-elevated p-5">
-              <h2 className="text-base font-black uppercase tracking-[0.18em] text-research-text">At a glance</h2>
-              <div className="mt-4 grid gap-4 xl:grid-cols-3">
-                <QuickSpecs specs={displaySpecs} />
-                <QuickSpecs specs={platformSpecs} />
-                <QuickSpecs specs={batterySpecs} />
-              </div>
-              {device.specialFeatures.length > 0 ? (
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {device.specialFeatures.map((feature) => (
-                    <span key={feature} className="rounded-full border border-research-border bg-research-highlightSoft/55 px-3 py-1 text-[11px] font-semibold text-research-text">
-                      {feature}
-                    </span>
-                  ))}
-                </div>
-              ) : null}
             </section>
 
             <section id="full-specs" className="overflow-hidden rounded-[1.6rem] border border-research-border bg-research-elevated shadow-card">
