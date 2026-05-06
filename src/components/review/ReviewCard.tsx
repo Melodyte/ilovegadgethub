@@ -6,9 +6,9 @@ export function RatingStars({ rating }: { rating: number }) {
 
 export function ReviewCard({ review }: { review: { title: string; content: string; overallRating: number; user: { name: string | null } } }) {
   return (
-    <Card className="p-5">
-      <div className="flex items-center justify-between">
-        <h4 className="font-display text-xl font-semibold tracking-tight text-research-text">{review.title}</h4>
+    <Card className="rounded-[1.2rem] border-research-border/80 bg-white/70 p-5 shadow-none">
+      <div className="flex items-center justify-between gap-3">
+        <h4 className="text-lg font-semibold tracking-tight text-research-text">{review.title}</h4>
         <RatingStars rating={review.overallRating} />
       </div>
       <p className="mt-3 text-sm leading-7 text-research-textMuted">{review.content}</p>

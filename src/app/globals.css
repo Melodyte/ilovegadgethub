@@ -5,12 +5,12 @@
 @layer base {
   :root {
     color-scheme: light;
-    --bg-page: 246 242 237;
-    --bg-panel: 255 252 248;
+    --bg-page: 241 246 255;
+    --bg-panel: 252 254 255;
     --bg-elevated: 255 255 255;
-    --bg-muted: 239 234 227;
-    --border-soft: 221 215 207;
-    --border-strong: 196 187 176;
+    --bg-muted: 235 242 252;
+    --border-soft: 214 224 239;
+    --border-strong: 181 196 222;
     --text-primary: 33 33 34;
     --text-muted: 104 102 100;
     --accent-primary: 47 111 237;
@@ -43,8 +43,9 @@
     font-family: var(--font-body), sans-serif;
     color: rgb(var(--text-primary));
     background:
-      radial-gradient(circle at top left, rgba(153, 193, 255, 0.18), transparent 34%),
-      radial-gradient(circle at top right, rgba(214, 164, 126, 0.14), transparent 30%),
+      radial-gradient(circle at top left, rgba(118, 167, 255, 0.18), transparent 34%),
+      radial-gradient(circle at top right, rgba(186, 214, 255, 0.16), transparent 30%),
+      radial-gradient(circle at bottom right, rgba(214, 232, 255, 0.16), transparent 28%),
       linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 28%),
       rgb(var(--bg-page));
     background-attachment: fixed;
@@ -53,7 +54,7 @@
   .dark body {
     background:
       radial-gradient(circle at top left, rgba(86, 140, 221, 0.2), transparent 32%),
-      radial-gradient(circle at top right, rgba(179, 111, 61, 0.16), transparent 28%),
+      radial-gradient(circle at top right, rgba(88, 136, 214, 0.18), transparent 28%),
       linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0) 24%),
       rgb(var(--bg-page));
     background-attachment: fixed;
