@@ -1,39 +1,84 @@
 import Link from "next/link";
+import { prisma } from "@/lib/prisma";
 
-export function Footer() {
+export async function Footer() {
+  const latestUpdates = await prisma.article.findMany({
+    where: { published: true },
+    orderBy: { publishedAt: "desc" },
+    take: 3,
+    select: {
+      id: true,
+      title: true,
+      slug: true,
+      publishedAt: true,
+    },
+  }).catch(() => []);
+
   return (
-    <footer className="container-page mt-16 pb-10">
-      <div className="surface-panel overflow-hidden px-5 py-6 sm:px-8 sm:py-8">
-        <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
-          <div className="space-y-3">
-            <p className="eyebrow">Device research, refined</p>
-            <h2 className="font-display text-2xl font-semibold tracking-tight text-research-text sm:text-3xl">
-              Explore archives, compare devices, and read specs without losing the signal in the noise.
-            </h2>
-            <p className="max-w-2xl text-sm leading-7 text-research-textMuted">
-              ilovegadgethub is built around catalog depth, comparison workflows, and fast access to device information across modern and older gadget archives.
+    <footer className="container-page mt-14 pb-10">
+      <div className="border-t border-research-border pt-8">
+        <div className="grid gap-8 lg:grid-cols-[1.1fr_repeat(4,minmax(0,1fr))]">
+          <div className="space-y-4">
+            <Link href="/" className="text-2xl font-semibold tracking-[-0.04em] text-research-text">
+              ilovegadgethub
+            </Link>
+            <p className="max-w-xs text-sm leading-7 text-research-textMuted">
+              Device research, news, reviews, and archives powering smarter gadget decisions.
+            </p>
+            <p className="text-xs uppercase tracking-[0.16em] text-research-textMuted">
+              Built for researchers. Made for everyone.
             </p>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Link href="/devices" className="surface-muted px-4 py-3 text-sm font-semibold text-research-text transition hover:border-primary/40 hover:text-primary">
-              Browse devices
-            </Link>
-            <Link href="/brands" className="surface-muted px-4 py-3 text-sm font-semibold text-research-text transition hover:border-primary/40 hover:text-primary">
-              Browse brands
-            </Link>
-            <Link href="/compare" className="surface-muted px-4 py-3 text-sm font-semibold text-research-text transition hover:border-primary/40 hover:text-primary">
-              Compare devices
-            </Link>
-            <Link href="/news" className="surface-muted px-4 py-3 text-sm font-semibold text-research-text transition hover:border-primary/40 hover:text-primary">
-              Read news
-            </Link>
+          <div className="space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-research-textMuted">Explore</p>
+            <div className="grid gap-2 text-sm">
+              <Link href="/devices" className="transition hover:text-primary">Mobile devices</Link>
+              <Link href="/devices?category=SMARTWATCH" className="transition hover:text-primary">Smartwatch</Link>
+              <Link href="/compare" className="transition hover:text-primary">Compare</Link>
+              <Link href="/brands" className="transition hover:text-primary">Brands</Link>
+              <Link href="/news" className="transition hover:text-primary">News</Link>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-research-textMuted">Research</p>
+            <div className="grid gap-2 text-sm">
+              <Link href="/devices" className="transition hover:text-primary">Device archives</Link>
+              <Link href="/news" className="transition hover:text-primary">Reviews</Link>
+              <Link href="/devices" className="transition hover:text-primary">Specifications</Link>
+              <Link href="/compare" className="transition hover:text-primary">Compare tools</Link>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-research-textMuted">Company</p>
+            <div className="grid gap-2 text-sm">
+              <Link href="/about" className="transition hover:text-primary">About us</Link>
+              <Link href="/privacy" className="transition hover:text-primary">Privacy policy</Link>
+              <Link href="/terms" className="transition hover:text-primary">Terms</Link>
+              <Link href="/contact" className="transition hover:text-primary">Contact</Link>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-research-textMuted">Latest updates</p>
+            <div className="grid gap-3">
+              {latestUpdates.map((article) => (
+                <Link key={article.id} href={`/news/${article.slug}`} className="transition hover:text-primary">
+                  <p className="text-sm font-medium leading-6 text-research-text">{article.title}</p>
+                  <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-research-textMuted">
+                    {article.publishedAt ? article.publishedAt.toISOString().slice(0, 10) : "Recent"}
+                  </p>
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col gap-2 border-t border-research-border pt-4 text-xs uppercase tracking-[0.18em] text-research-textMuted sm:flex-row sm:items-center sm:justify-between">
-          <span>© {new Date().getFullYear()} ilovegadgethub</span>
-          <span>Specs, reviews, and comparison tools</span>
+        <div className="mt-10 flex flex-col gap-2 border-t border-research-border pt-4 text-xs text-research-textMuted sm:flex-row sm:items-center sm:justify-between">
+          <span>© {new Date().getFullYear()} ilovegadgethub. All rights reserved.</span>
+          <span>Device research, refined.</span>
         </div>
       </div>
     </footer>

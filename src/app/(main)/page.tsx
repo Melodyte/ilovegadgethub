@@ -1,21 +1,57 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Search, ArrowRight, SearchCheck, Rows3, BookOpenText, Mail } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { Category, Status } from "@prisma/client";
-import { SearchBar } from "@/components/search/SearchBar";
-import { DeviceCard } from "@/components/device/DeviceCard";
-import { ComparisonSelector } from "@/components/comparison/ComparisonSelector";
-import { BrandDirectory } from "@/components/brand/BrandDirectory";
-import { deviceCardSelect } from "@/lib/db/devices";
+import { Status } from "@prisma/client";
+import { NewsletterSignup } from "@/components/home/NewsletterSignup";
 
 export const dynamic = "force-dynamic";
 
+const TOP_STORY_SLUG = "samsung-confirms-the-galaxy-a27";
+const SIDE_STORY_SLUGS = [
+  "iphone-ultra-dummy-unit-appears-in-new-hands-on-footage",
+  "apple-reportedly-preparing-ai-extension-system-for-third-party-models-in-ios-27-ipados-27-",
+  "sony-xperia-1-viii-retail-listing-hints-at-price-and-release-timing",
+];
+const TRENDING_SLUGS = [
+  "redmi-watch-6-expands-internationally-with-huge-2-inch-screen-24-day-battery-life",
+  "huawei-mate-90-pro-max-camera-specs-tipped",
+  "googles-the-android-show-io-edition-returns-for-another-year",
+  "watch-the-vivo-x300-ultra-and-x300-fes-indian-launch-live",
+  "samsung-galaxy-ring-2-launch-window-comes-into-focus",
+];
+const DEEP_REVIEW_SLUGS = [
+  "tipster-20th-anniversary-iphone-will-have-solid-state-buttons",
+  "the-fcc-wants-carriers-to-put-more-effort-into-preventing-spam-calls---or-get-punished",
+  "lenovo-legion-tab-gen-5-lands-in-the-us",
+];
+
+function formatDate(value: Date | null | undefined) {
+  if (!value) return "Recent";
+  return value.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).toUpperCase();
+}
+
+function categoryLabel(input: string) {
+  return input.replaceAll("_", " ");
+}
+
+function articleMap<T extends { slug: string }>(items: T[]) {
+  return new Map(items.map((item) => [item.slug, item]));
+}
+
+function isPresent<T>(value: T | undefined): value is T {
+  return value !== undefined;
+}
+
 export default async function HomePage() {
-  const [articles, deviceCount, mobileCount, watchCount, featuredDevices, latestDevices, topBrands] = await Promise.all([
+  const [articles, latestDevices, topBrands, compareDevices, archiveDevices] = await Promise.all([
     prisma.article.findMany({
-      where: { published: true },
-      orderBy: [{ publishedAt: "desc" }],
-      take: 15,
+      where: {
+        published: true,
+        slug: {
+          in: [TOP_STORY_SLUG, ...SIDE_STORY_SLUGS, ...TRENDING_SLUGS, ...DEEP_REVIEW_SLUGS],
+        },
+      },
       select: {
         id: true,
         title: true,
@@ -26,265 +62,350 @@ export default async function HomePage() {
         publishedAt: true,
       },
     }).catch(() => []),
-    prisma.device.count({ where: { status: Status.PUBLISHED } }).catch(() => 0),
-    prisma.device.count({ where: { status: Status.PUBLISHED, category: Category.MOBILE_DEVICES } }).catch(() => 0),
-    prisma.device.count({ where: { status: Status.PUBLISHED, category: Category.SMARTWATCH } }).catch(() => 0),
-    prisma.device.findMany({
-      where: { status: Status.PUBLISHED, featured: true },
-      orderBy: [{ createdAt: "desc" }],
-      take: 6,
-      select: deviceCardSelect,
-    }).catch(() => []),
     prisma.device.findMany({
       where: { status: Status.PUBLISHED },
       orderBy: [{ createdAt: "desc" }],
-      take: 4,
+      take: 6,
       select: {
         id: true,
         name: true,
         slug: true,
         mainImage: true,
-        category: true,
         brand: { select: { name: true, slug: true } },
+        announcedDate: true,
+        createdAt: true,
       },
     }).catch(() => []),
     prisma.brand.findMany({
-      select: { id: true, name: true, slug: true, _count: { select: { devices: true } } },
       orderBy: { devices: { _count: "desc" } },
       take: 8,
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+      },
+    }).catch(() => []),
+    prisma.device.findMany({
+      where: { status: Status.PUBLISHED },
+      orderBy: [{ views: "desc" }, { createdAt: "desc" }],
+      take: 3,
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        mainImage: true,
+        brand: { select: { name: true } },
+      },
+    }).catch(() => []),
+    prisma.device.findMany({
+      where: { status: Status.PUBLISHED },
+      orderBy: [{ createdAt: "desc" }],
+      take: 7,
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        mainImage: true,
+        brand: { select: { name: true } },
+        announcedDate: true,
+      },
     }).catch(() => []),
   ]);
 
-  const leadArticle = articles[0];
-  const secondaryArticles = articles.slice(1, 5);
-  const trendingArticles = articles.slice(5, 11);
-  const deepReads = articles.slice(11, 15);
+  const bySlug = articleMap(articles);
+  const topStory = bySlug.get(TOP_STORY_SLUG);
+  const sideStories = SIDE_STORY_SLUGS.map((slug) => bySlug.get(slug)).filter(isPresent);
+  const trendingStories = TRENDING_SLUGS.map((slug) => bySlug.get(slug)).filter(isPresent);
+  const deepReviewStories = DEEP_REVIEW_SLUGS.map((slug) => bySlug.get(slug)).filter(isPresent);
+  const compareVisuals = compareDevices.slice(0, 3);
+  const archiveStack = archiveDevices.slice(0, 6);
 
   return (
-    <div className="space-y-14" id="main-content">
-      <section className="overflow-hidden rounded-2xl border border-research-border bg-[rgba(255,255,255,0.34)] shadow-[0_24px_70px_rgba(15,23,42,0.06)] backdrop-blur-xl">
-        <div className="grid gap-8 px-4 py-5 sm:px-6 lg:grid-cols-[minmax(0,1.15fr)_360px] lg:px-8 lg:py-8">
-          <div className="space-y-6">
-            <div className="space-y-4">
-              <p className="eyebrow">News-led research platform</p>
-              <h1 className="max-w-4xl text-[2.7rem] font-semibold leading-[0.94] tracking-[-0.04em] text-research-text sm:text-[3.5rem] lg:text-[4.8rem]">
-                The signal-rich homepage for device news, launches, and archive research.
-              </h1>
-              <p className="max-w-3xl text-base leading-7 text-research-textMuted sm:text-lg">
-                Follow launch news, scan the latest device shifts, then move straight into archives, specs, and side-by-side comparisons without leaving the same research flow.
-              </p>
+    <div className="space-y-10" id="main-content">
+      <section className="space-y-4">
+        <div className="grid gap-3 xl:grid-cols-[1.08fr_0.92fr]">
+          <Link
+            href={topStory ? `/news/${topStory.slug}` : "/news"}
+            className="group relative overflow-hidden rounded-2xl border border-research-border bg-[#071730]"
+          >
+            <div className="absolute left-5 top-5 z-10 rounded-md bg-primary px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.15em] text-white">
+              Top story
             </div>
-
-            <div className="max-w-3xl">
-              <SearchBar placeholder="Search news, devices, brands, and chipsets" className="max-w-3xl" />
+            <div className="absolute inset-0">
+              <Image
+                src={topStory?.coverImage || "/images/editorial/news-top-story-samsung-ultra.png"}
+                alt={topStory?.title || "Top story"}
+                fill
+                className="object-cover transition duration-500 group-hover:scale-[1.02]"
+                sizes="(max-width: 1280px) 100vw, 60vw"
+                priority
+              />
+              <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,23,48,0.92)_0%,rgba(7,23,48,0.64)_45%,rgba(7,23,48,0.12)_100%)]" />
             </div>
+            <div className="relative z-10 flex min-h-[420px] flex-col justify-end p-6 sm:p-8">
+              <div className="max-w-xl space-y-4">
+                <p className="text-[11px] uppercase tracking-[0.16em] text-white/78">
+                  {topStory ? `${formatDate(topStory.publishedAt)}  •  FEATURE` : "LATEST  •  FEATURE"}
+                </p>
+                <h1 className="max-w-lg text-[2rem] font-semibold leading-[1.04] tracking-[-0.04em] text-white sm:text-[3.2rem]">
+                  {topStory?.title || "News-led gadget coverage now sits at the center of ilovegadgethub."}
+                </h1>
+                <p className="max-w-lg text-sm leading-7 text-white/78 sm:text-base">
+                  {topStory?.excerpt || "Follow fast-moving launches, design leaks, and platform shifts, then move directly into specs and archive research."}
+                </p>
+                <span className="inline-flex items-center gap-2 text-sm font-semibold text-white">
+                  Read full story
+                  <ArrowRight className="h-4 w-4" />
+                </span>
+              </div>
+            </div>
+          </Link>
 
-            <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_280px]">
-              <Link href={leadArticle ? `/news/${leadArticle.slug}` : "/news"} className="group overflow-hidden rounded-2xl border border-research-border bg-white/45 transition hover:border-primary/30">
-                <div className="relative aspect-[16/9] border-b border-research-border bg-research-muted/30">
+          <div className="grid gap-3">
+            {sideStories.map((story) => (
+              <Link key={story.id} href={`/news/${story.slug}`} className="group grid overflow-hidden rounded-2xl border border-research-border bg-[rgba(255,255,255,0.72)] sm:grid-cols-[1fr_220px]">
+                <div className="space-y-3 p-5 sm:p-6">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">{categoryLabel(story.category)}</p>
+                  <h2 className="text-[1.55rem] font-semibold leading-tight tracking-[-0.03em] text-research-text">{story.title}</h2>
+                  <p className="text-[11px] uppercase tracking-[0.14em] text-research-textMuted">{formatDate(story.publishedAt)}</p>
+                </div>
+                <div className="relative min-h-[180px] border-t border-research-border bg-research-muted/40 sm:min-h-full sm:border-l sm:border-t-0">
                   <Image
-                    src={leadArticle?.coverImage || "/images/editorial/home-news-hero-v1.png"}
-                    alt={leadArticle?.title || "ilovegadgethub editorial lead"}
+                    src={story.coverImage || "/images/editorial/news-iphone-camera-upgrade.png"}
+                    alt={story.title}
                     fill
                     className="object-cover transition duration-500 group-hover:scale-[1.02]"
-                    sizes="(max-width: 1024px) 100vw, 60vw"
-                    priority
+                    sizes="(max-width: 640px) 100vw, 240px"
                   />
                 </div>
-                <div className="space-y-4 p-5 sm:p-6">
-                  <div className="flex items-center justify-between gap-3 text-[11px] uppercase tracking-[0.16em] text-research-textMuted">
-                    <span>{leadArticle?.category || "News"}</span>
-                    <span>{leadArticle?.publishedAt ? leadArticle.publishedAt.toISOString().slice(0, 10) : "Latest"}</span>
-                  </div>
-                  <h2 className="text-2xl font-semibold leading-tight tracking-[-0.03em] text-research-text sm:text-[2.15rem]">
-                    {leadArticle?.title || "Fresh device coverage now sits at the center of the ilovegadgethub experience."}
-                  </h2>
-                  <p className="max-w-3xl text-sm leading-7 text-research-textMuted sm:text-base">
-                    {leadArticle?.excerpt || "Launch recaps, platform shifts, and quick analysis will lead users into the broader archive and comparison tools."}
-                  </p>
-                </div>
-              </Link>
-
-              <div className="grid gap-3">
-                {secondaryArticles.map((article) => (
-                  <Link
-                    key={article.id}
-                    href={`/news/${article.slug}`}
-                    className="border-b border-research-border px-1 py-3 transition hover:text-primary"
-                  >
-                    <div className="flex items-center justify-between gap-3 text-[11px] uppercase tracking-[0.16em] text-research-textMuted">
-                      <span>{article.category}</span>
-                      <span>{article.publishedAt ? article.publishedAt.toISOString().slice(0, 10) : "Recent"}</span>
-                    </div>
-                    <h3 className="mt-2 text-lg font-semibold leading-snug tracking-[-0.02em] text-research-text">{article.title}</h3>
-                    <p className="mt-2 text-sm leading-6 text-research-textMuted">{article.excerpt}</p>
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid gap-3 md:grid-cols-3">
-              <Link href="/devices?page=1" className="border border-research-border bg-white/20 px-4 py-4 backdrop-blur-sm transition hover:border-primary/30 hover:text-primary">
-                <p className="text-[11px] uppercase tracking-[0.16em] text-research-textMuted">Browse archive</p>
-                <p className="mt-2 text-lg font-semibold text-research-text">{deviceCount.toLocaleString()} published devices</p>
-              </Link>
-              <Link href="/compare" className="border border-research-border bg-white/20 px-4 py-4 backdrop-blur-sm transition hover:border-primary/30 hover:text-primary">
-                <p className="text-[11px] uppercase tracking-[0.16em] text-research-textMuted">Compare tools</p>
-                <p className="mt-2 text-lg font-semibold text-research-text">Build side-by-side decisions faster</p>
-              </Link>
-              <Link href="/brands" className="border border-research-border bg-white/20 px-4 py-4 backdrop-blur-sm transition hover:border-primary/30 hover:text-primary">
-                <p className="text-[11px] uppercase tracking-[0.16em] text-research-textMuted">Brand archives</p>
-                <p className="mt-2 text-lg font-semibold text-research-text">Mobile devices and watches across top brands</p>
-              </Link>
-            </div>
-          </div>
-
-          <aside className="space-y-4">
-            <div className="border border-research-border bg-white/26 p-5 backdrop-blur-sm">
-              <p className="eyebrow">Live snapshot</p>
-              <div className="mt-4 grid gap-3">
-                <div className="border-b border-research-border pb-3">
-                  <p className="text-[11px] uppercase tracking-[0.16em] text-research-textMuted">Mobile devices</p>
-                  <p className="mt-1 text-3xl font-semibold tracking-[-0.04em] text-research-text">{mobileCount.toLocaleString()}</p>
-                </div>
-                <div className="border-b border-research-border pb-3">
-                  <p className="text-[11px] uppercase tracking-[0.16em] text-research-textMuted">Smartwatch</p>
-                  <p className="mt-1 text-3xl font-semibold tracking-[-0.04em] text-research-text">{watchCount.toLocaleString()}</p>
-                </div>
-                <div>
-                  <p className="text-[11px] uppercase tracking-[0.16em] text-research-textMuted">News briefs</p>
-                  <p className="mt-1 text-3xl font-semibold tracking-[-0.04em] text-research-text">{articles.length.toLocaleString()}</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="border border-research-border bg-white/26 p-5 backdrop-blur-sm">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="eyebrow">Latest launches</p>
-                  <h2 className="mt-2 text-xl font-semibold tracking-[-0.03em] text-research-text">Archive arrivals</h2>
-                </div>
-                <Link href="/devices?page=1&sort=latest" className="text-sm font-semibold text-primary">
-                  View all
-                </Link>
-              </div>
-              <div className="mt-4 space-y-3">
-                {latestDevices.map((device) => (
-                  <Link key={device.id} href={`/devices/${device.slug}`} className="flex gap-3 border-b border-research-border pb-3 last:border-b-0 last:pb-0">
-                    <div className="relative h-16 w-14 shrink-0 bg-white">
-                      <Image src={device.mainImage || "/images/placeholder.svg"} alt={device.name} fill className="object-contain p-1.5" sizes="56px" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-[10px] uppercase tracking-[0.16em] text-research-textMuted">{device.brand.name}</p>
-                      <p className="mt-1 line-clamp-2 text-sm font-semibold leading-snug text-research-text">{device.name}</p>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </aside>
-        </div>
-      </section>
-
-      <section className="space-y-5">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="eyebrow">Trending news</p>
-            <h2 className="section-title mt-2 text-research-text">The latest movement across the gadget cycle</h2>
-          </div>
-          <Link href="/news" className="text-sm font-semibold text-primary">
-            Open full newsroom
-          </Link>
-        </div>
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {trendingArticles.map((article) => (
-            <Link key={article.id} href={`/news/${article.slug}`} className="border border-research-border bg-white/24 p-5 backdrop-blur-sm transition hover:border-primary/30">
-              <div className="flex items-center justify-between gap-3 text-[11px] uppercase tracking-[0.16em] text-research-textMuted">
-                <span>{article.category}</span>
-                <span>{article.publishedAt ? article.publishedAt.toISOString().slice(0, 10) : "Recent"}</span>
-              </div>
-              <h3 className="mt-3 text-xl font-semibold leading-snug tracking-[-0.02em] text-research-text">{article.title}</h3>
-              <p className="mt-3 text-sm leading-7 text-research-textMuted">{article.excerpt}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="space-y-5">
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <p className="eyebrow">Deep reads</p>
-              <h2 className="section-title mt-2 text-research-text">More context beyond the headline</h2>
-            </div>
-            <Link href="/news" className="text-sm font-semibold text-primary">
-              See all stories
-            </Link>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            {deepReads.map((article) => (
-              <Link key={article.id} href={`/news/${article.slug}`} className="border-b border-research-border px-2 py-4 transition hover:text-primary">
-                <p className="text-[11px] uppercase tracking-[0.16em] text-research-textMuted">{article.category}</p>
-                <h3 className="mt-2 text-xl font-semibold leading-snug tracking-[-0.02em] text-research-text">{article.title}</h3>
-                <p className="mt-2 text-sm leading-7 text-research-textMuted">{article.excerpt}</p>
               </Link>
             ))}
           </div>
         </div>
 
-        <div className="space-y-5">
-          <div className="border border-research-border bg-white/28 p-5 backdrop-blur-sm">
-            <div className="mb-5">
-              <p className="eyebrow">Compare devices</p>
-              <h2 className="mt-2 text-xl font-semibold tracking-[-0.03em] text-research-text">Decision tools stay close to the news cycle</h2>
-            </div>
-            <ComparisonSelector showPresets={false} />
-          </div>
-
-          <div className="border border-research-border bg-white/28 p-5 backdrop-blur-sm">
+        <div className="grid gap-3 md:grid-cols-3">
+          <Link href="/devices" className="grid gap-2 rounded-2xl border border-research-border bg-[rgba(255,255,255,0.68)] px-5 py-5 transition hover:border-primary/30">
             <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="eyebrow">Browse brands</p>
-                <h2 className="mt-2 text-xl font-semibold tracking-[-0.03em] text-research-text">Archive leaders</h2>
-              </div>
-              <Link href="/brands" className="text-sm font-semibold text-primary">
-                View all
-              </Link>
+              <Search className="h-5 w-5 text-research-text" />
+              <ArrowRight className="h-4 w-4 text-research-textMuted" />
             </div>
-            <div className="mt-4 grid gap-2">
-              {topBrands.map((brand) => (
-                <Link
-                  key={brand.id}
-                  href={`/brands/${brand.slug}`}
-                  className="flex items-center justify-between border-b border-research-border py-3 text-sm transition hover:text-primary last:border-b-0"
-                >
-                  <span className="font-semibold text-research-text">{brand.name}</span>
-                  <span className="text-[11px] uppercase tracking-[0.14em] text-research-textMuted">{brand._count.devices}</span>
-                </Link>
-              ))}
+            <p className="text-lg font-semibold tracking-[-0.02em] text-research-text">Find a device</p>
+            <p className="text-sm text-research-textMuted">Search specs, reviews, and more</p>
+          </Link>
+          <Link href="/compare" className="grid gap-2 rounded-2xl border border-research-border bg-[rgba(255,255,255,0.68)] px-5 py-5 transition hover:border-primary/30">
+            <div className="flex items-center justify-between gap-3">
+              <Rows3 className="h-5 w-5 text-research-text" />
+              <ArrowRight className="h-4 w-4 text-research-textMuted" />
             </div>
-          </div>
+            <p className="text-lg font-semibold tracking-[-0.02em] text-research-text">Compare devices</p>
+            <p className="text-sm text-research-textMuted">Side-by-side specs and insights</p>
+          </Link>
+          <Link href="/brands" className="grid gap-2 rounded-2xl border border-research-border bg-[rgba(255,255,255,0.68)] px-5 py-5 transition hover:border-primary/30">
+            <div className="flex items-center justify-between gap-3">
+              <BookOpenText className="h-5 w-5 text-research-text" />
+              <ArrowRight className="h-4 w-4 text-research-textMuted" />
+            </div>
+            <p className="text-lg font-semibold tracking-[-0.02em] text-research-text">Explore archives</p>
+            <p className="text-sm text-research-textMuted">Browse our device library</p>
+          </Link>
         </div>
       </section>
 
-      <section className="space-y-5">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="eyebrow">Featured devices</p>
-            <h2 className="section-title mt-2 text-research-text">Research-ready picks from the archive</h2>
-          </div>
-          <Link href="/devices?page=1" className="text-sm font-semibold text-primary">
-            Explore all devices
+      <section className="space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-[2rem] font-semibold tracking-[-0.04em] text-research-text">Trending news</h2>
+          <Link href="/news" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
+            View all news
+            <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-          {featuredDevices.map((device) => (
-            <DeviceCard key={device.id} device={device} />
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+          {trendingStories.map((story) => (
+            <Link key={story.id} href={`/news/${story.slug}`} className="overflow-hidden rounded-xl border border-research-border bg-[rgba(255,255,255,0.72)] transition hover:border-primary/30">
+              <div className="relative aspect-[6/5] border-b border-research-border bg-research-muted/30">
+                <Image src={story.coverImage || "/images/editorial/news-huawei-watch.png"} alt={story.title} fill className="object-cover" sizes="(max-width: 1280px) 50vw, 20vw" />
+              </div>
+              <div className="space-y-2 p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">{categoryLabel(story.category)}</p>
+                <h3 className="text-[1.05rem] font-semibold leading-snug tracking-[-0.02em] text-research-text">{story.title}</h3>
+                <p className="text-[11px] uppercase tracking-[0.14em] text-research-textMuted">{formatDate(story.publishedAt)}</p>
+              </div>
+            </Link>
           ))}
         </div>
       </section>
 
-      <BrandDirectory />
+      <section className="space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-[2rem] font-semibold tracking-[-0.04em] text-research-text">Latest launches</h2>
+          <Link href="/devices?page=1&sort=latest" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
+            View all launches
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+          {latestDevices.map((device) => (
+            <Link key={device.id} href={`/devices/${device.slug}`} className="rounded-xl border border-research-border bg-[rgba(255,255,255,0.74)] p-4 transition hover:border-primary/30">
+              <div className="relative mx-auto h-36 w-full max-w-[110px] bg-white">
+                <Image src={device.mainImage || "/images/placeholder.svg"} alt={device.name} fill className="object-contain p-2" sizes="120px" />
+              </div>
+              <div className="mt-4 space-y-1">
+                <p className="text-sm font-semibold text-research-text">{device.brand.name}</p>
+                <p className="line-clamp-2 text-base font-medium leading-snug text-research-textMuted">{device.name}</p>
+                <p className="pt-2 text-[11px] uppercase tracking-[0.14em] text-research-textMuted">{formatDate(device.announcedDate || device.createdAt)}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-[2rem] font-semibold tracking-[-0.04em] text-research-text">Deep reviews</h2>
+          <Link href="/news" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
+            View all reviews
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+        <div className="grid gap-4 xl:grid-cols-[1.05fr_0.95fr]">
+          {deepReviewStories[0] ? (
+            <Link href={`/news/${deepReviewStories[0].slug}`} className="grid overflow-hidden rounded-2xl border border-research-border bg-[rgba(255,255,255,0.72)] md:grid-cols-[240px_1fr]">
+              <div className="relative min-h-[280px] border-b border-research-border bg-research-muted/30 md:border-b-0 md:border-r">
+                <Image src={deepReviewStories[0].coverImage || "/images/editorial/review-iphone-pro-max-feature.png"} alt={deepReviewStories[0].title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 280px" />
+              </div>
+              <div className="space-y-4 p-6">
+                <p className="text-[11px] uppercase tracking-[0.16em] text-research-textMuted">
+                  {formatDate(deepReviewStories[0].publishedAt)}  •  IN-DEPTH REVIEW
+                </p>
+                <h3 className="text-[2.2rem] font-semibold leading-[1.04] tracking-[-0.04em] text-research-text">{deepReviewStories[0].title}</h3>
+                <p className="max-w-xl text-base leading-8 text-research-textMuted">{deepReviewStories[0].excerpt}</p>
+                <span className="inline-flex items-center gap-2 text-sm font-semibold text-research-text">
+                  Read review
+                  <ArrowRight className="h-4 w-4" />
+                </span>
+              </div>
+            </Link>
+          ) : null}
+
+          <div className="grid gap-4">
+            {deepReviewStories.slice(1).map((story) => (
+              <Link key={story.id} href={`/news/${story.slug}`} className="grid overflow-hidden rounded-2xl border border-research-border bg-[rgba(255,255,255,0.72)] md:grid-cols-[1fr_180px]">
+                <div className="space-y-3 p-5">
+                  <p className="text-[11px] uppercase tracking-[0.16em] text-research-textMuted">{formatDate(story.publishedAt)}</p>
+                  <h3 className="text-[1.65rem] font-semibold leading-tight tracking-[-0.03em] text-research-text">{story.title}</h3>
+                  <span className="inline-flex items-center gap-2 text-sm font-semibold text-research-text">
+                    Read review
+                    <ArrowRight className="h-4 w-4" />
+                  </span>
+                </div>
+                <div className="relative min-h-[180px] border-t border-research-border bg-research-muted/30 md:border-l md:border-t-0">
+                  <Image src={story.coverImage || "/images/editorial/review-smartwatch-performance.png"} alt={story.title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 180px" />
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="grid gap-4 lg:grid-cols-2">
+        <Link href="/compare" className="grid gap-4 rounded-2xl border border-research-border bg-[rgba(255,255,255,0.72)] p-6 transition hover:border-primary/30 md:grid-cols-[1fr_240px]">
+          <div className="space-y-4">
+            <h2 className="text-[2rem] font-semibold tracking-[-0.04em] text-research-text">Compare devices</h2>
+            <p className="max-w-md text-base leading-8 text-research-textMuted">Find the right device with our powerful comparison tools.</p>
+            <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
+              Compare now
+              <ArrowRight className="h-4 w-4" />
+            </span>
+            <div className="grid gap-2 pt-2 text-sm text-research-textMuted">
+              <p className="inline-flex items-center gap-2"><SearchCheck className="h-4 w-4" /> Side-by-side specs</p>
+              <p className="inline-flex items-center gap-2"><SearchCheck className="h-4 w-4" /> Detailed difference breakdowns</p>
+              <p className="inline-flex items-center gap-2"><SearchCheck className="h-4 w-4" /> Smart recommendations</p>
+            </div>
+          </div>
+          <div className="relative flex items-center justify-center">
+            {compareVisuals.map((device, index) => (
+              <div
+                key={device.id}
+                className={`relative h-40 w-24 overflow-hidden border border-research-border bg-white shadow-sm ${index === 0 ? "translate-x-10" : index === 1 ? "z-10" : "-translate-x-10"}`}
+              >
+                <Image src={device.mainImage || "/images/placeholder.svg"} alt={device.name} fill className="object-contain p-2" sizes="120px" />
+              </div>
+            ))}
+            <div className="absolute z-20 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">VS</div>
+          </div>
+        </Link>
+
+        <Link href="/brands" className="grid gap-4 rounded-2xl border border-research-border bg-[rgba(255,255,255,0.72)] p-6 transition hover:border-primary/30 md:grid-cols-[1fr_240px]">
+          <div className="space-y-4">
+            <h2 className="text-[2rem] font-semibold tracking-[-0.04em] text-research-text">Explore device archives</h2>
+            <p className="max-w-md text-base leading-8 text-research-textMuted">Access our deep database of specs, reviews, and history.</p>
+            <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
+              Browse archives
+              <ArrowRight className="h-4 w-4" />
+            </span>
+            <div className="grid gap-2 pt-2 text-sm text-research-textMuted">
+              <p className="inline-flex items-center gap-2"><SearchCheck className="h-4 w-4" /> Historical data and specs</p>
+              <p className="inline-flex items-center gap-2"><SearchCheck className="h-4 w-4" /> Reviews and insights</p>
+            </div>
+          </div>
+          <div className="relative flex items-center justify-center">
+            {archiveStack.map((device, index) => (
+              <div
+                key={device.id}
+                className="absolute h-40 w-24 overflow-hidden border border-research-border bg-white shadow-sm"
+                style={{ transform: `translateX(${index * 18}px)` }}
+              >
+                <Image src={device.mainImage || "/images/placeholder.svg"} alt={device.name} fill className="object-contain p-2" sizes="120px" />
+              </div>
+            ))}
+            {archiveStack[0] ? (
+              <div className="absolute right-0 top-2 z-20 w-32 border border-research-border bg-white p-3 shadow-lg">
+                <p className="text-sm font-semibold text-research-text">{archiveStack[0].brand.name}</p>
+                <p className="mt-1 text-lg font-semibold leading-tight tracking-[-0.03em] text-research-text">{archiveStack[0].name}</p>
+                <p className="mt-2 text-[11px] uppercase tracking-[0.14em] text-research-textMuted">{archiveStack[0].announcedDate ? archiveStack[0].announcedDate.getUTCFullYear() : "Recent"}</p>
+              </div>
+            ) : null}
+          </div>
+        </Link>
+      </section>
+
+      <section className="space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-[2rem] font-semibold tracking-[-0.04em] text-research-text">Browse brands</h2>
+          <Link href="/brands" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
+            View all brands
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-8">
+          {topBrands.map((brand) => (
+            <Link
+              key={brand.id}
+              href={`/brands/${brand.slug}`}
+              className="flex min-h-[88px] items-center justify-center rounded-xl border border-research-border bg-[rgba(255,255,255,0.72)] px-4 py-4 text-center text-lg font-semibold tracking-[-0.03em] text-research-text transition hover:border-primary/30 hover:text-primary"
+            >
+              {brand.name}
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-research-border bg-[linear-gradient(90deg,rgba(227,238,255,0.9),rgba(245,248,255,0.9))] p-5 sm:p-6">
+        <div className="grid gap-5 lg:grid-cols-[1fr_420px] lg:items-center">
+          <div className="flex gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white/80 text-primary">
+              <Mail className="h-6 w-6" />
+            </div>
+            <div className="space-y-1">
+              <h2 className="text-[1.45rem] font-semibold tracking-[-0.03em] text-research-text">Stay ahead with gadget intelligence</h2>
+              <p className="text-sm leading-7 text-research-textMuted">
+                Get the latest news, reviews, and research straight to your inbox.
+              </p>
+            </div>
+          </div>
+          <NewsletterSignup />
+        </div>
+      </section>
     </div>
   );
 }
