@@ -40,6 +40,17 @@ export default async function DevicesPage({ searchParams }: { searchParams: Reco
     return `/devices?${params.toString()}`;
   };
 
+  const hrefForCategory = (targetCategory?: Category) => {
+    const params = new URLSearchParams(baseParams.toString());
+    params.delete("page");
+    if (targetCategory) {
+      params.set("category", targetCategory);
+    } else {
+      params.delete("category");
+    }
+    return `/devices?${params.toString()}`;
+  };
+
   return (
     <div className="space-y-6">
       <div className="space-y-2">
@@ -62,6 +73,18 @@ export default async function DevicesPage({ searchParams }: { searchParams: Reco
         }}
       />
       <div className="space-y-4">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-research-textMuted">
+          <Link href={hrefForCategory(undefined)} className={`rounded-full border px-3 py-2 transition ${!category ? "border-primary/30 bg-research-highlightSoft/70 text-primary" : "border-research-border bg-research-elevated hover:border-primary/30 hover:text-primary"}`}>
+            All
+          </Link>
+          <Link href={hrefForCategory(Category.MOBILE_DEVICES)} className={`rounded-full border px-3 py-2 transition ${category === Category.MOBILE_DEVICES ? "border-primary/30 bg-research-highlightSoft/70 text-primary" : "border-research-border bg-research-elevated hover:border-primary/30 hover:text-primary"}`}>
+            Mobile devices
+          </Link>
+          <Link href={hrefForCategory(Category.SMARTWATCH)} className={`rounded-full border px-3 py-2 transition ${category === Category.SMARTWATCH ? "border-primary/30 bg-research-highlightSoft/70 text-primary" : "border-research-border bg-research-elevated hover:border-primary/30 hover:text-primary"}`}>
+            Smartwatch
+          </Link>
+        </div>
+
         <div className="surface-panel flex flex-wrap items-center justify-between gap-3 px-5 py-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-research-textMuted">Results overview</p>

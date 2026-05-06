@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Card } from "@/components/ui/card";
+import { CalendarDays, Star } from "lucide-react";
 
 type DeviceCardProps = {
   device: {
@@ -9,6 +10,8 @@ type DeviceCardProps = {
     slug: string;
     price: number | null;
     avgRating: number | null;
+    releaseDate?: Date | null;
+    category?: string;
     mainImage: string | null;
     brand: { name: string; slug?: string };
   };
@@ -17,6 +20,8 @@ type DeviceCardProps = {
 
 export function DeviceCard({ device, compact = false }: DeviceCardProps) {
   const imageSrc = device.mainImage || "/images/placeholder.svg";
+  const releaseYear = device.releaseDate ? new Date(device.releaseDate).getUTCFullYear() : null;
+  const rating = typeof device.avgRating === "number" ? device.avgRating.toFixed(1) : null;
 
   return (
     <Card
@@ -53,6 +58,20 @@ export function DeviceCard({ device, compact = false }: DeviceCardProps) {
               {device.name}
             </h3>
           </Link>
+          <div className={`mt-3 flex flex-wrap items-center gap-2 text-research-textMuted ${compact ? "text-[10px]" : "text-[11px]"}`}>
+            {releaseYear ? (
+              <span className="inline-flex items-center gap-1 rounded-full border border-research-border bg-research-muted/35 px-2 py-1 uppercase tracking-[0.14em]">
+                <CalendarDays className="h-3 w-3" />
+                {releaseYear}
+              </span>
+            ) : null}
+            {rating ? (
+              <span className="inline-flex items-center gap-1 rounded-full border border-research-border bg-research-highlightSoft/50 px-2 py-1 uppercase tracking-[0.14em] text-research-text">
+                <Star className="h-3 w-3 fill-current text-amber-500" />
+                {rating}
+              </span>
+            ) : null}
+          </div>
         </div>
       </div>
     </Card>

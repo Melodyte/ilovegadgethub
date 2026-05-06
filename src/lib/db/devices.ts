@@ -16,6 +16,8 @@ export const deviceCardSelect = {
   slug: true,
   price: true,
   avgRating: true,
+  releaseDate: true,
+  category: true,
   mainImage: true,
   brand: {
     select: {

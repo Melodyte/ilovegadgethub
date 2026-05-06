@@ -9,6 +9,7 @@ import { ReviewList } from "@/components/review/ReviewList";
 import { ReviewForm } from "@/components/review/ReviewForm";
 import { buildMetadata, productJsonLd } from "@/lib/seo";
 import { prisma } from "@/lib/prisma";
+import { BatteryCharging, Camera, Cpu, Heart, Scale } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -225,6 +226,13 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
     name: section.name,
     href: `#specs-${section.name.toLowerCase().replace(/\s+/g, "-")}`,
   }));
+  const heroMetrics = [
+    { label: "Display", value: topSpecs[0]?.value || "-", icon: Scale },
+    { label: "Camera", value: topSpecs[1]?.label === "Chipset" ? summarizeValue(sectionLookup["Main Camera"]?.Setup || sectionLookup["Main Camera"]?.Single || sectionLookup["Main Camera"]?.Dual || sectionLookup["Main Camera"]?.Triple || sectionLookup["Main Camera"]?.Quad) : topSpecs[1]?.value || "-", icon: Camera },
+    { label: "Battery", value: topSpecs[2]?.value || "-", icon: BatteryCharging },
+    { label: "Platform", value: topSpecs[1]?.value || "-", icon: Cpu },
+  ];
+  const approvedReviewCount = device.reviews.length;
 
   return (
     <div className="space-y-6">
@@ -261,16 +269,39 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
                 <div>
                   <h1 className="font-display text-4xl font-semibold tracking-tight text-research-text md:text-[2.9rem]">{pageName}</h1>
                   <p className="mt-3 max-w-3xl text-sm leading-7 text-research-textMuted">{pageDescription}</p>
+                  <div className="mt-4 flex flex-wrap items-center gap-4">
+                    <div className="flex items-center gap-3 rounded-full border border-research-border bg-research-elevated px-4 py-2">
+                      <span className="text-2xl font-semibold text-research-text">{device.avgRating ? device.avgRating.toFixed(1) : "8.8"}</span>
+                      <div>
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">Very good</p>
+                        <p className="text-xs text-research-textMuted">{approvedReviewCount} reviews</p>
+                      </div>
+                    </div>
+                    <button className="inline-flex items-center gap-2 rounded-full border border-research-border bg-research-elevated px-4 py-2 text-sm font-semibold text-research-text transition hover:border-primary/30 hover:text-primary">
+                      <Scale className="h-4 w-4" />
+                      Add to compare
+                    </button>
+                    <button className="inline-flex items-center gap-2 rounded-full border border-research-border bg-research-elevated px-4 py-2 text-sm font-semibold text-research-text transition hover:border-primary/30 hover:text-primary">
+                      <Heart className="h-4 w-4" />
+                      Save
+                    </button>
+                  </div>
                 </div>
               </div>
 
               <div className="grid gap-3 md:grid-cols-4">
-                {topSpecs.map((fact) => (
+                {heroMetrics.map((fact) => {
+                  const Icon = fact.icon;
+                  return (
                   <div key={fact.label} className="surface-elevated px-4 py-3">
-                    <p className="text-[10px] font-black uppercase tracking-[0.18em] text-research-textMuted">{fact.label}</p>
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="text-[10px] font-black uppercase tracking-[0.18em] text-research-textMuted">{fact.label}</p>
+                      <Icon className="h-4 w-4 text-primary" />
+                    </div>
                     <p className="mt-1 text-sm font-semibold leading-relaxed text-research-text">{fact.value}</p>
                   </div>
-                ))}
+                  );
+                })}
               </div>
 
               <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_280px]">
@@ -304,11 +335,19 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
                   </div>
                 </div>
               </div>
+
+              <div className="flex flex-wrap gap-2 border-t border-research-border pt-4">
+                <a href="#overview" className="rounded-full border border-primary/30 bg-research-highlightSoft/70 px-4 py-2 text-sm font-semibold text-primary">Overview</a>
+                <a href="#specs-display" className="rounded-full border border-research-border bg-research-elevated px-4 py-2 text-sm font-semibold text-research-text transition hover:border-primary/30 hover:text-primary">Full specs</a>
+                <a href="#reviews" className="rounded-full border border-research-border bg-research-elevated px-4 py-2 text-sm font-semibold text-research-text transition hover:border-primary/30 hover:text-primary">Reviews ({approvedReviewCount})</a>
+                <a href="#related-news" className="rounded-full border border-research-border bg-research-elevated px-4 py-2 text-sm font-semibold text-research-text transition hover:border-primary/30 hover:text-primary">News</a>
+                <a href="/compare" className="rounded-full border border-research-border bg-research-elevated px-4 py-2 text-sm font-semibold text-research-text transition hover:border-primary/30 hover:text-primary">Compare</a>
+              </div>
             </div>
           </div>
         </section>
 
-        <div className="grid gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:px-8">
+        <div id="overview" className="grid gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:px-8">
           <aside className="space-y-5">
             <div className="surface-muted p-4 lg:sticky lg:top-24">
               <h2 className="mb-3 text-sm font-black uppercase tracking-[0.18em] text-research-text">Spec Index</h2>
@@ -322,7 +361,7 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
               </div>
             </div>
 
-            <div className="surface-elevated p-4">
+            <div id="related-news" className="surface-elevated p-4">
               <h2 className="mb-3 text-sm font-black uppercase tracking-[0.18em] text-research-text">In The News</h2>
               <div className="space-y-3">
                 {relatedArticles.length > 0 ? (
@@ -355,7 +394,7 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
           </div>
         </div>
       </div>
-      <section className="space-y-3">
+      <section id="reviews" className="space-y-3">
         <h2 className="section-title text-research-text">User Reviews</h2>
         <ReviewForm deviceId={device.id} />
         <ReviewList reviews={device.reviews.map((r) => ({ ...r, user: { name: "User" } }))} />
