@@ -309,7 +309,7 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
           ),
         }}
       />
-      <div className="overflow-hidden rounded-[2rem] border border-research-border bg-[rgba(255,255,255,0.72)] backdrop-blur-xl shadow-[0_24px_70px_rgba(15,23,42,0.06)]">
+      <div className="overflow-hidden rounded-[2rem] border border-research-border bg-[rgba(255,255,255,0.58)] backdrop-blur-xl shadow-[0_24px_70px_rgba(15,23,42,0.06)]">
         <div className="px-4 py-5 sm:px-6">
           <Breadcrumbs items={[{ href: "/", label: "Home" }, { href: "/devices", label: categoryLabel }, { href: `/brands/${device.brand.slug}`, label: device.brand.name }, { href: `/devices/${device.slug}`, label: pageName }]} />
         </div>
@@ -377,9 +377,9 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
                     tone: "text-primary",
                   },
                   {
-                    label: "Back camera",
+                    label: "Main camera",
                     primary: firstMegapixel(sectionLookup["Main Camera"]?.Single || sectionLookup["Main Camera"]?.Setup || "-"),
-                    secondary: "Back camera",
+                    secondary: "Main camera",
                     icon: Camera,
                     tone: "text-sky-600",
                   },

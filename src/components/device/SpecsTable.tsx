@@ -21,7 +21,7 @@ function normalizeSectionTitle(title: string): string {
   if (normalized === "our tests" || normalized === "tests") return "Tests";
   if (normalized === "platform") return "Performance";
   if (normalized === "body") return "Design";
-  if (normalized === "main camera") return "Rear camera";
+  if (normalized === "main camera") return "Main camera";
   if (normalized === "selfie camera") return "Front camera";
   if (normalized === "comms") return "Wireless & ports";
   if (normalized === "misc") return "Model info";
