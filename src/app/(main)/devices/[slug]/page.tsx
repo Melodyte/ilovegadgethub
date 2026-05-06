@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getDeviceBySlug } from "@/lib/db/devices";
-import { Breadcrumbs } from "@/components/common/Breadcrumbs";
 import { AddToCompareButton } from "@/components/device/AddToCompareButton";
 import { DeviceDetailTabs } from "@/components/device/DeviceDetailTabs";
 import { ImageGallery } from "@/components/device/ImageGallery";
@@ -12,7 +11,7 @@ import { ReviewForm } from "@/components/review/ReviewForm";
 import { buildMetadata, productJsonLd } from "@/lib/seo";
 import { prisma } from "@/lib/prisma";
 import {
-  BatteryCharging,
+  Battery,
   BadgeCheck,
   CreditCard,
   Camera,
@@ -256,13 +255,12 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
     { label: "Status", value: summarizeValue(keyFacts?.status || launchSpecs?.Status || device.releaseDate?.toISOString().slice(0, 10) || "TBA") },
   ];
   const approvedReviewCount = device.reviews.length;
-  const categoryLabel = device.category === "SMARTWATCH" ? "Smartwatch" : "Mobile devices";
   const score = device.avgRating ? Number(device.avgRating.toFixed(1)) : 8.8;
   const ratingStars = Math.max(1, Math.min(5, Math.round(score / 2)));
   const statusLabel = String(keyFacts?.status || launchSpecs?.Status || "Official");
   const quickSpecificationRows = [
     { label: "Display", value: String([sectionLookup.Display?.Size, sectionLookup.Display?.Resolution, sectionLookup.Display?.["Refresh rate"] || sectionLookup.Display?.RefreshRate].filter(Boolean).join(", ")), icon: TabletSmartphone },
-    { label: "Battery", value: String([keyFacts?.batteryMah ? `${keyFacts.batteryMah} mAh` : null, sectionLookup.Battery?.Charging].filter(Boolean).join(", ")), icon: BatteryCharging },
+    { label: "Battery", value: String([keyFacts?.batteryMah ? `${keyFacts.batteryMah} mAh` : null, sectionLookup.Battery?.Charging].filter(Boolean).join(", ")), icon: Battery },
     { label: "Platform", value: String([sectionLookup.Platform?.OS, sectionLookup.Platform?.UI].filter(Boolean).join(", ")), icon: Cpu },
     { label: "Dimensions", value: String(sectionLookup.Body?.Dimensions || "-"), icon: Ruler },
     { label: "Chipset", value: String(sectionLookup.Platform?.Chipset || keyFacts?.chipset || "-"), icon: Cpu },
@@ -301,7 +299,7 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
   });
 
   return (
-    <div className="space-y-6">
+    <div className="font-specs space-y-6">
       <script
         type="application/ld+json"
         suppressHydrationWarning
@@ -317,12 +315,8 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
           ),
         }}
       />
-      <div className="overflow-hidden rounded-[2rem] border border-research-border bg-[rgba(255,255,255,0.46)] backdrop-blur-xl shadow-[0_24px_70px_rgba(15,23,42,0.06)]">
-        <div className="px-4 py-5 sm:px-6">
-          <Breadcrumbs items={[{ href: "/", label: "Home" }, { href: "/devices", label: categoryLabel }, { href: `/brands/${device.brand.slug}`, label: device.brand.name }]} />
-        </div>
-
-        <section className="px-4 pb-6 sm:px-6 lg:pb-8">
+      <div className="overflow-hidden rounded-[2rem] border border-research-border bg-[rgba(255,255,255,0.34)] backdrop-blur-xl shadow-[0_24px_70px_rgba(15,23,42,0.06)]">
+        <section className="px-3 pt-4 pb-6 sm:px-6 lg:pb-8">
           <div className="grid gap-7 xl:grid-cols-[320px_minmax(0,1fr)]">
             <ImageGallery images={device.images} name={pageName} />
 
@@ -395,7 +389,7 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
                     label: "Battery",
                     primary: keyFacts?.batteryMah ? `${keyFacts.batteryMah} mAh` : summarizeValue(sectionLookup.Battery?.Type || "Battery").split(",")[0],
                     secondary: "Battery",
-                    icon: BatteryCharging,
+                    icon: Battery,
                     tone: "text-emerald-600",
                   },
                   {

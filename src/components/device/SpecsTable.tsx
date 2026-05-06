@@ -1,6 +1,6 @@
 import {
   AppWindow,
-  BatteryCharging,
+  Battery,
   Bluetooth,
   Camera,
   CalendarClock,
@@ -98,10 +98,10 @@ function iconForSpec(sectionTitle: string, label: string) {
   }
 
   if (section === "sensors & extras" && key.includes("sensor")) return Fingerprint;
-  if (section === "battery" && key.includes("type")) return BatteryCharging;
+  if (section === "battery" && key.includes("type")) return Battery;
 
   if (key.includes("chipset") || key.includes("cpu") || key.includes("gpu")) return Cpu;
-  if (key.includes("battery")) return BatteryCharging;
+  if (key.includes("battery")) return Battery;
   if (key.includes("camera")) return Camera;
   if (key.includes("sim")) return CreditCard;
   if (key.includes("weight")) return Scale;

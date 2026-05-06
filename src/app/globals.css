@@ -67,6 +67,10 @@
     font-variation-settings: "SOFT" 40, "WONK" 0;
   }
 
+  .font-specs {
+    font-family: var(--font-specs), sans-serif;
+  }
+
   .container-page {
     @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
   }
