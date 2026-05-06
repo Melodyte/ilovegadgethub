@@ -1,16 +1,29 @@
 import {
+  AppWindow,
   BatteryCharging,
-  BadgeCheck,
+  Bluetooth,
   Camera,
-  Cpu,
+  CalendarClock,
   CreditCard,
-  Database,
+  Cpu,
+  Fingerprint,
+  Flag,
   Gauge,
+  HardDrive,
+  MapPinned,
+  MemoryStick,
+  Mic,
   Monitor,
+  Radio,
   Ruler,
-  ScanFace,
-  Sparkles,
+  Scale,
+  Shield,
+  ShieldCheck,
+  Smartphone,
   TabletSmartphone,
+  Usb,
+  Video,
+  Volume2,
   Wifi,
 } from "lucide-react";
 
@@ -31,19 +44,73 @@ function normalizeSectionTitle(title: string): string {
   return title;
 }
 
-function iconForLabel(label: string) {
-  const normalized = label.toLowerCase();
-  if (normalized.includes("display") || normalized.includes("screen")) return TabletSmartphone;
-  if (normalized.includes("platform") || normalized.includes("chipset") || normalized.includes("cpu") || normalized.includes("gpu")) return Cpu;
-  if (normalized.includes("battery") || normalized.includes("charging")) return BatteryCharging;
-  if (normalized.includes("memory") || normalized.includes("storage") || normalized.includes("ram")) return Database;
-  if (normalized.includes("camera")) return normalized.includes("front") || normalized.includes("selfie") ? ScanFace : Camera;
-  if (normalized.includes("dimension") || normalized.includes("weight") || normalized.includes("build")) return Ruler;
-  if (normalized.includes("wifi") || normalized.includes("bluetooth") || normalized.includes("usb") || normalized.includes("nfc")) return Wifi;
-  if (normalized.includes("sim")) return CreditCard;
-  if (normalized.includes("sim") || normalized.includes("protection") || normalized.includes("water") || normalized.includes("dust")) return BadgeCheck;
-  if (normalized.includes("os") || normalized.includes("feature") || normalized.includes("sensor")) return Sparkles;
-  if (normalized.includes("resolution") || normalized.includes("refresh")) return Monitor;
+function iconForSpec(sectionTitle: string, label: string) {
+  const section = normalizeSectionTitle(sectionTitle).toLowerCase();
+  const key = label.trim().toLowerCase();
+
+  if (section === "availability") {
+    if (key.includes("status")) return Flag;
+    if (key.includes("announced")) return CalendarClock;
+  }
+
+  if (section === "design") {
+    if (key.includes("sim")) return CreditCard;
+    if (key.includes("weight")) return Scale;
+    if (key.includes("dimension")) return Ruler;
+    if (key.includes("build")) return Shield;
+  }
+
+  if (section === "display") {
+    if (key.includes("size")) return TabletSmartphone;
+    if (key.includes("protection")) return ShieldCheck;
+    if (key.includes("type")) return Monitor;
+  }
+
+  if (section === "performance" && key.includes("os")) return AppWindow;
+
+  if (section === "memory & storage") {
+    if (key.includes("internal")) return HardDrive;
+    if (key.includes("card slot")) return MemoryStick;
+  }
+
+  if (section === "main camera") {
+    if (key.includes("quad")) return Camera;
+    if (key.includes("video")) return Video;
+  }
+
+  if (section === "front camera") {
+    if (key.includes("single")) return Camera;
+    if (key.includes("video")) return Video;
+  }
+
+  if (section === "sound") {
+    if (key.includes("3.5mm")) return Mic;
+    if (key.includes("loudspeaker")) return Volume2;
+  }
+
+  if (section === "wireless & ports") {
+    if (key.includes("nfc")) return Smartphone;
+    if (key.includes("usb")) return Usb;
+    if (key.includes("wlan") || key.includes("wi-fi") || key.includes("wifi")) return Wifi;
+    if (key.includes("bluetooth")) return Bluetooth;
+    if (key.includes("radio")) return Radio;
+    if (key.includes("positioning") || key.includes("gps")) return MapPinned;
+  }
+
+  if (section === "sensors & extras" && key.includes("sensor")) return Fingerprint;
+  if (section === "battery" && key.includes("type")) return BatteryCharging;
+
+  if (key.includes("chipset") || key.includes("cpu") || key.includes("gpu")) return Cpu;
+  if (key.includes("battery")) return BatteryCharging;
+  if (key.includes("camera")) return Camera;
+  if (key.includes("sim")) return CreditCard;
+  if (key.includes("weight")) return Scale;
+  if (key.includes("build")) return Shield;
+  if (key.includes("display") || key.includes("screen")) return TabletSmartphone;
+  if (key.includes("memory") || key.includes("ram")) return MemoryStick;
+  if (key.includes("storage")) return HardDrive;
+  if (key.includes("dimension")) return Ruler;
+  if (key.includes("resolution") || key.includes("refresh")) return Monitor;
   return Gauge;
 }
 
@@ -70,7 +137,7 @@ export function SpecsTable({ title, specs, rows }: { title: string; specs?: Reco
         {columns.map((column, columnIndex) => (
           <div key={columnIndex}>
             {column.map(([key, value], index) => {
-              const Icon = iconForLabel(key);
+              const Icon = iconForSpec(displayTitle, key);
 
               return (
                 <div key={`${key}-${index}`} className="grid grid-cols-[28px_88px_minmax(0,1fr)] items-start gap-3 border-b border-slate-100 py-3 last:border-b-0">

@@ -14,14 +14,16 @@ import { prisma } from "@/lib/prisma";
 import {
   BatteryCharging,
   BadgeCheck,
+  CreditCard,
   Camera,
   Cpu,
-  Database,
-  Gauge,
+  HardDrive,
+  MemoryStick,
+  Scale,
   Heart,
   Ruler,
+  Shield,
   ScanFace,
-  Sparkles,
   Star,
   TabletSmartphone,
 } from "lucide-react";
@@ -60,6 +62,15 @@ function firstMegapixel(value: unknown): string {
 function compactDisplay(value: unknown): string {
   const text = summarizeValue(value);
   return text.split(",")[0] || text;
+}
+
+function mainCameraSpec(sectionLookup: Record<string, Record<string, unknown>>): string {
+  const camera = sectionLookup["Main Camera"] || {};
+  const preferred = camera.Single || camera.Quad || camera.Triple || camera.Dual || camera.Setup || camera.Main;
+  const text = summarizeValue(preferred);
+  if (text !== "-") return text;
+  const firstValue = Object.values(camera).find((value) => summarizeValue(value) !== "-");
+  return firstValue ? summarizeValue(firstValue) : "-";
 }
 
 function sanitizeSpecsDescription(description: string | null | undefined, pageName: string): string {
@@ -252,23 +263,20 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
   const quickSpecificationRows = [
     { label: "Display", value: String([sectionLookup.Display?.Size, sectionLookup.Display?.Resolution, sectionLookup.Display?.["Refresh rate"] || sectionLookup.Display?.RefreshRate].filter(Boolean).join(", ")), icon: TabletSmartphone },
     { label: "Battery", value: String([keyFacts?.batteryMah ? `${keyFacts.batteryMah} mAh` : null, sectionLookup.Battery?.Charging].filter(Boolean).join(", ")), icon: BatteryCharging },
-    { label: "Platform", value: String([sectionLookup.Platform?.OS, sectionLookup.Platform?.UI].filter(Boolean).join(", ")), icon: Sparkles },
+    { label: "Platform", value: String([sectionLookup.Platform?.OS, sectionLookup.Platform?.UI].filter(Boolean).join(", ")), icon: Cpu },
     { label: "Dimensions", value: String(sectionLookup.Body?.Dimensions || "-"), icon: Ruler },
     { label: "Chipset", value: String(sectionLookup.Platform?.Chipset || keyFacts?.chipset || "-"), icon: Cpu },
-    { label: "Weight", value: String(sectionLookup.Body?.Weight || "-"), icon: Gauge },
-    { label: "RAM", value: String(sectionLookup.Memory?.RAM || sectionLookup.Memory?.Internal || "-"), icon: Database },
-    { label: "SIM", value: String(sectionLookup.Body?.SIM || "-"), icon: BadgeCheck },
-    { label: "Storage", value: String(sectionLookup.Memory?.Internal || "-"), icon: Database },
-    { label: "Build", value: String([sectionLookup.Body?.Build, sectionLookup.Body?.Protection].filter(Boolean).join(", ")), icon: Sparkles },
+    { label: "Weight", value: String(sectionLookup.Body?.Weight || "-"), icon: Scale },
+    { label: "RAM", value: String(sectionLookup.Memory?.RAM || sectionLookup.Memory?.Internal || "-"), icon: MemoryStick },
+    { label: "SIM", value: String(sectionLookup.Body?.SIM || "-"), icon: CreditCard },
+    { label: "Storage", value: String(sectionLookup.Memory?.Internal || "-"), icon: HardDrive },
+    { label: "Build", value: String([sectionLookup.Body?.Build, sectionLookup.Body?.Protection].filter(Boolean).join(", ")), icon: Shield },
     {
       label: "Main camera",
-      value: String(
-        sectionLookup["Main Camera"]?.Setup ||
-          [sectionLookup["Main Camera"]?.Single, sectionLookup["Main Camera"]?.Features].filter(Boolean).join(", "),
-      ),
+      value: mainCameraSpec(sectionLookup),
       icon: Camera,
     },
-    { label: "Water & dust", value: String(sectionLookup.Body?.["IP rating"] || sectionLookup.Body?.Protection || "-"), icon: BadgeCheck },
+    { label: "Water & dust", value: String(sectionLookup.Body?.["IP rating"] || sectionLookup.Body?.Protection || "-"), icon: Shield },
     {
       label: "Front camera",
       value: String(
@@ -309,9 +317,9 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
           ),
         }}
       />
-      <div className="overflow-hidden rounded-[2rem] border border-research-border bg-[rgba(255,255,255,0.58)] backdrop-blur-xl shadow-[0_24px_70px_rgba(15,23,42,0.06)]">
+      <div className="overflow-hidden rounded-[2rem] border border-research-border bg-[rgba(255,255,255,0.46)] backdrop-blur-xl shadow-[0_24px_70px_rgba(15,23,42,0.06)]">
         <div className="px-4 py-5 sm:px-6">
-          <Breadcrumbs items={[{ href: "/", label: "Home" }, { href: "/devices", label: categoryLabel }, { href: `/brands/${device.brand.slug}`, label: device.brand.name }, { href: `/devices/${device.slug}`, label: pageName }]} />
+          <Breadcrumbs items={[{ href: "/", label: "Home" }, { href: "/devices", label: categoryLabel }, { href: `/brands/${device.brand.slug}`, label: device.brand.name }]} />
         </div>
 
         <section className="px-4 pb-6 sm:px-6 lg:pb-8">
@@ -378,7 +386,7 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
                   },
                   {
                     label: "Main camera",
-                    primary: firstMegapixel(sectionLookup["Main Camera"]?.Single || sectionLookup["Main Camera"]?.Setup || "-"),
+                    primary: firstMegapixel(mainCameraSpec(sectionLookup)),
                     secondary: "Main camera",
                     icon: Camera,
                     tone: "text-sky-600",
