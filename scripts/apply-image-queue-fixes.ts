@@ -42,16 +42,33 @@ function normalizeImageList(existing: string[], mainImage: string) {
 
 async function main() {
   loadEnvLocal();
-  if (process.env.DIRECT_URL) process.env.DATABASE_URL = process.env.DIRECT_URL;
-
   const args = process.argv.slice(2);
+  if (hasFlag(args, "direct-url") && process.env.DIRECT_URL) {
+    process.env.DATABASE_URL = process.env.DIRECT_URL;
+  }
   const brands = parseListArg(args, "brands");
   const limit = parseNumberArg(args, "limit", 100);
   const dryRun = hasFlag(args, "dry-run");
 
   const prisma = new PrismaClient();
 
-  const queueRows = await prisma.deviceImageReviewQueue.findMany({
+  async function withDbRetry<T>(fn: () => Promise<T>, attempts = 4): Promise<T> {
+    let lastError: unknown = null;
+    for (let i = 1; i <= attempts; i += 1) {
+      try {
+        return await fn();
+      } catch (error) {
+        lastError = error;
+        if (i < attempts) {
+          await new Promise((resolve) => setTimeout(resolve, 500 * i));
+        }
+      }
+    }
+    throw lastError;
+  }
+
+  const queueRows = await withDbRetry(() =>
+    prisma.deviceImageReviewQueue.findMany({
     where: {
       status: "OPEN",
       device: brands.length > 0 ? { brand: { slug: { in: brands } } } : undefined,
@@ -69,7 +86,8 @@ async function main() {
     },
     orderBy: [{ confidenceScore: "asc" }, { createdAt: "asc" }],
     take: limit,
-  });
+  }),
+  );
 
   const candidates = queueRows.filter(
     (row) => row.candidateImage && row.reasonCodes.some((code) => AUTO_REASONS.has(code)),
@@ -91,15 +109,18 @@ async function main() {
         mkdirSync(path.dirname(absolutePath), { recursive: true });
         writeFileSync(absolutePath, imageBuffer);
 
-        await prisma.device.update({
+        await withDbRetry(() =>
+          prisma.device.update({
           where: { id: row.deviceId },
           data: {
             mainImage: publicPath,
             images: normalizeImageList(row.device.images, publicPath),
           },
-        });
+        }),
+        );
 
-        await prisma.deviceImageReviewQueue.update({
+        await withDbRetry(() =>
+          prisma.deviceImageReviewQueue.update({
           where: { id: row.id },
           data: {
             status: "RESOLVED",
@@ -107,7 +128,8 @@ async function main() {
             resolvedBy: "system:auto-image-queue",
             notes: `${row.notes || ""}\nAuto-applied from candidate image source.`,
           },
-        });
+        }),
+        );
       }
 
       applied += 1;

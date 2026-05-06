@@ -189,9 +189,10 @@ async function fetchBuffer(url: string) {
 
 async function main() {
   loadEnvLocal();
-  if (process.env.DIRECT_URL) process.env.DATABASE_URL = process.env.DIRECT_URL;
-
   const args = process.argv.slice(2);
+  if (hasFlag(args, "direct-url") && process.env.DIRECT_URL) {
+    process.env.DATABASE_URL = process.env.DIRECT_URL;
+  }
   const requestedBrands = new Set(parseListArg(args, "brands"));
   const fix = hasFlag(args, "fix");
   const queue = hasFlag(args, "queue");
@@ -199,7 +200,23 @@ async function main() {
   const offset = parseNumberArg(args, "offset", 0);
   const prisma = new PrismaClient();
 
-  const allDevices = (await prisma.device.findMany({
+  async function withDbRetry<T>(fn: () => Promise<T>, attempts = 4): Promise<T> {
+    let lastError: unknown = null;
+    for (let i = 1; i <= attempts; i += 1) {
+      try {
+        return await fn();
+      } catch (error) {
+        lastError = error;
+        if (i < attempts) {
+          await new Promise((resolve) => setTimeout(resolve, 500 * i));
+        }
+      }
+    }
+    throw lastError;
+  }
+
+  const allDevices = (await withDbRetry(() =>
+    prisma.device.findMany({
     where: requestedBrands.size > 0 ? { brand: { slug: { in: Array.from(requestedBrands) } } } : undefined,
     select: {
       id: true,
@@ -209,7 +226,8 @@ async function main() {
       images: true,
       brand: { select: { slug: true } },
     },
-  })) as DeviceRow[];
+  }),
+  )) as DeviceRow[];
   const start = Math.max(0, offset);
   const end = maxDevices > 0 ? start + maxDevices : undefined;
   const devices = allDevices.slice(start, end);
@@ -348,7 +366,8 @@ async function main() {
               ? 0.3
               : 0.1;
 
-      await prisma.deviceImageReviewQueue.upsert({
+      await withDbRetry(() =>
+        prisma.deviceImageReviewQueue.upsert({
         where: {
           deviceId_sourceType_sourceUrl: {
             deviceId: item.deviceId,
@@ -379,7 +398,8 @@ async function main() {
           status: "OPEN",
           notes: `Auto-queued by audit-gsmarena-images (${item.status})`,
         },
-      });
+      }),
+      );
       queueWritten += 1;
     }
   }
