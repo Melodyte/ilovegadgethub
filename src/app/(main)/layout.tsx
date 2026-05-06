@@ -5,7 +5,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
   return (
     <>
       <Header />
-      <main className="container-page py-8 sm:py-10" id="main-content">{children}</main>
+      <main className="container-page pt-24 pb-8 sm:pt-28 sm:pb-10" id="main-content">{children}</main>
       <Footer />
     </>
   );

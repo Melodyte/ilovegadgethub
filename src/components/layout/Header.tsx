@@ -23,7 +23,7 @@ export function Header() {
   }, [pathname]);
 
   return (
-    <div className="sticky top-0 z-50 border-b border-research-border bg-[rgba(247,251,255,0.72)] px-3 py-2.5 backdrop-blur-xl sm:px-6 lg:px-8">
+    <div className="fixed inset-x-0 top-0 z-50 border-b border-research-border bg-[rgba(247,251,255,0.74)] px-3 py-2.5 backdrop-blur-xl sm:px-6 lg:px-8">
       <header className="pointer-events-auto relative mx-auto max-w-7xl px-1 sm:px-2">
         <div className="flex items-center justify-between gap-3">
           <Link
@@ -61,7 +61,7 @@ export function Header() {
               Search
             </Link>
             <button
-              className="flex h-10 w-11 flex-col items-center justify-center rounded-xl border border-research-border bg-research-elevated shadow-sm transition-colors hover:border-primary/40 hover:bg-white/80 md:hidden"
+              className="flex h-10 w-11 flex-col items-center justify-center rounded-none border-0 bg-transparent shadow-none transition-colors hover:bg-transparent md:hidden"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label="Toggle Navigation"
               aria-expanded={isMobileMenuOpen}

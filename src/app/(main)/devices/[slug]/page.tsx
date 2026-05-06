@@ -315,7 +315,7 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
           ),
         }}
       />
-      <div className="overflow-hidden rounded-[2rem] border border-research-border bg-[rgba(255,255,255,0.34)] backdrop-blur-xl shadow-[0_24px_70px_rgba(15,23,42,0.06)]">
+      <div className="-mx-2 overflow-hidden rounded-2xl border border-research-border bg-[rgba(255,255,255,0.34)] backdrop-blur-xl shadow-[0_24px_70px_rgba(15,23,42,0.06)] sm:-mx-3 lg:mx-0">
         <section className="px-3 pt-4 pb-6 sm:px-6 lg:pb-8">
           <div className="grid gap-7 xl:grid-cols-[320px_minmax(0,1fr)]">
             <ImageGallery images={device.images} name={pageName} />

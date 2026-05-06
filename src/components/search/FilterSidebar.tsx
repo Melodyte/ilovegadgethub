@@ -20,7 +20,7 @@ const SORT_OPTIONS = [
 
 export function FilterSidebar({ values }: { values: FilterValues }) {
   return (
-    <aside className="surface-panel p-4 lg:sticky lg:top-24">
+    <aside className="surface-panel rounded-xl p-4 lg:sticky lg:top-28">
       <p className="eyebrow mb-2">Refine</p>
       <h3 className="font-display text-2xl font-semibold tracking-tight text-research-text">Filters</h3>
       <form action="/devices" method="GET" className="space-y-3">
@@ -30,7 +30,7 @@ export function FilterSidebar({ values }: { values: FilterValues }) {
         <select
           name="category"
           defaultValue={values.category || ""}
-          className="h-11 w-full rounded-2xl border border-research-border bg-research-elevated px-4 text-sm text-research-text outline-none transition-all focus:border-primary/50 focus:ring-4 focus:ring-primary/10"
+          className="h-11 w-full rounded-md border border-research-border bg-research-elevated px-4 text-sm text-research-text outline-none transition-all focus:border-primary/50 focus:ring-4 focus:ring-primary/10"
         >
           <option value="">All Categories</option>
           {Object.values(Category).map((category) => (
@@ -43,7 +43,7 @@ export function FilterSidebar({ values }: { values: FilterValues }) {
         <select
           name="sort"
           defaultValue={values.sort || "latest"}
-          className="h-11 w-full rounded-2xl border border-research-border bg-research-elevated px-4 text-sm text-research-text outline-none transition-all focus:border-primary/50 focus:ring-4 focus:ring-primary/10"
+          className="h-11 w-full rounded-md border border-research-border bg-research-elevated px-4 text-sm text-research-text outline-none transition-all focus:border-primary/50 focus:ring-4 focus:ring-primary/10"
         >
           {SORT_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
@@ -60,13 +60,13 @@ export function FilterSidebar({ values }: { values: FilterValues }) {
         <div className="flex gap-2">
           <button
             type="submit"
-            className="inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-primary/95"
+            className="inline-flex h-11 items-center rounded-md bg-primary px-5 text-sm font-semibold text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-primary/95"
           >
             Apply
           </button>
           <a
             href="/devices"
-            className="inline-flex h-11 items-center rounded-full border border-research-border bg-research-elevated px-5 text-sm font-semibold text-research-text transition hover:border-primary/40 hover:text-primary"
+            className="inline-flex h-11 items-center rounded-md border border-research-border bg-research-elevated px-5 text-sm font-semibold text-research-text transition hover:border-primary/40 hover:text-primary"
           >
             Clear
           </a>

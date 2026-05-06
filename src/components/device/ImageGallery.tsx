@@ -9,7 +9,7 @@ export function ImageGallery({ images, name = "Device image" }: { images: string
   return (
     <div className="w-full">
       <div className="mx-auto max-w-[170px] sm:max-w-[188px]">
-        <div className="relative mx-auto aspect-[4/5] w-full overflow-hidden rounded-[1.5rem] bg-white/22">
+        <div className="relative mx-auto aspect-[4/5] w-full overflow-hidden rounded-[1rem] bg-white">
           <Image
             src={active}
             alt={name}

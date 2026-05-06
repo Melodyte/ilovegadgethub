@@ -305,7 +305,7 @@ export default async function BrandPage({
         </p>
       </div>
 
-      <div className="surface-panel max-w-2xl p-4">
+      <div className="surface-panel max-w-2xl rounded-xl p-4">
         <SearchBar
           scope="brand"
           brandSlug={brand.slug}
@@ -319,7 +319,7 @@ export default async function BrandPage({
           {groupedDevices.map((group) => {
             const railDevices = group.devices.slice(0, 8);
             return (
-              <section key={group.label} className="surface-panel space-y-3 p-4">
+              <section key={group.label} className="surface-panel rounded-xl space-y-3 p-4">
                 <div className="flex items-center justify-between gap-4">
                   <div className="space-y-1">
                     <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-research-textMuted">{group.label}</h3>
@@ -327,7 +327,7 @@ export default async function BrandPage({
                   </div>
                   <Link
                     href={hrefForCategory(group.category)}
-                    className="rounded-full border border-research-border bg-research-elevated px-4 py-2 text-xs font-semibold uppercase tracking-[0.15em] text-research-text transition-colors hover:border-primary/40 hover:text-primary"
+                    className="rounded-md border border-research-border bg-research-elevated px-4 py-2 text-xs font-semibold uppercase tracking-[0.15em] text-research-text transition-colors hover:border-primary/40 hover:text-primary"
                   >
                     More devices
                   </Link>
