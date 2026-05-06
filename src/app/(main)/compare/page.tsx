@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { ComparisonSelector } from "@/components/comparison/ComparisonSelector";
 
 export default function CompareIndexPage() {
@@ -10,7 +11,9 @@ export default function CompareIndexPage() {
           Search Samsung devices, add up to four, and use the S-series, A-series, Watch, Tab, Buds, and Foldable presets to compare in real time.
         </p>
       </div>
-      <ComparisonSelector />
+      <Suspense fallback={<div className="surface-panel p-5 text-sm text-research-textMuted">Loading comparison tools...</div>}>
+        <ComparisonSelector />
+      </Suspense>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ComparisonTable } from "@/components/comparison/ComparisonTable";
@@ -89,6 +89,17 @@ function slugify(value: string) {
     .slice(0, 64);
 }
 
+function readStoredCompareSeeds(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem("ilovegadgethub-compare-seed");
+    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+    return Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
 function exportComparisonCsv(devices: DeviceDetail[]) {
   const headers = ["Spec", ...devices.map((device) => device.name)];
   const rows = [
@@ -135,6 +146,7 @@ function exportComparisonCsv(devices: DeviceDetail[]) {
 
 export function ComparisonSelector({ showPresets = true }: ComparisonSelectorProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [query, setQuery] = useState("");
   const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([]);
   const [selected, setSelected] = useState<SearchSuggestion[]>([]);
@@ -148,6 +160,65 @@ export function ComparisonSelector({ showPresets = true }: ComparisonSelectorPro
   const requestIdRef = useRef(0);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const debouncedQuery = useDebounce(query, 220);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadSeedDevices() {
+      const seedValue = searchParams.get("seed");
+      const seedIds = Array.from(
+        new Set(
+          `${seedValue || ""},${readStoredCompareSeeds().join(",")}`
+            .split(",")
+            .map((value) => value.trim())
+            .filter(Boolean),
+        ),
+      ).slice(0, 4);
+
+      if (seedIds.length === 0) return;
+
+      try {
+        const devices = await Promise.all(
+          seedIds.map(async (id) => {
+            const response = await fetch(`/api/devices/${id}`);
+            const json = (await response.json()) as { data?: SearchSuggestion };
+            return json.data || null;
+          }),
+        );
+
+        if (cancelled) return;
+
+        const nextSelected = devices
+          .filter((device): device is SearchSuggestion => Boolean(device))
+          .map((device) => ({
+            id: device.id,
+            name: device.name,
+            slug: device.slug,
+            brand: device.brand,
+          }));
+
+        if (nextSelected.length > 0) {
+          setSelected((previous) => {
+            const merged = [...previous];
+            for (const device of nextSelected) {
+              if (!merged.some((entry) => entry.id === device.id)) {
+                merged.push(device);
+              }
+            }
+            return merged.slice(0, 4);
+          });
+        }
+      } catch {
+        // Seeded compare state is optional; ignore if it cannot be restored.
+      }
+    }
+
+    loadSeedDevices();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [searchParams]);
 
   useEffect(() => {
     function onDocumentClick(event: MouseEvent) {
