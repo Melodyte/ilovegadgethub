@@ -1,5 +1,6 @@
 import { SearchBar } from "@/components/search/SearchBar";
 import { SearchResults } from "@/components/search/SearchResults";
+import { AISearchAssistant } from "@/components/search/AISearchAssistant";
 import { EmptyState } from "@/components/common/EmptyState";
 import { listDevices } from "@/lib/db/devices";
 import Link from "next/link";
@@ -27,6 +28,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Recor
       <div className="surface-panel p-5">
         <SearchBar />
       </div>
+      <AISearchAssistant />
 
       {q ? (
         items.length > 0 ? (

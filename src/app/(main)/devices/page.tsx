@@ -1,6 +1,7 @@
 import { listDevices } from "@/lib/db/devices";
 import { SearchResults } from "@/components/search/SearchResults";
 import { FilterSidebar } from "@/components/search/FilterSidebar";
+import { AISearchAssistant } from "@/components/search/AISearchAssistant";
 import { Category } from "@prisma/client";
 import Link from "next/link";
 
@@ -60,6 +61,7 @@ export default async function DevicesPage({ searchParams }: { searchParams: Reco
           Browse the full catalog by brand, category, and search terms while keeping the focus on specs, model history, and comparison-ready discovery.
         </p>
       </div>
+      <AISearchAssistant />
 
       <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
       <FilterSidebar
