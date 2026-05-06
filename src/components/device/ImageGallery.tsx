@@ -52,14 +52,14 @@ export function ImageGallery({ images, name = "Device image" }: { images: string
           ) : null}
         </div>
 
-        <div className="order-1 rounded-[1.6rem] bg-white px-2 py-2 sm:order-2 sm:px-4">
-          <div className="relative mx-auto aspect-[4/5] w-full max-w-[430px] overflow-hidden">
+        <div className="order-1 rounded-[1.6rem] bg-white px-2 py-2 sm:order-2 sm:px-3">
+          <div className="relative mx-auto aspect-[4/5] w-full max-w-[300px] overflow-hidden sm:max-w-[320px]">
             <Image
               src={active}
               alt={name}
               fill
               className="object-contain"
-              sizes="(max-width: 640px) 280px, (max-width: 1280px) 420px, 430px"
+              sizes="(max-width: 640px) 240px, (max-width: 1280px) 300px, 320px"
               quality={95}
               priority
               unoptimized={useUnoptimized}
