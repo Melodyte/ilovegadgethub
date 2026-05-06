@@ -305,7 +305,7 @@ export default async function BrandPage({
         </p>
       </div>
 
-      <div className="surface-panel max-w-2xl rounded-xl p-4">
+      <div className="max-w-2xl border-y border-research-border bg-[rgba(255,255,255,0.18)] px-3 py-3 backdrop-blur-xl">
         <SearchBar
           scope="brand"
           brandSlug={brand.slug}

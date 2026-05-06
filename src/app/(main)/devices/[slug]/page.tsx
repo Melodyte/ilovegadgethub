@@ -323,7 +323,7 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
             <div className="space-y-5 pt-2">
               <div>
                 <p className="text-xl font-semibold text-primary">{device.brand.name}</p>
-                <h1 className="mt-2 font-sans text-[2.35rem] font-bold tracking-tight text-slate-950 sm:text-[2.75rem] md:text-[3.15rem] md:leading-[1.02]">{pageName}</h1>
+                <h1 className="mt-2 font-sans text-[1.95rem] font-bold tracking-tight text-slate-950 sm:text-[2.25rem] md:text-[2.55rem] md:leading-[1.06]">{pageName}</h1>
                 <div className="mt-3 flex flex-wrap items-center gap-3 text-[13px] text-slate-500 sm:text-sm">
                   <span>{device.releaseDate ? device.releaseDate.getUTCFullYear() : "Recent"}</span>
                   <span className="h-1 w-1 rounded-full bg-slate-300" />

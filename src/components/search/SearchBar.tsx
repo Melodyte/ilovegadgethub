@@ -4,6 +4,7 @@ import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import { Input } from "@/components/ui/input";
+import { Search } from "lucide-react";
 
 type SearchResultDevice = {
   id: string;
@@ -238,16 +239,17 @@ export function SearchBar({
           }}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
-          className="h-14 rounded-[1.35rem] border-research-border bg-white/90 pr-28 text-base shadow-sm backdrop-blur dark:bg-research-elevated"
+          className="h-12 rounded-none border-x-0 border-y border-research-border bg-[rgba(255,255,255,0.26)] pr-14 text-sm shadow-none backdrop-blur-xl dark:bg-[rgba(16,24,40,0.26)]"
           aria-autocomplete="list"
           aria-expanded={open}
           aria-haspopup="listbox"
         />
         <button
           type="submit"
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white shadow-glow transition hover:bg-primary/95"
+          className="absolute right-1 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-none border border-research-border bg-[rgba(255,255,255,0.2)] text-research-text transition hover:text-primary dark:bg-[rgba(16,24,40,0.24)]"
+          aria-label="Search"
         >
-          Search
+          <Search className="h-4 w-4" />
         </button>
       </form>
 
