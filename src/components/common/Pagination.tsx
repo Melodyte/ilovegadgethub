@@ -16,15 +16,15 @@ export function Pagination({ page, totalPages, hrefForPage }: PaginationProps) {
   const pages = Array.from({ length: windowEnd - windowStart + 1 }, (_, index) => windowStart + index);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 text-sm dark:border-slate-800">
-      <p className="text-slate-500">
+    <div className="surface-panel flex flex-wrap items-center justify-between gap-3 px-4 py-4 text-sm">
+      <p className="text-research-textMuted">
         Page {page} of {totalPages}
       </p>
       <div className="flex flex-wrap items-center gap-2">
         {page > 1 ? (
           <Link
             href={hrefForPage(page - 1)}
-            className="rounded-md border border-slate-300 px-3 py-1.5 text-slate-700 transition-colors hover:border-primary hover:text-primary dark:border-slate-700 dark:text-slate-200"
+            className="rounded-full border border-research-border bg-research-elevated px-4 py-2 font-semibold text-research-text transition-colors hover:border-primary/40 hover:text-primary"
           >
             Previous
           </Link>
@@ -34,10 +34,10 @@ export function Pagination({ page, totalPages, hrefForPage }: PaginationProps) {
             key={targetPage}
             href={hrefForPage(targetPage)}
             aria-current={targetPage === page ? "page" : undefined}
-            className={`rounded-md px-3 py-1.5 transition-colors ${
+            className={`rounded-full px-4 py-2 font-semibold transition-colors ${
               targetPage === page
                 ? "bg-primary text-white"
-                : "border border-slate-300 text-slate-700 hover:border-primary hover:text-primary dark:border-slate-700 dark:text-slate-200"
+                : "border border-research-border bg-research-elevated text-research-text hover:border-primary/40 hover:text-primary"
             }`}
           >
             {targetPage}
@@ -46,7 +46,7 @@ export function Pagination({ page, totalPages, hrefForPage }: PaginationProps) {
         {page < totalPages ? (
           <Link
             href={hrefForPage(page + 1)}
-            className="rounded-md border border-slate-300 px-3 py-1.5 text-slate-700 transition-colors hover:border-primary hover:text-primary dark:border-slate-700 dark:text-slate-200"
+            className="rounded-full border border-research-border bg-research-elevated px-4 py-2 font-semibold text-research-text transition-colors hover:border-primary/40 hover:text-primary"
           >
             Next
           </Link>

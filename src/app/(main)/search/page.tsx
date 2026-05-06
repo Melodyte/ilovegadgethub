@@ -15,21 +15,24 @@ export default async function SearchPage({ searchParams }: { searchParams: Recor
   const hrefForPage = (targetPage: number) => `/search?q=${encodeURIComponent(q)}&page=${targetPage}`;
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-1">
-        <h1 className="text-3xl font-bold">Search</h1>
-        <p className="text-sm text-slate-500">
+    <div className="space-y-6">
+      <div className="space-y-2">
+        <p className="eyebrow">Search</p>
+        <h1 className="page-title text-research-text">Search the catalog</h1>
+        <p className="max-w-3xl text-sm leading-7 text-research-textMuted">
           {q ? `Showing ${items.length} results for "${q}" (${total} total).` : "Search devices, brands, and chipset names."}
         </p>
       </div>
 
-      <SearchBar />
+      <div className="surface-panel p-5">
+        <SearchBar />
+      </div>
 
       {q ? (
         items.length > 0 ? (
           <>
             <SearchResults devices={items} />
-            <div className="flex items-center justify-between">
+            <div className="surface-panel flex items-center justify-between px-4 py-4">
               {safePage > 1 ? (
                 <Link href={hrefForPage(safePage - 1)} className="text-primary underline">
                   Previous

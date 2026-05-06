@@ -238,22 +238,22 @@ export function SearchBar({
           }}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
-          className="h-12 rounded-xl border-slate-300 bg-white/95 pr-24 text-base shadow-sm backdrop-blur dark:border-slate-700 dark:bg-slate-950/95"
+          className="h-14 rounded-[1.35rem] border-research-border bg-white/90 pr-28 text-base shadow-sm backdrop-blur dark:bg-research-elevated"
           aria-autocomplete="list"
           aria-expanded={open}
           aria-haspopup="listbox"
         />
         <button
           type="submit"
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary/90"
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white shadow-glow transition hover:bg-primary/95"
         >
           Search
         </button>
       </form>
 
       {open && canSearch ? (
-        <div className="absolute z-30 mt-2 w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-950">
-          <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2 text-xs text-slate-500 dark:border-slate-800">
+        <div className="surface-panel absolute z-30 mt-3 w-full overflow-hidden">
+          <div className="flex items-center justify-between border-b border-research-border px-4 py-3 text-xs uppercase tracking-[0.16em] text-research-textMuted">
             <span>{loading ? "Searching..." : `${items.length} suggestions`}</span>
             <span>{scope === "brand" && brandSlug ? brandSlug : "All brands"}</span>
           </div>
@@ -261,8 +261,8 @@ export function SearchBar({
           <div className="max-h-80 overflow-y-auto">
             {items.map((item, index) => {
               const isActive = index === activeIndex;
-              const baseClasses = `flex w-full items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 text-left transition-colors last:border-b-0 dark:border-slate-800 ${
-                isActive ? "bg-slate-50 dark:bg-slate-900/70" : "hover:bg-slate-50 dark:hover:bg-slate-900/60"
+              const baseClasses = `flex w-full items-center justify-between gap-3 border-b border-research-border px-4 py-3 text-left transition-colors last:border-b-0 ${
+                isActive ? "bg-research-highlightSoft/60 dark:bg-research-highlightSoft/50" : "hover:bg-white/70 dark:hover:bg-slate-900/60"
               }`;
 
               return (
@@ -280,18 +280,18 @@ export function SearchBar({
                   className={baseClasses}
                 >
                   <span className="min-w-0">
-                    <span className="block truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{item.title}</span>
-                    <span className="block truncate text-xs text-slate-500">{item.subtitle}</span>
+                    <span className="block truncate text-sm font-semibold text-research-text">{item.title}</span>
+                    <span className="block truncate text-xs uppercase tracking-[0.15em] text-research-textMuted">{item.subtitle}</span>
                   </span>
-                  <span className="shrink-0 text-xs font-medium text-primary">{item.kind === "device" ? "Device" : "Brand"}</span>
+                  <span className="shrink-0 text-xs font-medium uppercase tracking-[0.15em] text-primary">{item.kind === "device" ? "Device" : "Brand"}</span>
                 </button>
               );
             })}
 
-            {!loading && items.length === 0 ? <p className="px-4 py-4 text-sm text-slate-500">No matches found.</p> : null}
+            {!loading && items.length === 0 ? <p className="px-4 py-4 text-sm text-research-textMuted">No matches found.</p> : null}
           </div>
 
-          <div className="border-t border-slate-100 px-4 py-2 text-xs text-slate-500 dark:border-slate-800">
+          <div className="border-t border-research-border px-4 py-3 text-xs text-research-textMuted">
             Use arrow keys to browse, Enter to open, or keep typing to narrow the list.
           </div>
         </div>

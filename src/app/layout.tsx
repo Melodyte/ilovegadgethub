@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Fraunces, Manrope } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import Script from "next/script";
 import "./globals.css";
@@ -8,7 +8,8 @@ import { AppSessionProvider } from "@/components/providers/SessionProvider";
 import { ToastProvider } from "@/components/providers/ToastProvider";
 import { PWARegister } from "@/components/providers/PWARegister";
 
-const inter = Inter({ subsets: ["latin"], display: "swap" });
+const manrope = Manrope({ subsets: ["latin"], display: "swap", variable: "--font-body" });
+const fraunces = Fraunces({ subsets: ["latin"], display: "swap", variable: "--font-display" });
 const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 const metadataBase = (() => {
   const candidate = process.env.NEXT_PUBLIC_APP_URL?.trim();
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={inter.className}>
+      <body className={`${manrope.variable} ${fraunces.variable} font-sans`}>
         <a href="#main-content" className="sr-only focus:not-sr-only">Skip to main content</a>
         <AppSessionProvider>
           <ThemeProvider>

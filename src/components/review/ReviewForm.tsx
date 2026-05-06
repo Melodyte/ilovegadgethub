@@ -18,9 +18,9 @@ export function ReviewForm({ deviceId }: { deviceId: string }) {
   }
 
   return (
-    <div className="space-y-2">
+    <div className="surface-panel space-y-3 p-4">
       <Input placeholder="Review title" value={title} onChange={(e) => setTitle(e.target.value)} />
-      <Textarea placeholder="Your detailed review" value={content} onChange={(e) => setContent(e.target.value)} />
+      <Textarea placeholder="Your detailed review" value={content} onChange={(e) => setContent(e.target.value)} className="min-h-32" />
       <Button onClick={submitReview}>Submit review</Button>
     </div>
   );

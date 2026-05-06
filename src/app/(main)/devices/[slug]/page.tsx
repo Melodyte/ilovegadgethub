@@ -243,39 +243,39 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
           ),
         }}
       />
-      <div className="rounded-[28px] border border-slate-200/80 bg-white shadow-[0_22px_70px_rgba(15,23,42,0.08)] dark:border-slate-800 dark:bg-slate-950">
-        <div className="border-b border-slate-200/80 px-4 py-4 dark:border-slate-800 sm:px-6">
+      <div className="surface-panel overflow-hidden">
+        <div className="border-b border-research-border px-4 py-4 sm:px-6">
           <Breadcrumbs items={[{ href: "/", label: "Home" }, { href: "/devices", label: "Devices" }, { href: `/devices/${device.slug}`, label: pageName }]} />
         </div>
 
-        <section className="border-b border-slate-200/80 bg-[linear-gradient(180deg,rgba(248,250,252,0.96),rgba(255,255,255,0.98))] px-4 py-6 dark:border-slate-800 dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.96),rgba(2,6,23,0.98))] sm:px-6 lg:px-8">
+        <section className="border-b border-research-border bg-[linear-gradient(180deg,rgba(255,255,255,0.4),rgba(255,255,255,0.05))] px-4 py-6 sm:px-6 lg:px-8">
           <div className="grid gap-6 lg:grid-cols-[190px_minmax(0,1fr)] xl:grid-cols-[210px_minmax(0,1fr)]">
             <ImageGallery images={device.images} />
             <div className="space-y-5">
               <div className="space-y-3">
-                <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-research-textMuted">
                   <span>{device.brand.name}</span>
-                  <span className="h-1 w-1 rounded-full bg-slate-300 dark:bg-slate-700" />
+                  <span className="h-1 w-1 rounded-full bg-research-borderStrong" />
                   <span>{device.category.replace(/_/g, " ")}</span>
                 </div>
                 <div>
-                  <h1 className="text-3xl font-black tracking-tight text-slate-950 dark:text-slate-50 md:text-[2.4rem]">{pageName}</h1>
-                  <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-300">{pageDescription}</p>
+                  <h1 className="font-display text-4xl font-semibold tracking-tight text-research-text md:text-[2.9rem]">{pageName}</h1>
+                  <p className="mt-3 max-w-3xl text-sm leading-7 text-research-textMuted">{pageDescription}</p>
                 </div>
               </div>
 
               <div className="grid gap-3 md:grid-cols-4">
                 {topSpecs.map((fact) => (
-                  <div key={fact.label} className="rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-950">
-                    <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">{fact.label}</p>
-                    <p className="mt-1 text-sm font-semibold leading-relaxed text-slate-900 dark:text-slate-100">{fact.value}</p>
+                  <div key={fact.label} className="surface-elevated px-4 py-3">
+                    <p className="text-[10px] font-black uppercase tracking-[0.18em] text-research-textMuted">{fact.label}</p>
+                    <p className="mt-1 text-sm font-semibold leading-relaxed text-research-text">{fact.value}</p>
                   </div>
                 ))}
               </div>
 
               <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_280px]">
-                <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950">
-                  <h2 className="mb-3 text-sm font-black uppercase tracking-[0.18em] text-slate-900 dark:text-slate-50">Quick Highlights</h2>
+                <div className="surface-elevated p-4">
+                  <h2 className="mb-3 text-sm font-black uppercase tracking-[0.18em] text-research-text">Quick Highlights</h2>
                   <div className="space-y-3">
                     <QuickSpecs specs={displaySpecs} />
                     <QuickSpecs specs={platformSpecs} />
@@ -284,7 +284,7 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
                   {device.specialFeatures.length > 0 ? (
                     <div className="mt-4 flex flex-wrap gap-2">
                       {device.specialFeatures.map((feature) => (
-                        <span key={feature} className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+                        <span key={feature} className="rounded-full border border-research-border bg-research-highlightSoft/55 px-3 py-1 text-[11px] font-semibold text-research-text">
                           {feature}
                         </span>
                       ))}
@@ -292,13 +292,13 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
                   ) : null}
                 </div>
 
-                <div className="rounded-2xl border border-slate-200/80 bg-slate-50/85 p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/55">
-                  <h2 className="mb-3 text-sm font-black uppercase tracking-[0.18em] text-slate-900 dark:text-slate-50">Device Facts</h2>
+                <div className="surface-muted p-4">
+                  <h2 className="mb-3 text-sm font-black uppercase tracking-[0.18em] text-research-text">Device Facts</h2>
                   <div className="space-y-2.5">
                     {quickFacts.map((fact) => (
-                      <div key={fact.label} className="flex items-start justify-between gap-3 border-b border-slate-200/80 pb-2 last:border-0 last:pb-0 dark:border-slate-800">
-                        <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">{fact.label}</span>
-                        <span className="text-right text-sm font-semibold text-slate-900 dark:text-slate-100">{fact.value}</span>
+                      <div key={fact.label} className="flex items-start justify-between gap-3 border-b border-research-border pb-2 last:border-0 last:pb-0">
+                        <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-research-textMuted">{fact.label}</span>
+                        <span className="text-right text-sm font-semibold text-research-text">{fact.value}</span>
                       </div>
                     ))}
                   </div>
@@ -310,52 +310,56 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
 
         <div className="grid gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:px-8">
           <aside className="space-y-5">
-            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/50 lg:sticky lg:top-24">
-              <h2 className="mb-3 text-sm font-black uppercase tracking-[0.18em] text-slate-900 dark:text-slate-50">Spec Index</h2>
+            <div className="surface-muted p-4 lg:sticky lg:top-24">
+              <h2 className="mb-3 text-sm font-black uppercase tracking-[0.18em] text-research-text">Spec Index</h2>
               <div className="grid gap-2">
                 {sectionLinks.map((section, index) => (
-                  <a key={section.name} href={section.href} className="flex items-center justify-between rounded-xl border border-transparent bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-200 hover:text-primary dark:bg-slate-950 dark:text-slate-200 dark:hover:border-slate-700">
+                  <a key={section.name} href={section.href} className="flex items-center justify-between rounded-[1rem] border border-transparent bg-research-elevated px-3 py-2.5 text-sm font-semibold text-research-text transition hover:border-primary/25 hover:text-primary">
                     <span>{section.name}</span>
-                    <span className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-400">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="text-[10px] font-black uppercase tracking-[0.14em] text-research-textMuted">{String(index + 1).padStart(2, "0")}</span>
                   </a>
                 ))}
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950">
-              <h2 className="mb-3 text-sm font-black uppercase tracking-[0.18em] text-slate-900 dark:text-slate-50">In The News</h2>
+            <div className="surface-elevated p-4">
+              <h2 className="mb-3 text-sm font-black uppercase tracking-[0.18em] text-research-text">In The News</h2>
               <div className="space-y-3">
                 {relatedArticles.length > 0 ? (
                   relatedArticles.map((article) => (
-                    <a key={article.id} href={`/news/${article.slug}`} className="block rounded-xl border border-slate-200/70 bg-slate-50 px-3 py-3 text-sm transition hover:border-slate-300 hover:bg-white dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 dark:hover:bg-slate-950">
-                      <p className="font-semibold leading-relaxed">{article.title}</p>
-                      <p className="mt-1 text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">{article.publishedAt ? article.publishedAt.toISOString().slice(0, 10) : "Recent"}</p>
+                    <a key={article.id} href={`/news/${article.slug}`} className="block rounded-[1rem] border border-research-border bg-research-muted/35 px-3 py-3 text-sm transition hover:border-primary/25 hover:bg-white/70">
+                      <p className="font-semibold leading-relaxed text-research-text">{article.title}</p>
+                      <p className="mt-1 text-[11px] font-medium uppercase tracking-[0.14em] text-research-textMuted">{article.publishedAt ? article.publishedAt.toISOString().slice(0, 10) : "Recent"}</p>
                     </a>
                   ))
                 ) : (
-                  <p className="text-sm text-slate-500">No related articles yet.</p>
+                  <p className="text-sm text-research-textMuted">No related articles yet.</p>
                 )}
               </div>
             </div>
           </aside>
 
           <div className="space-y-6">
-            <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
-              <div className="border-b border-slate-200 bg-slate-50/85 px-4 py-4 dark:border-slate-800 dark:bg-slate-900/65">
-                <h2 className="text-base font-black uppercase tracking-[0.18em] text-slate-950 dark:text-slate-50">Full Specifications</h2>
+            <section className="overflow-hidden rounded-[1.6rem] border border-research-border bg-research-elevated shadow-card">
+              <div className="border-b border-research-border bg-research-muted/65 px-4 py-4">
+                <h2 className="text-base font-black uppercase tracking-[0.18em] text-research-text">Full Specifications</h2>
               </div>
               <div className="p-3 md:p-4">
                 {sectionsToRender.length > 0 ? (
                   sectionsToRender.map((section) => <SpecsTable key={section.name} title={section.name} specs={section.specs} rows={section.rows} />)
                 ) : (
-                  <p className="p-4 text-sm text-slate-500">No specification sections available yet.</p>
+                  <p className="p-4 text-sm text-research-textMuted">No specification sections available yet.</p>
                 )}
               </div>
             </section>
           </div>
         </div>
       </div>
-      <section className="space-y-3"><h2 className="text-2xl font-semibold">User Reviews</h2><ReviewForm deviceId={device.id} /><ReviewList reviews={device.reviews.map((r) => ({ ...r, user: { name: "User" } }))} /></section>
+      <section className="space-y-3">
+        <h2 className="section-title text-research-text">User Reviews</h2>
+        <ReviewForm deviceId={device.id} />
+        <ReviewList reviews={device.reviews.map((r) => ({ ...r, user: { name: "User" } }))} />
+      </section>
     </div>
   );
 }

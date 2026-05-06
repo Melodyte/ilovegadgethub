@@ -20,8 +20,9 @@ const SORT_OPTIONS = [
 
 export function FilterSidebar({ values }: { values: FilterValues }) {
   return (
-    <aside className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
-      <h3 className="mb-3 font-semibold">Filters</h3>
+    <aside className="surface-panel p-4 lg:sticky lg:top-24">
+      <p className="eyebrow mb-2">Refine</p>
+      <h3 className="font-display text-2xl font-semibold tracking-tight text-research-text">Filters</h3>
       <form action="/devices" method="GET" className="space-y-3">
         <Input name="q" defaultValue={values.q || ""} placeholder="Search model or brand" />
         <Input name="brand" defaultValue={values.brand || ""} placeholder="Brand slug (e.g. samsung)" />
@@ -29,7 +30,7 @@ export function FilterSidebar({ values }: { values: FilterValues }) {
         <select
           name="category"
           defaultValue={values.category || ""}
-          className="h-10 w-full rounded-md border border-slate-300 bg-background px-3 text-sm dark:border-slate-700"
+          className="h-11 w-full rounded-2xl border border-research-border bg-research-elevated px-4 text-sm text-research-text outline-none transition-all focus:border-primary/50 focus:ring-4 focus:ring-primary/10"
         >
           <option value="">All Categories</option>
           {Object.values(Category).map((category) => (
@@ -42,7 +43,7 @@ export function FilterSidebar({ values }: { values: FilterValues }) {
         <select
           name="sort"
           defaultValue={values.sort || "latest"}
-          className="h-10 w-full rounded-md border border-slate-300 bg-background px-3 text-sm dark:border-slate-700"
+          className="h-11 w-full rounded-2xl border border-research-border bg-research-elevated px-4 text-sm text-research-text outline-none transition-all focus:border-primary/50 focus:ring-4 focus:ring-primary/10"
         >
           {SORT_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
@@ -59,13 +60,13 @@ export function FilterSidebar({ values }: { values: FilterValues }) {
         <div className="flex gap-2">
           <button
             type="submit"
-            className="inline-flex h-10 items-center rounded-md bg-primary px-4 text-sm font-medium text-white hover:opacity-90"
+            className="inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-primary/95"
           >
             Apply
           </button>
           <a
             href="/devices"
-            className="inline-flex h-10 items-center rounded-md border border-slate-300 px-4 text-sm dark:border-slate-700"
+            className="inline-flex h-11 items-center rounded-full border border-research-border bg-research-elevated px-5 text-sm font-semibold text-research-text transition hover:border-primary/40 hover:text-primary"
           >
             Clear
           </a>

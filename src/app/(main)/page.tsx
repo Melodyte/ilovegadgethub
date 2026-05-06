@@ -5,11 +5,8 @@ import { ComparisonSelector } from "@/components/comparison/ComparisonSelector";
 import { BrandDirectory } from "@/components/brand/BrandDirectory";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
-import { Outfit } from "next/font/google";
 
 export const dynamic = "force-dynamic";
-
-const outfit = Outfit({ subsets: ["latin"], display: "swap" });
 
 export default async function HomePage() {
   const [deviceCount, brandCount, samsungCount] = await Promise.all([
@@ -25,52 +22,62 @@ export default async function HomePage() {
   ];
 
   return (
-    <div className={`${outfit.className} space-y-16`} id="main-content">
-      <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white/80 p-6 shadow-xl shadow-slate-200/60 backdrop-blur dark:border-slate-800 dark:bg-slate-950/70 dark:shadow-black/30 sm:p-8 lg:p-12">
-        <div className="grid gap-8 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
+    <div className="space-y-16" id="main-content">
+      <section className="surface-panel subtle-grid overflow-hidden p-6 sm:p-8 lg:p-12">
+        <div className="grid gap-8 lg:grid-cols-[1.12fr_0.88fr] lg:items-center">
           <div>
-            <p className="mb-3 text-sm font-semibold uppercase tracking-[0.22em] text-primary">I Love Gadget Hub</p>
-            <h1 className="max-w-4xl text-4xl font-black leading-tight text-slate-950 dark:text-white sm:text-5xl lg:text-6xl">
-              Find phones, watches, tablets, and specs faster.
+            <p className="eyebrow mb-4">Gadget research platform</p>
+            <h1 className="page-title max-w-4xl text-balance leading-[0.95] text-research-text lg:text-7xl">
+              Find devices, compare specs, and explore gadget archives with less friction.
             </h1>
-            <p className="mt-5 max-w-2xl text-base leading-7 text-slate-600 dark:text-slate-300 sm:text-lg">
-              Browse a growing device catalog with GSMArena-style spec pages, quick search, category pages, and side-by-side comparisons.
+            <p className="mt-5 max-w-2xl text-base leading-7 text-research-textMuted sm:text-lg">
+              Search across a deep catalog of mobile devices and smartwatches, browse brands, inspect full specs, and build side-by-side comparisons around the data already in the archive.
             </p>
             <div className="mt-7 max-w-2xl">
-              <SearchBar placeholder="Search Galaxy S21, iPhone, Pixel, Xiaomi..." />
+              <SearchBar placeholder="Search Galaxy S21, iPhone, Pixel, Xiaomi..." className="max-w-2xl" />
             </div>
             <div className="mt-8 grid gap-3 sm:grid-cols-3">
               {stats.map((stat) => (
-                <div key={stat.label} className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-900/70">
-                  <p className="text-2xl font-bold text-slate-950 dark:text-white">{stat.value}</p>
-                  <p className="mt-1 text-xs font-medium uppercase tracking-wide text-slate-500">{stat.label}</p>
+                <div key={stat.label} className="surface-elevated p-4">
+                  <p className="font-display text-3xl font-semibold text-research-text">{stat.value}</p>
+                  <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-research-textMuted">{stat.label}</p>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="rounded-3xl border border-slate-200 bg-gradient-to-br from-primary/10 via-sky-100/60 to-emerald-100/50 p-6 dark:border-slate-800 dark:from-primary/20 dark:via-slate-900 dark:to-emerald-950/30">
-            <div className="rounded-2xl border border-white/60 bg-white/80 p-5 shadow-lg backdrop-blur dark:border-white/10 dark:bg-slate-950/70">
-              <p className="text-sm font-semibold text-primary">Quick actions</p>
+          <div className="surface-muted p-5 sm:p-6">
+            <div className="surface-elevated p-5">
+              <p className="eyebrow">Quick actions</p>
               <div className="mt-4 grid gap-3">
                 <Link
                   href="/devices?page=1"
-                  className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition hover:border-primary hover:text-primary dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
+                  className="surface-muted px-4 py-3 text-sm font-semibold text-research-text transition hover:border-primary/40 hover:text-primary"
                 >
                   Browse all devices
                 </Link>
                 <Link
                   href="/brands/samsung"
-                  className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition hover:border-primary hover:text-primary dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
+                  className="surface-muted px-4 py-3 text-sm font-semibold text-research-text transition hover:border-primary/40 hover:text-primary"
                 >
                   Open Samsung catalog
                 </Link>
                 <Link
                   href="/compare"
-                  className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition hover:border-primary hover:text-primary dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
+                  className="surface-muted px-4 py-3 text-sm font-semibold text-research-text transition hover:border-primary/40 hover:text-primary"
                 >
                   Compare devices
                 </Link>
+              </div>
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                <div className="rounded-2xl border border-research-border bg-research-highlightSoft/70 px-4 py-4">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-research-textMuted">Catalog focus</p>
+                  <p className="mt-2 text-sm leading-6 text-research-text">Mobile devices and smartwatches organized for fast search, archive browsing, and full-spec reading.</p>
+                </div>
+                <div className="rounded-2xl border border-research-border bg-white/70 px-4 py-4 dark:bg-slate-950/60">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-research-textMuted">Use it for</p>
+                  <p className="mt-2 text-sm leading-6 text-research-text">Quick research, spec verification, brand exploration, and side-by-side device comparisons.</p>
+                </div>
               </div>
             </div>
           </div>
@@ -80,8 +87,8 @@ export default async function HomePage() {
       <section className="space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Featured</p>
-            <h2 className="mt-2 text-3xl font-bold text-slate-950 dark:text-white">Featured Devices</h2>
+            <p className="eyebrow">Featured</p>
+            <h2 className="section-title mt-2 text-research-text">Featured Devices</h2>
           </div>
           <Link href="/devices?page=1" className="text-sm font-semibold text-primary underline underline-offset-4">
             View all devices
@@ -93,17 +100,17 @@ export default async function HomePage() {
       <BrandDirectory />
 
       <section className="grid gap-8 lg:grid-cols-2">
-        <div className="rounded-3xl border border-slate-200 bg-white/80 p-5 shadow-lg shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-950/70 dark:shadow-black/20">
+        <div className="surface-panel p-5">
           <div className="mb-5">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Compare</p>
-            <h2 className="mt-2 text-2xl font-bold text-slate-950 dark:text-white">Build a comparison</h2>
+            <p className="eyebrow">Compare</p>
+            <h2 className="section-title mt-2 text-research-text">Build a comparison</h2>
           </div>
           <ComparisonSelector showPresets={false} />
         </div>
-        <div className="rounded-3xl border border-slate-200 bg-white/80 p-5 shadow-lg shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-950/70 dark:shadow-black/20">
+        <div className="surface-panel p-5">
           <div className="mb-5">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">News</p>
-            <h2 className="mt-2 text-2xl font-bold text-slate-950 dark:text-white">Latest News</h2>
+            <p className="eyebrow">News</p>
+            <h2 className="section-title mt-2 text-research-text">Latest News</h2>
           </div>
           <ArticleList />
         </div>

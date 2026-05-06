@@ -44,8 +44,11 @@ export async function BrandDirectory() {
     <section className="space-y-6">
       <div>
         <div className="mb-4 flex items-end justify-between">
-          <h2 className="text-2xl font-semibold">Popular Brands</h2>
-          <Link href="/devices?page=1" className="text-sm text-primary underline">
+          <div>
+            <p className="eyebrow">Brands</p>
+            <h2 className="section-title mt-2 text-research-text">Popular Brands</h2>
+          </div>
+          <Link href="/devices?page=1" className="text-sm font-semibold text-primary underline underline-offset-4">
             Browse all devices
           </Link>
         </div>
@@ -54,26 +57,29 @@ export async function BrandDirectory() {
             <Link
               key={brand.id}
               href={`/brands/${brand.slug}`}
-              className="rounded-lg border border-primary/30 bg-primary/5 p-3 transition hover:border-primary hover:bg-primary/10 dark:border-primary/40 dark:bg-primary/10"
+              className="surface-elevated flex min-h-[112px] flex-col justify-between p-4 transition hover:-translate-y-1 hover:border-primary/30"
             >
-              <p className="line-clamp-1 font-medium">{brand.name}</p>
-              <p className="text-xs text-slate-500">{brand._count.devices} devices</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Featured archive</p>
+              <div>
+                <p className="line-clamp-1 font-display text-xl font-semibold tracking-tight text-research-text">{brand.name}</p>
+                <p className="mt-2 text-xs uppercase tracking-[0.15em] text-research-textMuted">{brand._count.devices} devices</p>
+              </div>
             </Link>
           ))}
         </div>
       </div>
 
       <div>
-        <h2 className="mb-4 text-2xl font-semibold">All Brands</h2>
+        <h2 className="section-title mb-4 text-research-text">All Brands</h2>
         <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
           {remainingBrands.map((brand) => (
             <Link
               key={brand.id}
               href={`/brands/${brand.slug}`}
-              className="rounded-lg border border-slate-200 p-3 transition hover:border-primary hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-900"
+              className="surface-muted p-4 transition hover:border-primary/30 hover:bg-white/75"
             >
-              <p className="line-clamp-1 font-medium">{brand.name}</p>
-              <p className="text-xs text-slate-500">{brand._count.devices} devices</p>
+              <p className="line-clamp-1 font-semibold text-research-text">{brand.name}</p>
+              <p className="mt-2 text-[11px] uppercase tracking-[0.15em] text-research-textMuted">{brand._count.devices} devices</p>
             </Link>
           ))}
         </div>

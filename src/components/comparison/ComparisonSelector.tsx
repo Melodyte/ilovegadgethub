@@ -295,7 +295,7 @@ export function ComparisonSelector({ showPresets = true }: ComparisonSelectorPro
   }
 
   return (
-    <div ref={wrapperRef} className="space-y-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950">
+    <div ref={wrapperRef} className="surface-panel space-y-5 p-5">
       {showPresets ? (
         <div className="flex flex-wrap gap-2">
           {PRESETS.map((preset) => (
@@ -303,7 +303,7 @@ export function ComparisonSelector({ showPresets = true }: ComparisonSelectorPro
               key={preset.label}
               type="button"
               onClick={() => applyPreset(preset)}
-              className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-primary hover:text-primary dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+              className="rounded-full border border-research-border bg-research-elevated px-3 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-research-text transition-colors hover:border-primary/40 hover:text-primary"
             >
               {preset.label}
             </button>
@@ -312,7 +312,7 @@ export function ComparisonSelector({ showPresets = true }: ComparisonSelectorPro
       ) : null}
 
       <div className="space-y-2">
-        <p className="text-sm text-slate-600 dark:text-slate-300">Select 2 to 4 Samsung devices and compare them live.</p>
+        <p className="text-sm leading-7 text-research-textMuted">Select 2 to 4 Samsung devices and compare them live.</p>
         <div className="relative">
           <Input
             placeholder="Search Samsung phones, watches, tablets..."
@@ -346,14 +346,14 @@ export function ComparisonSelector({ showPresets = true }: ComparisonSelectorPro
                 setOpen(false);
               }
             }}
-            className="h-12 rounded-xl"
+            className="h-12 rounded-[1.2rem]"
           />
 
           {open && query.trim().length > 1 ? (
-            <div className="absolute z-20 mt-2 w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-950">
-              <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2 text-xs text-slate-500 dark:border-slate-800">
+            <div className="surface-panel absolute z-20 mt-2 w-full overflow-hidden">
+              <div className="flex items-center justify-between border-b border-research-border px-4 py-3 text-xs uppercase tracking-[0.15em] text-research-textMuted">
                 <span>{loadingSuggestions ? "Searching..." : `${suggestions.length} suggestions`}</span>
-                <span>All devices</span>
+                <span>Samsung catalog</span>
               </div>
               <div className="max-h-72 overflow-y-auto">
                 {suggestions.map((device, index) => {
@@ -367,19 +367,19 @@ export function ComparisonSelector({ showPresets = true }: ComparisonSelectorPro
                         event.preventDefault();
                         addDevice(device);
                       }}
-                      className={`flex w-full items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 text-left transition-colors last:border-b-0 dark:border-slate-800 ${
-                        active ? "bg-slate-50 dark:bg-slate-900/70" : "hover:bg-slate-50 dark:hover:bg-slate-900/60"
+                      className={`flex w-full items-center justify-between gap-3 border-b border-research-border px-4 py-3 text-left transition-colors last:border-b-0 ${
+                        active ? "bg-research-highlightSoft/60 dark:bg-research-highlightSoft/50" : "hover:bg-white/70 dark:hover:bg-slate-900/60"
                       } ${selectedAlready ? "opacity-60" : ""}`}
                     >
                       <span className="min-w-0">
-                        <span className="block truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{device.name}</span>
-                        <span className="block truncate text-xs text-slate-500">{device.brand.name}</span>
+                        <span className="block truncate text-sm font-semibold text-research-text">{device.name}</span>
+                        <span className="block truncate text-xs uppercase tracking-[0.15em] text-research-textMuted">{device.brand.name}</span>
                       </span>
-                      <span className="shrink-0 text-xs font-medium text-primary">{selectedAlready ? "Added" : "Add"}</span>
+                      <span className="shrink-0 text-xs font-medium uppercase tracking-[0.14em] text-primary">{selectedAlready ? "Added" : "Add"}</span>
                     </button>
                   );
                 })}
-                {!loadingSuggestions && suggestions.length === 0 ? <p className="px-4 py-4 text-sm text-slate-500">No Samsung matches found.</p> : null}
+                {!loadingSuggestions && suggestions.length === 0 ? <p className="px-4 py-4 text-sm text-research-textMuted">No Samsung matches found.</p> : null}
               </div>
             </div>
           ) : null}
@@ -390,7 +390,7 @@ export function ComparisonSelector({ showPresets = true }: ComparisonSelectorPro
 
       <div className="flex flex-wrap gap-2">
         {selected.map((device) => (
-          <span key={device.id} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-sm text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
+          <span key={device.id} className="inline-flex items-center gap-2 rounded-full border border-research-border bg-research-elevated px-3 py-2 text-sm text-research-text">
             <span className="max-w-44 truncate">{device.name}</span>
             <button type="button" onClick={() => removeDevice(device.id)} className="text-xs font-semibold text-primary">
               Remove
@@ -400,7 +400,7 @@ export function ComparisonSelector({ showPresets = true }: ComparisonSelectorPro
       </div>
 
       <div className="flex items-center justify-between">
-        <p className="text-xs text-slate-500">Selected: {selected.length}/4</p>
+        <p className="text-xs uppercase tracking-[0.14em] text-research-textMuted">Selected: {selected.length}/4</p>
         <div className="flex items-center gap-2">
           <Button type="button" variant="outline" onClick={() => exportComparisonCsv(comparisonDevices)} disabled={comparisonDevices.length < 2}>
             Export CSV
@@ -418,9 +418,9 @@ export function ComparisonSelector({ showPresets = true }: ComparisonSelectorPro
       </div>
 
       <div className="space-y-2">
-        {loadingComparison && selected.length >= 2 ? <p className="text-sm text-slate-500">Loading live comparison...</p> : null}
+        {loadingComparison && selected.length >= 2 ? <p className="text-sm text-research-textMuted">Loading live comparison...</p> : null}
         {comparisonDevices.length >= 2 ? <ComparisonTable devices={comparisonDevices} /> : null}
-        {selected.length < 2 ? <p className="text-sm text-slate-500">Add at least two devices to see a live comparison.</p> : null}
+        {selected.length < 2 ? <p className="text-sm text-research-textMuted">Add at least two devices to see a live comparison.</p> : null}
       </div>
     </div>
   );

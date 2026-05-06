@@ -5,7 +5,7 @@ export function Textarea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement
     <textarea
       {...props}
       className={cn(
-        "w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary dark:border-slate-700 dark:bg-slate-900",
+        "w-full rounded-[1.2rem] border border-research-border bg-research-elevated px-4 py-3 text-sm text-research-text outline-none transition-all placeholder:text-research-textMuted focus:border-primary/50 focus:ring-4 focus:ring-primary/10",
         props.className,
       )}
     />

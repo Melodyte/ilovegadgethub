@@ -13,20 +13,20 @@ export function SpecsTable({ title, specs, rows }: { title: string; specs?: Reco
   const sectionId = `specs-${displayTitle.toLowerCase().replace(/\s+/g, "-")}`;
 
   return (
-    <section id={sectionId} aria-labelledby={`${sectionId}-title`} className="mb-5 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
-      <div className="border-b border-slate-200 bg-slate-50/85 px-4 py-3 dark:border-slate-800 dark:bg-slate-900/65">
-        <h3 id={`${sectionId}-title`} className="text-sm font-black uppercase tracking-[0.18em] text-slate-900 dark:text-slate-50">{displayTitle}</h3>
+    <section id={sectionId} aria-labelledby={`${sectionId}-title`} className="mb-5 overflow-hidden rounded-[1.5rem] border border-research-border bg-research-elevated shadow-card">
+      <div className="border-b border-research-border bg-research-muted/65 px-4 py-3">
+        <h3 id={`${sectionId}-title`} className="text-sm font-black uppercase tracking-[0.18em] text-research-text">{displayTitle}</h3>
       </div>
       <div className="flex flex-col min-w-0">
           {entries.map(([key, value], index) => (
             <div
               key={`${key}-${index}`}
               className={`grid gap-1 px-4 py-3 text-sm md:grid-cols-[148px_minmax(0,1fr)] lg:grid-cols-[188px_minmax(0,1fr)] min-w-0 ${
-                index !== entries.length - 1 ? "border-b border-slate-100 dark:border-slate-800/60" : ""
-              } ${index % 2 === 0 ? "bg-white dark:bg-slate-950" : "bg-slate-50/70 dark:bg-slate-900/35"}`}
+                index !== entries.length - 1 ? "border-b border-research-border" : ""
+              } ${index % 2 === 0 ? "bg-research-elevated" : "bg-research-muted/40"}`}
             >
-              <span className="font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400 break-words flex items-center text-[11px] md:text-[12px]">{key}</span>
-              <span className="whitespace-pre-line break-words font-medium leading-relaxed text-slate-800 dark:text-slate-200">{String(value)}</span>
+              <span className="flex items-center break-words text-[11px] font-semibold uppercase tracking-[0.14em] text-research-textMuted md:text-[12px]">{key}</span>
+              <span className="whitespace-pre-line break-words font-medium leading-relaxed text-research-text">{String(value)}</span>
             </div>
           ))}
       </div>

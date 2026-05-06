@@ -149,23 +149,24 @@ export function ComparisonTable({ devices }: { devices: CompareDevice[] }) {
   const rows = getRows();
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
-      <div className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">
-        <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">Real-time comparison</p>
-        <p className="text-xs text-slate-500">Shared specs are highlighted in green, differences in amber.</p>
+    <div className="surface-panel overflow-hidden">
+      <div className="border-b border-research-border px-4 py-4">
+        <p className="eyebrow">Live matrix</p>
+        <p className="mt-2 font-display text-2xl font-semibold tracking-tight text-research-text">Real-time comparison</p>
+        <p className="mt-1 text-xs uppercase tracking-[0.15em] text-research-textMuted">Shared specs are highlighted in green, differences in amber.</p>
       </div>
 
       <div className="overflow-x-auto">
         <table className="min-w-full text-left text-sm">
-          <thead className="bg-slate-50 dark:bg-slate-900/70">
+          <thead className="bg-research-muted/70">
             <tr>
-              <th className="sticky left-0 z-10 w-40 border-b border-slate-200 bg-slate-50 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-900/70">
+              <th className="sticky left-0 z-10 w-40 border-b border-research-border bg-research-muted/95 px-4 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-research-textMuted">
                 Spec
               </th>
               {devices.map((device) => (
-                <th key={device.id} className="min-w-64 border-b border-slate-200 px-4 py-3 align-top dark:border-slate-800">
+                <th key={device.id} className="min-w-64 border-b border-research-border px-4 py-4 align-top">
                   <div className="space-y-3">
-                    <div className="relative h-28 overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-b from-white via-slate-50 to-slate-100 dark:border-slate-800 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+                    <div className="relative h-28 overflow-hidden rounded-[1.15rem] border border-research-border bg-[linear-gradient(180deg,rgba(255,255,255,0.88),rgba(241,236,230,0.86))] dark:bg-[linear-gradient(180deg,rgba(22,28,38,1),rgba(14,19,28,1))]">
                       <Image
                         src={device.mainImage || "/images/placeholder.svg"}
                         alt={device.name}
@@ -176,10 +177,10 @@ export function ComparisonTable({ devices }: { devices: CompareDevice[] }) {
                       />
                     </div>
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-wide text-primary">{device.brand.name}</p>
-                      <p className="text-base font-semibold text-slate-900 dark:text-slate-100">{device.name}</p>
+                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">{device.brand.name}</p>
+                      <p className="text-lg font-semibold text-research-text">{device.name}</p>
                     </div>
-                    <div className="flex items-center gap-3 text-xs text-slate-500">
+                    <div className="flex items-center gap-3 text-xs uppercase tracking-[0.14em] text-research-textMuted">
                       <span>{device.releaseDate ? formatDate(device.releaseDate) : "Unknown release"}</span>
                       <span>/</span>
                       <span>{formatCurrency(device.price)}</span>
@@ -197,19 +198,19 @@ export function ComparisonTable({ devices }: { devices: CompareDevice[] }) {
               const hasDifference = uniqueValues.size > 1;
 
               return (
-                <tr key={row.label} className="border-t border-slate-200 dark:border-slate-800">
-                  <th className="sticky left-0 z-10 w-40 border-r border-slate-200 bg-slate-50 px-4 py-4 align-top font-medium text-slate-800 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-100">
+                <tr key={row.label} className="border-t border-research-border">
+                  <th className="sticky left-0 z-10 w-40 border-r border-research-border bg-research-muted/95 px-4 py-4 align-top text-xs font-semibold uppercase tracking-[0.16em] text-research-text">
                     {row.label}
                   </th>
                   {values.map((value, index) => {
                     const cellTone = !value
-                      ? "bg-slate-50 text-slate-400 dark:bg-slate-900/40"
+                      ? "bg-research-muted/45 text-research-textMuted"
                       : hasDifference
-                        ? "bg-amber-50 text-slate-900 dark:bg-amber-950/25 dark:text-slate-100"
-                        : "bg-emerald-50 text-emerald-950 dark:bg-emerald-950/25 dark:text-emerald-100";
+                        ? "bg-amber-50/70 text-research-text dark:bg-amber-950/25"
+                        : "bg-emerald-50/70 text-emerald-950 dark:bg-emerald-950/25 dark:text-emerald-100";
 
                     return (
-                      <td key={`${row.label}-${devices[index].id}`} className={`border-r border-slate-200 px-4 py-4 align-top last:border-r-0 dark:border-slate-800 ${cellTone}`}>
+                      <td key={`${row.label}-${devices[index].id}`} className={`border-r border-research-border px-4 py-4 align-top last:border-r-0 ${cellTone}`}>
                         <div className="max-w-[22rem] whitespace-pre-wrap leading-6">{value || "-"}</div>
                       </td>
                     );

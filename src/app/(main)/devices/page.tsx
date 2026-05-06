@@ -41,7 +41,16 @@ export default async function DevicesPage({ searchParams }: { searchParams: Reco
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
+    <div className="space-y-6">
+      <div className="space-y-2">
+        <p className="eyebrow">Device archive</p>
+        <h1 className="page-title text-research-text">All Devices</h1>
+        <p className="max-w-3xl text-sm leading-7 text-research-textMuted">
+          Browse the full catalog by brand, category, and search terms while keeping the focus on specs, model history, and comparison-ready discovery.
+        </p>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
       <FilterSidebar
         values={{
           q,
@@ -53,10 +62,19 @@ export default async function DevicesPage({ searchParams }: { searchParams: Reco
         }}
       />
       <div className="space-y-4">
-        <h1 className="text-3xl font-bold">All Devices</h1>
-        <p className="text-sm text-slate-500">
-          Showing {items.length} devices on page {page} of {totalPages} (total {total}).
-        </p>
+        <div className="surface-panel flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-research-textMuted">Results overview</p>
+            <p className="mt-1 text-sm text-research-textMuted">
+              Showing {items.length} devices on page {page} of {totalPages} (total {total}).
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 text-xs font-semibold uppercase tracking-[0.15em] text-research-textMuted">
+            {category ? <span className="rounded-full border border-research-border bg-research-elevated px-3 py-2">{category.replace(/_/g, " ")}</span> : null}
+            {brand ? <span className="rounded-full border border-research-border bg-research-elevated px-3 py-2">{brand}</span> : null}
+            <span className="rounded-full border border-research-border bg-research-highlightSoft/70 px-3 py-2">{sort || "latest"}</span>
+          </div>
+        </div>
         <SearchResults devices={items} />
         <div className="flex items-center justify-between">
           {page > 1 ? (
@@ -72,6 +90,7 @@ export default async function DevicesPage({ searchParams }: { searchParams: Reco
             </Link>
           ) : null}
         </div>
+      </div>
       </div>
     </div>
   );

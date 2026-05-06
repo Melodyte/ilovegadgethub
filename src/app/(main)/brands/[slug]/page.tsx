@@ -293,18 +293,19 @@ export default async function BrandPage({
   const hrefForCategory = (category: Category) => buildHref(brand.slug, { category, page: "1" });
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold">{brand.name}</h1>
-        <p className="max-w-3xl text-slate-500">{brand.description || `${brand.name} phone catalog and archive.`}</p>
-        <p className="text-sm text-slate-500">
+        <p className="eyebrow">Brand archive</p>
+        <h1 className="page-title text-research-text">{brand.name}</h1>
+        <p className="max-w-3xl text-sm leading-7 text-research-textMuted">{brand.description || `${brand.name} phone catalog and archive.`}</p>
+        <p className="text-sm text-research-textMuted">
           {isBrandLanding
             ? `Showing ${totalDevices} ${brand.name} devices across ${groupedDevices.length} categories.`
             : `Showing ${visibleCount} devices on page ${safePage} of ${totalPages} (${totalDevices} total).`}
         </p>
       </div>
 
-      <div className="max-w-2xl">
+      <div className="surface-panel max-w-2xl p-4">
         <SearchBar
           scope="brand"
           brandSlug={brand.slug}
@@ -318,15 +319,15 @@ export default async function BrandPage({
           {groupedDevices.map((group) => {
             const railDevices = group.devices.slice(0, 8);
             return (
-              <section key={group.label} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950">
+              <section key={group.label} className="surface-panel space-y-3 p-4">
                 <div className="flex items-center justify-between gap-4">
                   <div className="space-y-1">
-                    <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">{group.label}</h3>
-                    <p className="text-xs text-slate-400">{group.devices.length} total devices</p>
+                    <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-research-textMuted">{group.label}</h3>
+                    <p className="text-xs uppercase tracking-[0.15em] text-research-textMuted">{group.devices.length} total devices</p>
                   </div>
                   <Link
                     href={hrefForCategory(group.category)}
-                    className="rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-primary hover:text-primary dark:border-slate-800 dark:text-slate-200"
+                    className="rounded-full border border-research-border bg-research-elevated px-4 py-2 text-xs font-semibold uppercase tracking-[0.15em] text-research-text transition-colors hover:border-primary/40 hover:text-primary"
                   >
                     More devices
                   </Link>
@@ -343,7 +344,7 @@ export default async function BrandPage({
           })}
         </div>
       ) : (
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 2xl:grid-cols-8">
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 2xl:grid-cols-8">
           {devices.map((device) => (
             <DeviceCard key={device.id} device={device} compact />
           ))}
