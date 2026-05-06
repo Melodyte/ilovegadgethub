@@ -19,9 +19,9 @@ export function DeviceDetailTabs({ overview, fullSpecs, reviews, news, compareHr
   const [activeTab, setActiveTab] = useState<TabKey>("overview");
 
   return (
-    <section className="px-5 pb-8 sm:px-8">
-      <div className="overflow-hidden rounded-[1.6rem] border border-research-border bg-white">
-        <div className="flex flex-wrap items-center gap-4 border-b border-research-border px-5 pt-2">
+    <section className="px-4 pb-8 sm:px-6">
+      <div>
+        <div className="flex flex-wrap items-center gap-4 border-b border-research-border px-1 pt-1">
           <button
             type="button"
             onClick={() => setActiveTab("overview")}
@@ -60,7 +60,7 @@ export function DeviceDetailTabs({ overview, fullSpecs, reviews, news, compareHr
           </Link>
         </div>
 
-        <div className="px-5 py-5">
+        <div className="px-0 py-5">
           {activeTab === "overview" ? overview : null}
           {activeTab === "specs" ? fullSpecs : null}
           {activeTab === "reviews" ? reviews : null}

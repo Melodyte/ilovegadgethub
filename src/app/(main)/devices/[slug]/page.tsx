@@ -52,6 +52,17 @@ function summarizeValue(value: unknown): string {
   return text;
 }
 
+function firstMegapixel(value: unknown): string {
+  const text = summarizeValue(value);
+  const match = text.match(/(\d+(?:\.\d+)?)\s*MP/i);
+  return match ? `${match[1]} MP` : text;
+}
+
+function compactDisplay(value: unknown): string {
+  const text = summarizeValue(value);
+  return text.split(",")[0] || text;
+}
+
 function sanitizeSpecsDescription(description: string | null | undefined, pageName: string): string {
   const text = (description || "").trim();
   if (!text) return `${pageName} full specs, ratings, and comparisons on ilovegadgethub.`;
@@ -319,16 +330,16 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
           ),
         }}
       />
-      <div className="overflow-hidden rounded-[2rem] border border-research-border bg-white shadow-[0_28px_80px_rgba(15,23,42,0.08)]">
-        <div className="px-5 py-5 sm:px-8">
+      <div className="overflow-hidden border border-research-border bg-white shadow-[0_24px_70px_rgba(15,23,42,0.06)]">
+        <div className="px-4 py-5 sm:px-6">
           <Breadcrumbs items={[{ href: "/", label: "Home" }, { href: "/devices", label: categoryLabel }, { href: `/brands/${device.brand.slug}`, label: device.brand.name }, { href: `/devices/${device.slug}`, label: pageName }]} />
         </div>
 
-        <section className="px-5 pb-6 sm:px-8 lg:pb-8">
-          <div className="grid gap-8 xl:grid-cols-[520px_minmax(0,1fr)]">
+        <section className="px-4 pb-6 sm:px-6 lg:pb-8">
+          <div className="grid gap-8 xl:grid-cols-[360px_minmax(0,1fr)]">
             <ImageGallery images={device.images} name={pageName} />
 
-            <div className="space-y-6 pt-2">
+            <div className="space-y-5 pt-2">
               <div>
                 <p className="text-xl font-semibold text-primary">{device.brand.name}</p>
                 <h1 className="mt-2 font-sans text-4xl font-bold tracking-tight text-slate-950 md:text-[3.5rem] md:leading-[1.02]">{pageName}</h1>
@@ -342,10 +353,10 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
                 </div>
               </div>
 
-              <div className="grid gap-4 xl:grid-cols-[118px_minmax(0,1fr)_122px_168px] xl:items-center">
-                <div className="rounded-[1rem] border border-research-border bg-slate-50 px-5 py-4">
+              <div className="grid gap-4 xl:grid-cols-[104px_minmax(0,1fr)_120px_160px] xl:items-center">
+                <div className="px-1 py-1">
                   <div className="flex items-end gap-2">
-                    <span className="text-5xl font-semibold leading-none text-slate-950">{score}</span>
+                    <span className="text-[3.5rem] font-semibold leading-none text-slate-950">{score}</span>
                     <span className="pb-1 text-sm text-slate-400">/10</span>
                   </div>
                   <p className="mt-2 text-sm font-medium text-primary">Very good</p>
@@ -365,7 +376,7 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
 
                 <button
                   type="button"
-                  className="inline-flex h-14 items-center justify-center gap-2 rounded-[1rem] border border-research-border bg-white px-4 text-sm font-semibold text-slate-700 transition hover:border-primary/30 hover:text-primary"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-[1rem] border border-research-border bg-white px-4 text-sm font-semibold text-slate-700 transition hover:border-primary/30 hover:text-primary"
                 >
                   <Heart className="h-4 w-4" />
                   Save
@@ -373,7 +384,7 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
 
                 <AddToCompareButton
                   deviceId={device.id}
-                  className="h-14 justify-center rounded-[1rem] border-primary bg-primary px-5 text-white hover:border-primary hover:bg-primary/95 hover:text-white"
+                  className="h-12 justify-center rounded-[1rem] border-primary bg-primary px-5 text-white hover:border-primary hover:bg-primary/95 hover:text-white"
                 />
               </div>
 
@@ -381,41 +392,41 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
                 {[
                   {
                     label: "Display",
-                    primary: String(sectionLookup.Display?.Size || topSpecs[0]?.value || "-").split(",")[0],
-                    secondary: [sectionLookup.Display?.Type, sectionLookup.Display?.["Refresh rate"] || sectionLookup.Display?.RefreshRate].filter(Boolean).join(", "),
+                    primary: compactDisplay(sectionLookup.Display?.Size || topSpecs[0]?.value || "-"),
+                    secondary: summarizeValue(sectionLookup.Display?.Type || ""),
                     icon: TabletSmartphone,
-                    tone: "border-blue-100 bg-blue-50 text-primary",
+                    tone: "text-primary",
                   },
                   {
-                    label: "Camera",
-                    primary: String(sectionLookup["Main Camera"]?.Single || sectionLookup["Main Camera"]?.Setup || "").split(",")[0] || "Camera",
-                    secondary: [sectionLookup["Main Camera"]?.Features, sectionLookup["Main Camera"]?.Video].filter(Boolean).join(", "),
-                    icon: Camera,
-                    tone: "border-sky-100 bg-sky-50 text-sky-600",
+                    label: "Front camera",
+                    primary: firstMegapixel(sectionLookup["Selfie camera"]?.Single || sectionLookup["Selfie camera"]?.Dual || "-"),
+                    secondary: "Front camera",
+                    icon: ScanFace,
+                    tone: "text-sky-600",
                   },
                   {
                     label: "Battery",
-                    primary: keyFacts?.batteryMah ? `${keyFacts.batteryMah} mAh` : String(sectionLookup.Battery?.Type || "Battery"),
-                    secondary: [sectionLookup.Battery?.Charging, sectionLookup.Battery?.Type].filter(Boolean).join(", "),
+                    primary: keyFacts?.batteryMah ? `${keyFacts.batteryMah} mAh` : summarizeValue(sectionLookup.Battery?.Type || "Battery").split(",")[0],
+                    secondary: "Battery",
                     icon: BatteryCharging,
-                    tone: "border-emerald-100 bg-emerald-50 text-emerald-600",
+                    tone: "text-emerald-600",
                   },
                   {
-                    label: "Platform",
-                    primary: String(sectionLookup.Platform?.Chipset || keyFacts?.chipset || "Platform"),
-                    secondary: [sectionLookup.Platform?.OS, sectionLookup.Memory?.RAM].filter(Boolean).join(", "),
+                    label: "Processor",
+                    primary: summarizeValue(sectionLookup.Platform?.Chipset || keyFacts?.chipset || "Processor"),
+                    secondary: "Processor",
                     icon: Cpu,
-                    tone: "border-indigo-100 bg-indigo-50 text-indigo-600",
+                    tone: "text-indigo-600",
                   },
                 ].map((fact) => {
                   const Icon = fact.icon;
                   return (
-                    <div key={fact.label} className="rounded-[1.25rem] border border-research-border bg-white px-4 py-4 shadow-[0_10px_26px_rgba(15,23,42,0.04)]">
-                      <div className={`flex h-10 w-10 items-center justify-center rounded-xl border ${fact.tone}`}>
+                    <div key={fact.label} className="border-t border-research-border px-1 pt-4">
+                      <div className={`flex h-9 w-9 items-center justify-center ${fact.tone}`}>
                         <Icon className="h-5 w-5" />
                       </div>
-                      <p className="mt-4 text-[1.1rem] font-semibold leading-tight text-slate-950">{fact.primary}</p>
-                      <p className="mt-2 text-sm leading-6 text-slate-500">{fact.secondary || fact.label}</p>
+                      <p className="mt-3 text-[1.05rem] font-semibold leading-tight text-slate-950">{fact.primary}</p>
+                      <p className="mt-1 text-sm leading-6 text-slate-500">{fact.secondary}</p>
                     </div>
                   );
                 })}
@@ -429,7 +440,7 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
           reviewCount={approvedReviewCount}
           overview={
             <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-              <div className="rounded-[1.4rem] border border-research-border bg-white p-5">
+              <div className="p-1">
                 <h2 className="text-[1.45rem] font-semibold tracking-tight text-slate-950">Quick specifications</h2>
                 <div className="mt-5 grid gap-x-10 gap-y-2 lg:grid-cols-2">
                   {quickSpecColumns.map((column, columnIndex) => (
@@ -452,7 +463,7 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
               </div>
 
               <div className="space-y-4">
-                <div className="rounded-[1.4rem] border border-research-border bg-white p-5">
+                <div className="border-l border-research-border pl-5">
                   <div className="flex items-end justify-between gap-3">
                     <div>
                       <p className="text-[1.55rem] font-semibold text-slate-950">User score</p>
@@ -476,7 +487,7 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
                   </div>
                 </div>
 
-                <div className="rounded-[1.4rem] border border-research-border bg-white p-5">
+                <div className="border-l border-research-border pl-5">
                   <div className="flex items-center justify-between gap-3">
                     <h2 className="text-[1.35rem] font-semibold tracking-tight text-slate-950">Popular comparisons</h2>
                     <Link href="/compare" className="text-sm font-medium text-primary">View all</Link>
@@ -510,7 +521,7 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
           }
           reviews={
             <div id="reviews" className="space-y-4">
-              <div className="rounded-[1.4rem] border border-research-border bg-white p-5">
+              <div className="p-1">
                 <h2 className="text-[1.35rem] font-semibold tracking-tight text-slate-950">User reviews</h2>
                 <div className="mt-4">
                   <ReviewForm deviceId={device.id} />
@@ -520,12 +531,12 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
             </div>
           }
           news={
-            <div id="related-news" className="rounded-[1.4rem] border border-research-border bg-white p-5">
+            <div id="related-news" className="p-1">
               <h2 className="text-[1.35rem] font-semibold tracking-tight text-slate-950">Related news</h2>
               <div className="mt-4 grid gap-3 md:grid-cols-2">
                 {relatedArticles.length > 0 ? (
                   relatedArticles.map((article) => (
-                    <Link key={article.id} href={`/news/${article.slug}`} className="rounded-[1rem] border border-research-border bg-slate-50 px-4 py-4 transition hover:border-primary/25 hover:bg-white">
+                    <Link key={article.id} href={`/news/${article.slug}`} className="border-b border-research-border px-2 py-4 transition hover:text-primary">
                       <p className="font-medium leading-relaxed text-slate-900">{article.title}</p>
                       <p className="mt-2 text-xs uppercase tracking-[0.14em] text-slate-400">{article.publishedAt ? article.publishedAt.toISOString().slice(0, 10) : "Recent"}</p>
                     </Link>
