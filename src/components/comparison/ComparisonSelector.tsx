@@ -6,11 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ComparisonTable } from "@/components/comparison/ComparisonTable";
 import { useDebounce } from "@/hooks/useDebounce";
+import Image from "next/image";
 
 type SearchSuggestion = {
   id: string;
   name: string;
   slug: string;
+  mainImage?: string | null;
   brand: { name: string; slug: string };
 };
 
@@ -291,7 +293,7 @@ export function ComparisonSelector({ showPresets = true }: ComparisonSelectorPro
           .map((entry) => entry.value)
           .filter((device): device is DeviceDetail => Boolean(device));
         setComparisonDevices(devices);
-        setError(devices.length >= 2 ? null : "Could not load full comparison data. Please try again.");
+        setError(null);
       } catch {
         if (!cancelled) {
           setComparisonDevices([]);
@@ -446,9 +448,20 @@ export function ComparisonSelector({ showPresets = true }: ComparisonSelectorPro
                         active ? "bg-research-highlightSoft/60 dark:bg-research-highlightSoft/50" : "hover:bg-white/70 dark:hover:bg-slate-900/60"
                       } ${selectedAlready ? "opacity-60" : ""}`}
                     >
-                      <span className="min-w-0">
-                        <span className="block truncate text-sm font-semibold text-research-text">{device.name}</span>
-                        <span className="block truncate text-xs uppercase tracking-[0.15em] text-research-textMuted">{device.brand.name}</span>
+                      <span className="flex min-w-0 items-center gap-3">
+                        <span className="relative h-10 w-8 shrink-0 overflow-hidden border border-research-border bg-white">
+                          <Image
+                            src={device.mainImage || "/images/placeholder.svg"}
+                            alt={device.name}
+                            fill
+                            className="object-contain p-0.5"
+                            sizes="32px"
+                          />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block truncate text-sm font-semibold text-research-text">{device.name}</span>
+                          <span className="block truncate text-xs uppercase tracking-[0.15em] text-research-textMuted">{device.brand.name}</span>
+                        </span>
                       </span>
                       <span className="shrink-0 text-xs font-medium uppercase tracking-[0.14em] text-primary">{selectedAlready ? "Added" : "Add"}</span>
                     </button>

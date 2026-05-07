@@ -147,14 +147,8 @@ function getRows(): ComparisonRow[] {
 
 export function ComparisonTable({ devices }: { devices: CompareDevice[] }) {
   const rows = getRows();
-  const sectionNames = Array.from(
-    new Set(
-      devices.flatMap((device) => Object.keys(device.fullSpecs || {})),
-    ),
-  );
 
   return (
-    <div className="space-y-6">
     <div className="surface-panel overflow-hidden">
       <div className="border-b border-research-border px-4 py-4">
         <p className="eyebrow">Live matrix</p>
@@ -226,59 +220,6 @@ export function ComparisonTable({ devices }: { devices: CompareDevice[] }) {
             })}
           </tbody>
         </table>
-      </div>
-    </div>
-
-      <div className="space-y-4">
-        <div className="border-b border-research-border pb-2">
-          <p className="eyebrow">Full specification</p>
-          <h3 className="mt-1 text-2xl font-semibold tracking-tight text-research-text">Side-by-side full specs</h3>
-        </div>
-        {sectionNames.map((sectionName) => {
-          const sectionKeys = Array.from(
-            new Set(
-              devices.flatMap((device) => Object.keys(device.fullSpecs?.[sectionName] || {})),
-            ),
-          );
-
-          if (sectionKeys.length === 0) return null;
-
-          return (
-            <section key={sectionName} className="surface-panel overflow-hidden border border-research-border bg-[rgba(255,255,255,0.72)]">
-              <div className="border-b border-research-border px-4 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-                {sectionName}
-              </div>
-              <div className="overflow-x-auto">
-                <table className="min-w-full text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-research-border bg-research-muted/45">
-                      <th className="w-48 px-4 py-3 text-xs font-semibold uppercase tracking-[0.15em] text-research-textMuted">
-                        Spec
-                      </th>
-                      {devices.map((device) => (
-                        <th key={`${sectionName}-${device.id}`} className="min-w-64 px-4 py-3 text-xs font-semibold uppercase tracking-[0.15em] text-research-text">
-                          {device.name}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {sectionKeys.map((specKey) => (
-                      <tr key={`${sectionName}-${specKey}`} className="border-b border-research-border/70 last:border-b-0">
-                        <th className="px-4 py-3 align-top text-sm font-medium text-research-text">{specKey}</th>
-                        {devices.map((device) => (
-                          <td key={`${sectionName}-${specKey}-${device.id}`} className="px-4 py-3 align-top text-sm leading-6 text-research-textMuted">
-                            {device.fullSpecs?.[sectionName]?.[specKey] || "-"}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          );
-        })}
       </div>
     </div>
   );

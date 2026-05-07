@@ -50,6 +50,7 @@ export async function GET(req: NextRequest) {
       id: true,
       name: true,
       slug: true,
+      mainImage: true,
       brand: {
         select: {
           name: true,

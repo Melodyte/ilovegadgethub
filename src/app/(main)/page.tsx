@@ -8,6 +8,7 @@ import { NewsletterSignup } from "@/components/home/NewsletterSignup";
 export const dynamic = "force-dynamic";
 
 const BRAND_TILE_MAP: Record<string, string> = {
+  samsung: "/images/brand-tiles/samsung.png",
   apple: "/images/brand-tiles/apple.png",
   xiaomi: "/images/brand-tiles/xiaomi.png",
   google: "/images/brand-tiles/google.png",
@@ -152,20 +153,21 @@ export default async function HomePage() {
 
           <div className="grid gap-3">
             {sideStories.map((story) => (
-              <Link key={story.id} href={`/news/${story.slug}`} className="group grid overflow-hidden rounded-2xl border border-research-border bg-[linear-gradient(90deg,rgba(255,255,255,0.96),rgba(237,244,255,0.9))] sm:grid-cols-[1fr_220px]">
+              <Link key={story.id} href={`/news/${story.slug}`} className="group grid overflow-hidden rounded-2xl border border-research-border bg-white/90 sm:grid-cols-[1fr_220px]">
                 <div className="space-y-3 p-5 sm:p-6">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">{categoryLabel(story.category)}</p>
                   <h2 className="text-[1.25rem] font-semibold leading-tight tracking-[-0.03em] text-research-text sm:text-[1.55rem]">{story.title}</h2>
                   <p className="text-[11px] uppercase tracking-[0.14em] text-research-textMuted">{formatDate(story.publishedAt)}</p>
                 </div>
                 <div className="relative min-h-[180px] border-t border-research-border bg-research-muted/40 sm:min-h-full sm:border-l sm:border-t-0">
-                <Image
-                  src={story.coverImage || "/images/editorial/news-iphone-camera-upgrade.png"}
-                  alt={story.title}
-                  fill
-                  className="object-cover transition duration-500 group-hover:scale-[1.02]"
-                  sizes="(max-width: 640px) 100vw, 240px"
-                />
+                  <Image
+                    src={story.coverImage || "/images/editorial/news-iphone-camera-upgrade.png"}
+                    alt={story.title}
+                    fill
+                    className="object-cover transition duration-500 group-hover:scale-[1.02]"
+                    sizes="(max-width: 640px) 100vw, 240px"
+                  />
+                  <div className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-white/95 to-transparent" />
                 </div>
               </Link>
             ))}
@@ -258,7 +260,7 @@ export default async function HomePage() {
         </div>
         <div className="grid gap-4 xl:grid-cols-[1.05fr_0.95fr]">
           {deepReviewStories[0] ? (
-            <Link href={`/news/${deepReviewStories[0].slug}`} className="grid overflow-hidden rounded-2xl border border-research-border bg-[linear-gradient(90deg,rgba(255,255,255,0.96),rgba(237,244,255,0.9))] md:grid-cols-[240px_1fr]">
+            <Link href={`/news/${deepReviewStories[0].slug}`} className="grid overflow-hidden rounded-2xl border border-research-border bg-white/90 md:grid-cols-[240px_1fr]">
               <div className="relative min-h-[280px] border-b border-research-border bg-research-muted/30 md:border-b-0 md:border-r">
                 <Image src={deepReviewStories[0].coverImage || "/images/editorial/review-iphone-pro-max-feature.png"} alt={deepReviewStories[0].title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 280px" />
               </div>
@@ -278,7 +280,7 @@ export default async function HomePage() {
 
           <div className="grid gap-4">
             {deepReviewStories.slice(1).map((story) => (
-              <Link key={story.id} href={`/news/${story.slug}`} className="grid overflow-hidden rounded-2xl border border-research-border bg-[linear-gradient(90deg,rgba(255,255,255,0.96),rgba(237,244,255,0.9))] md:grid-cols-[1fr_180px]">
+              <Link key={story.id} href={`/news/${story.slug}`} className="grid overflow-hidden rounded-2xl border border-research-border bg-white/90 md:grid-cols-[1fr_180px]">
                 <div className="space-y-3 p-5">
                   <p className="text-[11px] uppercase tracking-[0.16em] text-research-textMuted">{formatDate(story.publishedAt)} • EDITORIAL</p>
                   <h3 className="text-[1.65rem] font-semibold leading-tight tracking-[-0.03em] text-research-text">{story.title}</h3>
@@ -289,6 +291,7 @@ export default async function HomePage() {
                 </div>
                 <div className="relative min-h-[180px] border-t border-research-border bg-research-muted/30 md:border-l md:border-t-0">
                   <Image src={story.coverImage || "/images/editorial/review-smartwatch-performance.png"} alt={story.title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 180px" />
+                  <div className="absolute inset-y-0 left-0 w-14 bg-gradient-to-r from-white/95 to-transparent" />
                 </div>
               </Link>
             ))}

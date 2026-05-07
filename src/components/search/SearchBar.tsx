@@ -5,11 +5,13 @@ import { useRouter } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
+import Image from "next/image";
 
 type SearchResultDevice = {
   id: string;
   name: string;
   slug: string;
+  mainImage?: string | null;
   brand: { name: string; slug: string };
 };
 
@@ -281,9 +283,22 @@ export function SearchBar({
                   }}
                   className={baseClasses}
                 >
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-semibold text-research-text">{item.title}</span>
-                    <span className="block truncate text-xs uppercase tracking-[0.15em] text-research-textMuted">{item.subtitle}</span>
+                  <span className="flex min-w-0 items-center gap-3">
+                    {item.kind === "device" ? (
+                      <span className="relative h-10 w-8 shrink-0 overflow-hidden border border-research-border bg-white">
+                        <Image
+                          src={item.device.mainImage || "/images/placeholder.svg"}
+                          alt={item.title}
+                          fill
+                          className="object-contain p-0.5"
+                          sizes="32px"
+                        />
+                      </span>
+                    ) : null}
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold text-research-text">{item.title}</span>
+                      <span className="block truncate text-xs uppercase tracking-[0.15em] text-research-textMuted">{item.subtitle}</span>
+                    </span>
                   </span>
                   <span className="shrink-0 text-xs font-medium uppercase tracking-[0.15em] text-primary">{item.kind === "device" ? "Device" : "Brand"}</span>
                 </button>
