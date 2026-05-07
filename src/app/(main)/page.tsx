@@ -17,18 +17,26 @@ const BRAND_TILE_MAP: Record<string, string> = {
   oppo: "/images/brand-tiles/oppo.png",
 };
 
+const TOP_STORY_IMAGE = "/images/editorial/home-news-hero-v1.png";
+
 const HERO_SIDE_IMAGE_FALLBACKS = [
   "/images/editorial/news-iphone-camera-upgrade.png",
-  "/images/editorial/news-snapdragon-elite-analysis.png",
-  "/images/editorial/news-google-pixel-rumor.png",
+  "/images/editorial/news-snapdragon-analysis.png",
+  "/images/editorial/news-pixel-rumor-render.png",
 ];
 
 const TRENDING_IMAGE_FALLBACKS = [
   "/images/editorial/news-huawei-watch.png",
-  "/images/editorial/news-xiaomi-ultra.png",
-  "/images/editorial/news-google-tensor-g4.png",
-  "/images/editorial/news-nothing-ear.png",
-  "/images/editorial/news-fitbit-charge.png",
+  "/images/editorial/news-xiaomi-design.png",
+  "/images/editorial/news-tensor-chip.png",
+  "/images/editorial/news-earbuds-anc.png",
+  "/images/editorial/news-fitness-band-review.png",
+];
+
+const EDITORIAL_IMAGE_FALLBACKS = [
+  "/images/editorial/review-iphone-pro-max-feature.png",
+  "/images/editorial/review-smartwatch-performance.png",
+  "/images/editorial/review-headphones-noise-cancelling.png",
 ];
 
 function formatDate(value: Date | null | undefined) {
@@ -136,24 +144,25 @@ export default async function HomePage() {
             </div>
             <div className="absolute inset-0">
               <Image
-                src={topStory?.coverImage || "/images/editorial/news-top-story-samsung-ultra.png"}
+                src={TOP_STORY_IMAGE}
                 alt={topStory?.title || "Top story"}
                 fill
                 className="object-cover transition duration-500 group-hover:scale-[1.02]"
                 sizes="(max-width: 1280px) 100vw, 60vw"
                 priority
               />
-              <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,23,48,0.92)_0%,rgba(7,23,48,0.64)_45%,rgba(7,23,48,0.12)_100%)]" />
+              <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(5,18,39,0.96)_0%,rgba(5,18,39,0.88)_36%,rgba(5,18,39,0.42)_66%,rgba(5,18,39,0.08)_100%)]" />
+              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(5,18,39,0.2)_0%,rgba(5,18,39,0.04)_30%,rgba(5,18,39,0.52)_100%)]" />
             </div>
             <div className="relative z-10 flex min-h-[420px] flex-col justify-end p-6 sm:p-8">
-              <div className="max-w-xl space-y-4">
-                <p className="text-[11px] uppercase tracking-[0.16em] text-white/78">
+              <div className="max-w-[42rem] space-y-4 rounded-2xl bg-[linear-gradient(180deg,rgba(6,15,31,0.18),rgba(6,15,31,0.38))] p-4 sm:p-5">
+                <p className="pt-10 text-[11px] uppercase tracking-[0.18em] text-white/80 sm:pt-12">
                   {topStory ? `${formatDate(topStory.publishedAt)}  •  FEATURE` : "LATEST  •  FEATURE"}
                 </p>
-                <h1 className="max-w-lg text-[1.95rem] font-semibold leading-[1.04] tracking-[-0.04em] text-white sm:text-[3.2rem]">
+                <h1 className="max-w-[36rem] text-[1.95rem] font-semibold leading-[1.04] tracking-[-0.04em] text-white sm:text-[3rem]">
                   {topStory?.title || "News-led gadget coverage now sits at the center of ilovegadgethub."}
                 </h1>
-                <p className="max-w-lg text-sm leading-7 text-white/78 sm:text-base">
+                <p className="max-w-[34rem] text-sm leading-7 text-white/86 sm:text-base">
                   {topStory?.excerpt || "Follow fast-moving launches, design leaks, and platform shifts, then move directly into specs and archive research."}
                 </p>
                 <span className="inline-flex items-center gap-2 text-sm font-semibold text-white">
@@ -275,7 +284,7 @@ export default async function HomePage() {
           {deepReviewStories[0] ? (
             <Link href={`/news/${deepReviewStories[0].slug}`} className="grid overflow-hidden rounded-2xl border border-research-border bg-white/90 md:grid-cols-[240px_1fr]">
               <div className="relative min-h-[280px] border-b border-research-border bg-research-muted/30 md:border-b-0 md:border-r">
-                <Image src={deepReviewStories[0].coverImage || "/images/editorial/review-iphone-pro-max-feature.png"} alt={deepReviewStories[0].title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 280px" />
+                <Image src={EDITORIAL_IMAGE_FALLBACKS[0]} alt={deepReviewStories[0].title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 280px" />
               </div>
               <div className="space-y-4 p-6">
                 <p className="text-[11px] uppercase tracking-[0.16em] text-research-textMuted">
@@ -292,7 +301,7 @@ export default async function HomePage() {
           ) : null}
 
           <div className="grid gap-4">
-            {deepReviewStories.slice(1).map((story) => (
+            {deepReviewStories.slice(1).map((story, index) => (
               <Link key={story.id} href={`/news/${story.slug}`} className="grid overflow-hidden rounded-2xl border border-research-border bg-white/90 md:grid-cols-[1fr_180px]">
                 <div className="space-y-3 p-5">
                   <p className="text-[11px] uppercase tracking-[0.16em] text-research-textMuted">{formatDate(story.publishedAt)} • EDITORIAL</p>
@@ -303,7 +312,7 @@ export default async function HomePage() {
                   </span>
                 </div>
                 <div className="relative min-h-[180px] border-t border-research-border bg-research-muted/30 md:border-l md:border-t-0">
-                  <Image src={story.coverImage || "/images/editorial/review-smartwatch-performance.png"} alt={story.title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 180px" />
+                  <Image src={EDITORIAL_IMAGE_FALLBACKS[index + 1] || "/images/editorial/review-smartwatch-performance.png"} alt={story.title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 180px" />
                   <div className="absolute inset-0 bg-[linear-gradient(95deg,rgba(255,255,255,0.98)_0%,rgba(255,255,255,0.9)_38%,rgba(255,255,255,0.6)_65%,rgba(255,255,255,0.06)_100%)]" />
                 </div>
               </Link>
