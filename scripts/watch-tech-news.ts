@@ -4,7 +4,7 @@ import { parseRssFeed } from "@/lib/news/rss";
 import { sourceLinkHash, isLikelyDuplicate } from "@/lib/news/dedupe";
 import { rewriteTrendWithOptionalAI } from "@/lib/news/aiTrendRewrite";
 import { scoreTrendCandidate } from "@/lib/news/triage";
-import { generateFullDraft } from "@/lib/news/fullDraft";
+import { buildSourceNativeContent, fetchSourceContext } from "@/lib/news/sourceContext";
 import { readTimeEstimate, slugify } from "@/lib/utils";
 import { sendEmail } from "@/lib/api/email";
 
@@ -79,7 +79,7 @@ async function main() {
   let queued = 0;
   let autoPublished = 0;
   let aiRewritten = 0;
-  let fullDraftsGenerated = 0;
+  let sourceNativeCaptured = 0;
   let duplicates = 0;
   let sourceErrors = 0;
   const queuedTitles: string[] = [];
@@ -135,18 +135,16 @@ async function main() {
           publishedAt: Number.isNaN(item.pubDate.getTime()) ? new Date() : item.pubDate,
         });
 
-        const expanded = await generateFullDraft({
-          title: rewritten.title,
-          excerpt: rewritten.excerpt,
-          content: rewritten.content,
-          sourceUrl: item.link,
-        });
-        fullDraftsGenerated += 1;
-        const finalExcerpt = expanded.excerpt || rewritten.excerpt;
-        const finalContent = expanded.content || rewritten.content;
+        const sourceContext = await fetchSourceContext(item.link);
+        const finalTitle = sourceContext?.title || rewritten.title;
+        const finalExcerpt = sourceContext?.description || rewritten.excerpt;
+        const finalContent = sourceContext
+          ? buildSourceNativeContent(sourceContext, item.description, item.link)
+          : rewritten.content;
+        if (sourceContext) sourceNativeCaptured += 1;
 
-        const mappedCategory = getMappedCategory(item.category, rewritten.title, source.preferredCategory);
-        const slugBase = slugify(rewritten.title).slice(0, 82);
+        const mappedCategory = getMappedCategory(item.category, finalTitle, source.preferredCategory);
+        const slugBase = slugify(finalTitle).slice(0, 82);
         const slug = `${slugBase}-${linkHash}`.slice(0, 95);
         const published = triage.shouldAutoPublish;
 
@@ -154,7 +152,7 @@ async function main() {
           await prisma.article.upsert({
             where: { slug },
             create: {
-              title: rewritten.title,
+              title: finalTitle,
               slug,
               content: finalContent,
               excerpt: finalExcerpt,
@@ -168,29 +166,29 @@ async function main() {
                 `source-link:${linkHash}`,
                 `triage:score:${triage.score}`,
                 `triage:confidence:${triage.confidence}`,
-                `draft:expanded:${expanded.usedAi ? "ai" : "fallback"}`,
+                `draft:source-native:${sourceContext ? "captured" : "fallback"}`,
                 published ? "triage:published:auto" : "triage:pending",
               ],
               published,
               readTime: readTimeEstimate(finalContent),
               publishedAt: published ? (Number.isNaN(item.pubDate.getTime()) ? new Date() : item.pubDate) : null,
-              metaTitle: rewritten.title,
+              metaTitle: finalTitle,
               metaDescription: finalExcerpt,
             },
             update: {
-              title: rewritten.title,
+              title: finalTitle,
               content: finalContent,
               excerpt: finalExcerpt,
               category: mappedCategory,
               readTime: readTimeEstimate(finalContent),
-              metaTitle: rewritten.title,
+              metaTitle: finalTitle,
               metaDescription: finalExcerpt,
             },
           });
         }
 
         recentArticles.unshift({
-          title: rewritten.title,
+          title: finalTitle,
           content: finalContent,
           tags: [`source-link:${linkHash}`],
         });
@@ -199,7 +197,7 @@ async function main() {
           autoPublished += 1;
           await sendAlertIfConfigured({
             event: "news.auto_published",
-            title: rewritten.title,
+            title: finalTitle,
             source: source.name,
             score: triage.score,
             slug,
@@ -207,7 +205,7 @@ async function main() {
           });
         } else {
           queued += 1;
-          if (queuedTitles.length < 6) queuedTitles.push(rewritten.title);
+          if (queuedTitles.length < 6) queuedTitles.push(finalTitle);
         }
       }
     } catch {
@@ -225,7 +223,7 @@ async function main() {
         queued,
         autoPublished,
         aiRewritten,
-        fullDraftsGenerated,
+        sourceNativeCaptured,
         duplicates,
         sourceErrors,
         emailDigestSent: emailDigest.sent,

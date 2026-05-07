@@ -2,7 +2,7 @@ import { PrismaClient, ArticleCategory } from "@prisma/client";
 import { TECH_TREND_SOURCES } from "@/config/techTrendSources";
 import { parseRssFeed } from "@/lib/news/rss";
 import { rewriteTrendWithOptionalAI } from "@/lib/news/aiTrendRewrite";
-import { generateFullDraft } from "@/lib/news/fullDraft";
+import { buildSourceNativeContent, fetchSourceContext } from "@/lib/news/sourceContext";
 import { isLikelyDuplicate, sourceLinkHash } from "@/lib/news/dedupe";
 import { readTimeEstimate, slugify } from "@/lib/utils";
 
@@ -26,7 +26,7 @@ async function main() {
 
   let imported = 0;
   let aiRewritten = 0;
-  let fullDraftsGenerated = 0;
+  let sourceNativeCaptured = 0;
   let skippedAsDuplicate = 0;
   let sourceErrors = 0;
 
@@ -51,7 +51,8 @@ async function main() {
         });
         if (rewritten.usedAi) aiRewritten += 1;
 
-        const title = rewritten.title;
+        const sourceContext = await fetchSourceContext(item.link);
+        const title = sourceContext?.title || rewritten.title;
         const linkHash = sourceLinkHash(item.link);
         if (isLikelyDuplicate(title, linkHash, recentArticles)) {
           skippedAsDuplicate += 1;
@@ -65,15 +66,11 @@ async function main() {
               ? ArticleCategory.LAUNCH_EVENT
               : ArticleCategory[sourceProfile.preferredCategory];
 
-        const expanded = await generateFullDraft({
-          title,
-          excerpt: rewritten.excerpt,
-          content: rewritten.content,
-          sourceUrl: item.link,
-        });
-        fullDraftsGenerated += 1;
-        const content = expanded.content;
-        const excerpt = expanded.excerpt;
+        const content = sourceContext
+          ? buildSourceNativeContent(sourceContext, item.description, item.link)
+          : rewritten.content;
+        const excerpt = sourceContext?.description || rewritten.excerpt;
+        if (sourceContext) sourceNativeCaptured += 1;
         const slug = slugify(title).slice(0, 90);
 
         await prisma.article.upsert({
@@ -91,7 +88,7 @@ async function main() {
               ...sourceProfile.defaultTopics.map((topic) => `topic:${topic.toLowerCase()}`),
               `source-id:${sourceProfile.id}`,
               `source-link:${linkHash}`,
-              `draft:expanded:${expanded.usedAi ? "ai" : "fallback"}`,
+              `draft:source-native:${sourceContext ? "captured" : "fallback"}`,
             ],
             published: true,
             readTime: readTimeEstimate(content),
@@ -121,7 +118,7 @@ async function main() {
     }
   }
 
-  console.log(JSON.stringify({ imported, aiRewritten, fullDraftsGenerated, skippedAsDuplicate, sourceErrors }, null, 2));
+  console.log(JSON.stringify({ imported, aiRewritten, sourceNativeCaptured, skippedAsDuplicate, sourceErrors }, null, 2));
 }
 
 main()

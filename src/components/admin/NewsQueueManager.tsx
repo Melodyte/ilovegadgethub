@@ -31,7 +31,6 @@ export function NewsQueueManager({ initialArticles }: Props) {
   const [savingSlug, setSavingSlug] = useState<string | null>(null);
   const [message, setMessage] = useState<string>("");
   const [uploadingSlug, setUploadingSlug] = useState<string | null>(null);
-  const [expandingSlug, setExpandingSlug] = useState<string | null>(null);
 
   const visible = useMemo(
     () => articles.filter((article) => (tab === "queued" ? !article.published : article.published)),
@@ -106,33 +105,6 @@ export function NewsQueueManager({ initialArticles }: Props) {
       await saveArticle(slug, { coverImage: url });
     } finally {
       setUploadingSlug(null);
-    }
-  }
-
-  async function generateFullDraft(slug: string) {
-    setExpandingSlug(slug);
-    setMessage("");
-    try {
-      const response = await fetch("/api/admin/articles/expand", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ slug }),
-      });
-      if (!response.ok) {
-        setMessage("Could not generate full draft.");
-        return;
-      }
-      const result = await response.json();
-      const article = result?.data?.article;
-      const usedAi = result?.data?.usedAi;
-      if (!article) return;
-      updateLocal(slug, {
-        content: article.content,
-        excerpt: article.excerpt,
-      });
-      setMessage(usedAi ? "Full draft generated with AI." : "Full draft generated with fallback template.");
-    } finally {
-      setExpandingSlug(null);
     }
   }
 
@@ -218,13 +190,6 @@ export function NewsQueueManager({ initialArticles }: Props) {
                   disabled={savingSlug === article.slug}
                 >
                   {savingSlug === article.slug ? "Saving..." : "Save changes"}
-                </button>
-                <button
-                  className="rounded border border-indigo-300 px-3 py-2 text-sm text-indigo-700 disabled:opacity-50"
-                  onClick={() => generateFullDraft(article.slug)}
-                  disabled={expandingSlug === article.slug}
-                >
-                  {expandingSlug === article.slug ? "Generating..." : "Generate full draft"}
                 </button>
                 <button
                   className="rounded bg-primary px-3 py-2 text-sm text-white disabled:opacity-50"

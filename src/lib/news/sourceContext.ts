@@ -57,3 +57,20 @@ export async function fetchSourceContext(url: string, timeoutMs = 15000): Promis
     clearTimeout(timeout);
   }
 }
+
+export function buildSourceNativeContent(context: SourceContext, fallbackDescription: string, sourceUrl: string) {
+  const safeTitle = normalize(context.title);
+  const safeDescription = normalize(context.description || fallbackDescription);
+  const safeBody = normalize(context.body).replace(/\. /g, ".\n");
+
+  return [
+    safeTitle ? `Title: ${safeTitle}` : "",
+    safeDescription ? `Summary: ${safeDescription}` : "",
+    "",
+    safeBody || safeDescription || "No article body captured from source page.",
+    "",
+    `Source: ${sourceUrl}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+}

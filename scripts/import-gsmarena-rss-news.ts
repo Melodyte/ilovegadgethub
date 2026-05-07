@@ -3,7 +3,7 @@ import { PrismaClient, ArticleCategory } from "@prisma/client";
 import { readTimeEstimate, slugify } from "@/lib/utils";
 import { getTechTrendSourceById } from "@/config/techTrendSources";
 import { rewriteTrendWithOptionalAI } from "@/lib/news/aiTrendRewrite";
-import { generateFullDraft } from "@/lib/news/fullDraft";
+import { buildSourceNativeContent, fetchSourceContext } from "@/lib/news/sourceContext";
 import { isLikelyDuplicate, sourceLinkHash } from "@/lib/news/dedupe";
 import { parseRssFeed } from "@/lib/news/rss";
 
@@ -33,7 +33,7 @@ async function main() {
 
   let imported = 0;
   let aiRewritten = 0;
-  let fullDraftsGenerated = 0;
+  let sourceNativeCaptured = 0;
   let skippedAsDuplicate = 0;
   for (const item of items) {
     const rewritten = await rewriteTrendWithOptionalAI({
@@ -44,7 +44,8 @@ async function main() {
     });
     if (rewritten.usedAi) aiRewritten += 1;
 
-    const title = rewritten.title;
+    const sourceContext = await fetchSourceContext(item.link);
+    const title = sourceContext?.title || rewritten.title;
     const linkHash = sourceLinkHash(item.link);
 
     if (isLikelyDuplicate(title, linkHash, recentArticles)) {
@@ -53,15 +54,11 @@ async function main() {
     }
 
     const slug = slugify(title).slice(0, 90);
-    const expanded = await generateFullDraft({
-      title,
-      excerpt: rewritten.excerpt,
-      content: rewritten.content,
-      sourceUrl: item.link,
-    });
-    fullDraftsGenerated += 1;
-    const content = expanded.content;
-    const excerpt = expanded.excerpt;
+    const content = sourceContext
+      ? buildSourceNativeContent(sourceContext, item.description, item.link)
+      : rewritten.content;
+    const excerpt = sourceContext?.description || rewritten.excerpt;
+    if (sourceContext) sourceNativeCaptured += 1;
     const coverImage = "/images/editorial/home-news-hero-v1.png";
 
     const mappedCategory =
@@ -86,7 +83,7 @@ async function main() {
           ...sourceProfile.defaultTopics.map((topic) => `topic:${topic.toLowerCase()}`),
           `source-id:${sourceProfile.id}`,
           `source-link:${linkHash}`,
-          `draft:expanded:${expanded.usedAi ? "ai" : "fallback"}`,
+          `draft:source-native:${sourceContext ? "captured" : "fallback"}`,
         ],
         published: true,
         readTime: readTimeEstimate(content),
@@ -115,7 +112,7 @@ async function main() {
     imported += 1;
   }
 
-  console.log(JSON.stringify({ imported, aiRewritten, fullDraftsGenerated, skippedAsDuplicate }, null, 2));
+  console.log(JSON.stringify({ imported, aiRewritten, sourceNativeCaptured, skippedAsDuplicate }, null, 2));
 }
 
 main()
