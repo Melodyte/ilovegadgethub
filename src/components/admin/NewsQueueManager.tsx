@@ -31,6 +31,7 @@ export function NewsQueueManager({ initialArticles }: Props) {
   const [savingSlug, setSavingSlug] = useState<string | null>(null);
   const [message, setMessage] = useState<string>("");
   const [uploadingSlug, setUploadingSlug] = useState<string | null>(null);
+  const [sendingTestEmail, setSendingTestEmail] = useState(false);
 
   const visible = useMemo(
     () => articles.filter((article) => (tab === "queued" ? !article.published : article.published)),
@@ -108,6 +109,29 @@ export function NewsQueueManager({ initialArticles }: Props) {
     }
   }
 
+  async function sendTestEmail() {
+    setSendingTestEmail(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/admin/email/test", { method: "POST" });
+      const json = await response.json();
+      if (!response.ok) {
+        setMessage(json?.error?.message || "SMTP test failed.");
+        return;
+      }
+      const data = json?.data;
+      if (!data?.sent) {
+        setMessage("SMTP test skipped. Check NEWS_ALERT_EMAIL and SMTP settings.");
+        return;
+      }
+      setMessage(`SMTP test email sent to ${data.target} via ${data.provider}.`);
+    } catch {
+      setMessage("SMTP test failed.");
+    } finally {
+      setSendingTestEmail(false);
+    }
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
@@ -122,6 +146,13 @@ export function NewsQueueManager({ initialArticles }: Props) {
           onClick={() => setTab("published")}
         >
           Published ({articles.filter((a) => a.published).length})
+        </button>
+        <button
+          className="rounded border border-emerald-300 px-3 py-1 text-sm text-emerald-700 disabled:opacity-50"
+          onClick={sendTestEmail}
+          disabled={sendingTestEmail}
+        >
+          {sendingTestEmail ? "Sending SMTP test..." : "Send SMTP test email"}
         </button>
       </div>
 
