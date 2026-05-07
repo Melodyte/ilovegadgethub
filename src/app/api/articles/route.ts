@@ -5,8 +5,22 @@ import { failure, success } from "@/lib/api-response";
 import { requireRole } from "@/lib/auth-guards";
 import { readTimeEstimate } from "@/lib/utils";
 
-export async function GET() {
-  const articles = await prisma.article.findMany({ include: { author: true }, orderBy: { publishedAt: "desc" }, take: 100 });
+export async function GET(req: NextRequest) {
+  const { searchParams } = new URL(req.url);
+  const mode = searchParams.get("mode")?.trim();
+  const take = Math.min(Number.parseInt(searchParams.get("take") || "100", 10) || 100, 300);
+  const where =
+    mode === "queued"
+      ? { published: false }
+      : mode === "published"
+        ? { published: true }
+        : undefined;
+  const articles = await prisma.article.findMany({
+    where,
+    include: { author: true },
+    orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
+    take,
+  });
   return success(articles);
 }
 

@@ -18,6 +18,8 @@ export type TechTrendSource = {
   feedUrl: string;
   homepageUrl: string;
   enabled: boolean;
+  allowRewrite: boolean;
+  queueOnly: boolean;
   cadence: SourceCadence;
   priority: number;
   defaultTopics: TechTrendTopic[];
@@ -32,7 +34,9 @@ export const TECH_TREND_SOURCES: TechTrendSource[] = [
     kind: "publisher_rss",
     feedUrl: "https://www.gsmarena.com/rss-news-reviews.php3",
     homepageUrl: "https://www.gsmarena.com/news.php3",
-    enabled: true,
+    enabled: false,
+    allowRewrite: false,
+    queueOnly: true,
     cadence: "hourly",
     priority: 90,
     defaultTopics: ["INDUSTRY", "MOBILE_OS", "CHIPSETS"],
@@ -45,7 +49,9 @@ export const TECH_TREND_SOURCES: TechTrendSource[] = [
     kind: "publisher_rss",
     feedUrl: "https://techcrunch.com/feed/",
     homepageUrl: "https://techcrunch.com",
-    enabled: true,
+    enabled: false,
+    allowRewrite: false,
+    queueOnly: true,
     cadence: "daily",
     priority: 70,
     defaultTopics: ["AI", "INDUSTRY", "SECURITY"],
@@ -59,6 +65,8 @@ export const TECH_TREND_SOURCES: TechTrendSource[] = [
     feedUrl: "https://android-developers.googleblog.com/atom.xml",
     homepageUrl: "https://android-developers.googleblog.com",
     enabled: true,
+    allowRewrite: true,
+    queueOnly: true,
     cadence: "daily",
     priority: 80,
     defaultTopics: ["MOBILE_OS", "AI", "SECURITY"],
@@ -72,6 +80,8 @@ export const TECH_TREND_SOURCES: TechTrendSource[] = [
     feedUrl: "https://blog.google/technology/ai/rss/",
     homepageUrl: "https://blog.google/technology/ai/",
     enabled: true,
+    allowRewrite: true,
+    queueOnly: true,
     cadence: "daily",
     priority: 75,
     defaultTopics: ["AI", "INDUSTRY"],
@@ -85,11 +95,28 @@ export const TECH_TREND_SOURCES: TechTrendSource[] = [
     feedUrl: "https://www.bluetooth.com/blog/feed/",
     homepageUrl: "https://www.bluetooth.com/blog/",
     enabled: true,
+    allowRewrite: true,
+    queueOnly: true,
     cadence: "daily",
     priority: 65,
     defaultTopics: ["CONNECTIVITY", "INDUSTRY"],
     preferredCategory: "NEWS",
     baseTags: ["tech-trend", "source:bluetooth-sig"],
+  },
+  {
+    id: "ars_technica_all_news",
+    name: "Ars Technica",
+    kind: "publisher_rss",
+    feedUrl: "https://feeds.arstechnica.com/arstechnica/index",
+    homepageUrl: "https://arstechnica.com",
+    enabled: true,
+    allowRewrite: true,
+    queueOnly: true,
+    cadence: "daily",
+    priority: 78,
+    defaultTopics: ["AI", "SECURITY", "INDUSTRY", "MOBILE_OS"],
+    preferredCategory: "NEWS",
+    baseTags: ["tech-trend", "source:arstechnica"],
   },
 ];
 

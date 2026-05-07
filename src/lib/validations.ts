@@ -46,8 +46,11 @@ export const articleSchema = z.object({
   slug: z.string().min(3),
   content: z.string().min(20),
   excerpt: z.string().optional(),
+  coverImage: z.string().url().optional().or(z.literal("")),
   category: z.enum(["NEWS", "REVIEW", "RUMOR", "GUIDE", "COMPARISON", "LAUNCH_EVENT"]),
   tags: z.array(z.string()).default([]),
+  metaTitle: z.string().optional(),
+  metaDescription: z.string().optional(),
   published: z.boolean().default(false),
 });
 

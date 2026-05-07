@@ -30,6 +30,41 @@ Production-ready Next.js 14 startup project for gadget specifications, reviews, 
 - `npm run import:devices -- gsmarena --dry-run --max-devices=200` - validation run without DB writes
 - `npm run import:csv` - import devices from CSV (`./data/devices.csv`)
 - `npm run sitemap` - generate sitemap
+- `npm run news:import:all` - import tech-trend RSS feeds with deterministic local rewrites
+- `npm run news:import:all:ai` - import tech-trend RSS feeds with AI rewrite enabled (falls back to deterministic rewrite on failure)
+- `npm run news:watch` - fetch from vetted external feeds, score items, and queue them for review
+- `npm run news:watch:dry` - same as watch but no DB writes
+- `npm run news:triage:publish` - publish queued articles above score threshold
+- `npm run news:triage:publish:dry` - preview what would be published
+- `npm run admin:setup` - create/update admin credentials (username, email, password)
+
+### AI Rewrite for Imported News
+- Set `OPENAI_API_KEY` to enable model calls.
+- Optional flags:
+  - `NEWS_AI_REWRITE_ENABLED=1` to force AI rewrite path.
+  - `NEWS_AI_REWRITE_MODEL` (default: `gpt-4.1-mini`).
+  - `NEWS_AI_REWRITE_TIMEOUT_MS` (default: `20000`).
+- The importer always preserves source attribution and degrades to the non-AI rewrite if model output is missing/invalid.
+
+### News Workflow (Simple)
+1. `news:watch` checks trusted external feeds (not GSMArena news), deduplicates, and rewrites content.
+2. Each item gets a triage score and is saved as:
+   - `published: false` with `triage:pending` tag (review queue), or
+   - auto-published if score is very high and source policy allows it.
+3. `news:triage:publish` promotes strong queued items to published.
+
+Environment knobs:
+- `NEWS_ALERT_WEBHOOK_URL` (optional): sends a webhook payload when an item is auto-published.
+- `NEWS_ALERT_EMAIL` (optional): sends queued-news digest emails.
+- `NEWS_AI_REWRITE_ENABLED`, `OPENAI_API_KEY`, `NEWS_AI_REWRITE_MODEL`, `NEWS_AI_REWRITE_TIMEOUT_MS`.
+- SMTP (optional, preferred if you want custom mail delivery):
+  - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`
+  - If SMTP is not configured, system falls back to Resend (`RESEND_API_KEY`).
+
+### Scheduling
+- This is not random. News watch runs on a schedule you control.
+- Included workflow: `.github/workflows/news-watch.yml`
+- Current schedule: every hour at minute 10 and 40 UTC (`10,40 * * * *`).
 
 ## API Overview
 All API responses follow:

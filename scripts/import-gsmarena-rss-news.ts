@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import { PrismaClient, ArticleCategory } from "@prisma/client";
 import { readTimeEstimate, slugify } from "@/lib/utils";
 import { getTechTrendSourceById } from "@/config/techTrendSources";
-import { buildTrendBriefContent, rewriteTrendExcerpt, rewriteTrendTitle } from "@/lib/news/trendBrief";
+import { rewriteTrendWithOptionalAI } from "@/lib/news/aiTrendRewrite";
 import { isLikelyDuplicate, sourceLinkHash } from "@/lib/news/dedupe";
 import { parseRssFeed } from "@/lib/news/rss";
 
@@ -31,9 +31,18 @@ async function main() {
   if (!author) throw new Error("No ADMIN or EDITOR user found for article import.");
 
   let imported = 0;
+  let aiRewritten = 0;
   let skippedAsDuplicate = 0;
   for (const item of items) {
-    const title = rewriteTrendTitle(item.title);
+    const rewritten = await rewriteTrendWithOptionalAI({
+      sourceName: sourceProfile.name,
+      sourceUrl: item.link,
+      title: item.title,
+      description: item.description,
+    });
+    if (rewritten.usedAi) aiRewritten += 1;
+
+    const title = rewritten.title;
     const linkHash = sourceLinkHash(item.link);
 
     if (isLikelyDuplicate(title, linkHash, recentArticles)) {
@@ -42,13 +51,8 @@ async function main() {
     }
 
     const slug = slugify(title).slice(0, 90);
-    const content = buildTrendBriefContent({
-      sourceName: sourceProfile.name,
-      sourceUrl: item.link,
-      title,
-      description: item.description,
-    });
-    const excerpt = rewriteTrendExcerpt(item.description);
+    const content = rewritten.content;
+    const excerpt = rewritten.excerpt;
     const coverImage = "/images/editorial/home-news-hero-v1.png";
 
     const mappedCategory =
@@ -101,7 +105,7 @@ async function main() {
     imported += 1;
   }
 
-  console.log(JSON.stringify({ imported, skippedAsDuplicate }, null, 2));
+  console.log(JSON.stringify({ imported, aiRewritten, skippedAsDuplicate }, null, 2));
 }
 
 main()

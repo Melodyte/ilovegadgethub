@@ -12,7 +12,7 @@ export default function SignInPage() {
   return (
     <div className="container-page max-w-md py-16 space-y-3">
       <h1 className="text-3xl font-bold">Sign in</h1>
-      <Input placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <Input placeholder="Email or Username" value={email} onChange={(e) => setEmail(e.target.value)} />
       <Input placeholder="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
       <Button onClick={() => signIn("credentials", { email, password, callbackUrl: "/" })}>Continue</Button>
       <div className="flex gap-2">

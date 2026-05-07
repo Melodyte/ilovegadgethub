@@ -1,7 +1,7 @@
 import { PrismaClient, ArticleCategory } from "@prisma/client";
 import { TECH_TREND_SOURCES } from "@/config/techTrendSources";
 import { parseRssFeed } from "@/lib/news/rss";
-import { buildTrendBriefContent, rewriteTrendExcerpt, rewriteTrendTitle } from "@/lib/news/trendBrief";
+import { rewriteTrendWithOptionalAI } from "@/lib/news/aiTrendRewrite";
 import { isLikelyDuplicate, sourceLinkHash } from "@/lib/news/dedupe";
 import { readTimeEstimate, slugify } from "@/lib/utils";
 
@@ -24,6 +24,7 @@ async function main() {
   });
 
   let imported = 0;
+  let aiRewritten = 0;
   let skippedAsDuplicate = 0;
   let sourceErrors = 0;
 
@@ -40,7 +41,15 @@ async function main() {
       const items = parseRssFeed(xml).slice(0, limitPerSource);
 
       for (const item of items) {
-        const title = rewriteTrendTitle(item.title);
+        const rewritten = await rewriteTrendWithOptionalAI({
+          sourceName: sourceProfile.name,
+          sourceUrl: item.link,
+          title: item.title,
+          description: item.description,
+        });
+        if (rewritten.usedAi) aiRewritten += 1;
+
+        const title = rewritten.title;
         const linkHash = sourceLinkHash(item.link);
         if (isLikelyDuplicate(title, linkHash, recentArticles)) {
           skippedAsDuplicate += 1;
@@ -54,13 +63,8 @@ async function main() {
               ? ArticleCategory.LAUNCH_EVENT
               : ArticleCategory[sourceProfile.preferredCategory];
 
-        const content = buildTrendBriefContent({
-          sourceName: sourceProfile.name,
-          sourceUrl: item.link,
-          title,
-          description: item.description,
-        });
-        const excerpt = rewriteTrendExcerpt(item.description);
+        const content = rewritten.content;
+        const excerpt = rewritten.excerpt;
         const slug = slugify(title).slice(0, 90);
 
         await prisma.article.upsert({
@@ -107,7 +111,7 @@ async function main() {
     }
   }
 
-  console.log(JSON.stringify({ imported, skippedAsDuplicate, sourceErrors }, null, 2));
+  console.log(JSON.stringify({ imported, aiRewritten, skippedAsDuplicate, sourceErrors }, null, 2));
 }
 
 main()
@@ -118,4 +122,3 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
-
