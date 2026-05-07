@@ -4,6 +4,7 @@ import { parseRssFeed } from "@/lib/news/rss";
 import { sourceLinkHash, isLikelyDuplicate } from "@/lib/news/dedupe";
 import { rewriteTrendWithOptionalAI } from "@/lib/news/aiTrendRewrite";
 import { scoreTrendCandidate } from "@/lib/news/triage";
+import { generateFullDraft } from "@/lib/news/fullDraft";
 import { readTimeEstimate, slugify } from "@/lib/utils";
 import { sendEmail } from "@/lib/api/email";
 
@@ -78,6 +79,7 @@ async function main() {
   let queued = 0;
   let autoPublished = 0;
   let aiRewritten = 0;
+  let fullDraftsGenerated = 0;
   let duplicates = 0;
   let sourceErrors = 0;
   const queuedTitles: string[] = [];
@@ -133,6 +135,16 @@ async function main() {
           publishedAt: Number.isNaN(item.pubDate.getTime()) ? new Date() : item.pubDate,
         });
 
+        const expanded = await generateFullDraft({
+          title: rewritten.title,
+          excerpt: rewritten.excerpt,
+          content: rewritten.content,
+          sourceUrl: item.link,
+        });
+        fullDraftsGenerated += 1;
+        const finalExcerpt = expanded.excerpt || rewritten.excerpt;
+        const finalContent = expanded.content || rewritten.content;
+
         const mappedCategory = getMappedCategory(item.category, rewritten.title, source.preferredCategory);
         const slugBase = slugify(rewritten.title).slice(0, 82);
         const slug = `${slugBase}-${linkHash}`.slice(0, 95);
@@ -144,8 +156,8 @@ async function main() {
             create: {
               title: rewritten.title,
               slug,
-              content: rewritten.content,
-              excerpt: rewritten.excerpt,
+              content: finalContent,
+              excerpt: finalExcerpt,
               coverImage: "/images/editorial/home-news-hero-v1.png",
               authorId: author.id,
               category: mappedCategory,
@@ -156,29 +168,30 @@ async function main() {
                 `source-link:${linkHash}`,
                 `triage:score:${triage.score}`,
                 `triage:confidence:${triage.confidence}`,
+                `draft:expanded:${expanded.usedAi ? "ai" : "fallback"}`,
                 published ? "triage:published:auto" : "triage:pending",
               ],
               published,
-              readTime: readTimeEstimate(rewritten.content),
+              readTime: readTimeEstimate(finalContent),
               publishedAt: published ? (Number.isNaN(item.pubDate.getTime()) ? new Date() : item.pubDate) : null,
               metaTitle: rewritten.title,
-              metaDescription: rewritten.excerpt,
+              metaDescription: finalExcerpt,
             },
             update: {
               title: rewritten.title,
-              content: rewritten.content,
-              excerpt: rewritten.excerpt,
+              content: finalContent,
+              excerpt: finalExcerpt,
               category: mappedCategory,
-              readTime: readTimeEstimate(rewritten.content),
+              readTime: readTimeEstimate(finalContent),
               metaTitle: rewritten.title,
-              metaDescription: rewritten.excerpt,
+              metaDescription: finalExcerpt,
             },
           });
         }
 
         recentArticles.unshift({
           title: rewritten.title,
-          content: rewritten.content,
+          content: finalContent,
           tags: [`source-link:${linkHash}`],
         });
 
@@ -212,6 +225,7 @@ async function main() {
         queued,
         autoPublished,
         aiRewritten,
+        fullDraftsGenerated,
         duplicates,
         sourceErrors,
         emailDigestSent: emailDigest.sent,

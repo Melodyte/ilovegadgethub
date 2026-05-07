@@ -3,6 +3,7 @@ import { PrismaClient, ArticleCategory } from "@prisma/client";
 import { readTimeEstimate, slugify } from "@/lib/utils";
 import { getTechTrendSourceById } from "@/config/techTrendSources";
 import { rewriteTrendWithOptionalAI } from "@/lib/news/aiTrendRewrite";
+import { generateFullDraft } from "@/lib/news/fullDraft";
 import { isLikelyDuplicate, sourceLinkHash } from "@/lib/news/dedupe";
 import { parseRssFeed } from "@/lib/news/rss";
 
@@ -32,6 +33,7 @@ async function main() {
 
   let imported = 0;
   let aiRewritten = 0;
+  let fullDraftsGenerated = 0;
   let skippedAsDuplicate = 0;
   for (const item of items) {
     const rewritten = await rewriteTrendWithOptionalAI({
@@ -51,8 +53,15 @@ async function main() {
     }
 
     const slug = slugify(title).slice(0, 90);
-    const content = rewritten.content;
-    const excerpt = rewritten.excerpt;
+    const expanded = await generateFullDraft({
+      title,
+      excerpt: rewritten.excerpt,
+      content: rewritten.content,
+      sourceUrl: item.link,
+    });
+    fullDraftsGenerated += 1;
+    const content = expanded.content;
+    const excerpt = expanded.excerpt;
     const coverImage = "/images/editorial/home-news-hero-v1.png";
 
     const mappedCategory =
@@ -77,6 +86,7 @@ async function main() {
           ...sourceProfile.defaultTopics.map((topic) => `topic:${topic.toLowerCase()}`),
           `source-id:${sourceProfile.id}`,
           `source-link:${linkHash}`,
+          `draft:expanded:${expanded.usedAi ? "ai" : "fallback"}`,
         ],
         published: true,
         readTime: readTimeEstimate(content),
@@ -105,7 +115,7 @@ async function main() {
     imported += 1;
   }
 
-  console.log(JSON.stringify({ imported, aiRewritten, skippedAsDuplicate }, null, 2));
+  console.log(JSON.stringify({ imported, aiRewritten, fullDraftsGenerated, skippedAsDuplicate }, null, 2));
 }
 
 main()
