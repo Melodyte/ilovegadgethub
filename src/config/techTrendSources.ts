@@ -1,0 +1,98 @@
+export type TechTrendTopic =
+  | "AI"
+  | "CHIPSETS"
+  | "MOBILE_OS"
+  | "WEARABLES"
+  | "CONNECTIVITY"
+  | "POLICY"
+  | "SECURITY"
+  | "INDUSTRY";
+
+export type SourceKind = "publisher_rss" | "company_newsroom" | "developer_blog" | "standards_body" | "aggregator";
+export type SourceCadence = "hourly" | "daily" | "twice_daily";
+
+export type TechTrendSource = {
+  id: string;
+  name: string;
+  kind: SourceKind;
+  feedUrl: string;
+  homepageUrl: string;
+  enabled: boolean;
+  cadence: SourceCadence;
+  priority: number;
+  defaultTopics: TechTrendTopic[];
+  preferredCategory: "NEWS" | "RUMOR" | "LAUNCH_EVENT" | "GUIDE";
+  baseTags: string[];
+};
+
+export const TECH_TREND_SOURCES: TechTrendSource[] = [
+  {
+    id: "gsmarena_news_rss",
+    name: "GSMArena News",
+    kind: "publisher_rss",
+    feedUrl: "https://www.gsmarena.com/rss-news-reviews.php3",
+    homepageUrl: "https://www.gsmarena.com/news.php3",
+    enabled: true,
+    cadence: "hourly",
+    priority: 90,
+    defaultTopics: ["INDUSTRY", "MOBILE_OS", "CHIPSETS"],
+    preferredCategory: "NEWS",
+    baseTags: ["tech-trend", "mobile-news", "source:gsmarena"],
+  },
+  {
+    id: "techcrunch_rss",
+    name: "TechCrunch",
+    kind: "publisher_rss",
+    feedUrl: "https://techcrunch.com/feed/",
+    homepageUrl: "https://techcrunch.com",
+    enabled: true,
+    cadence: "daily",
+    priority: 70,
+    defaultTopics: ["AI", "INDUSTRY", "SECURITY"],
+    preferredCategory: "NEWS",
+    baseTags: ["tech-trend", "source:techcrunch"],
+  },
+  {
+    id: "android_developers_blog",
+    name: "Android Developers Blog",
+    kind: "developer_blog",
+    feedUrl: "https://android-developers.googleblog.com/atom.xml",
+    homepageUrl: "https://android-developers.googleblog.com",
+    enabled: true,
+    cadence: "daily",
+    priority: 80,
+    defaultTopics: ["MOBILE_OS", "AI", "SECURITY"],
+    preferredCategory: "GUIDE",
+    baseTags: ["tech-trend", "source:android-developers"],
+  },
+  {
+    id: "google_ai_blog",
+    name: "Google AI Blog",
+    kind: "developer_blog",
+    feedUrl: "https://blog.google/technology/ai/rss/",
+    homepageUrl: "https://blog.google/technology/ai/",
+    enabled: true,
+    cadence: "daily",
+    priority: 75,
+    defaultTopics: ["AI", "INDUSTRY"],
+    preferredCategory: "NEWS",
+    baseTags: ["tech-trend", "source:google-ai"],
+  },
+  {
+    id: "bluetooth_sig_news",
+    name: "Bluetooth SIG News",
+    kind: "standards_body",
+    feedUrl: "https://www.bluetooth.com/blog/feed/",
+    homepageUrl: "https://www.bluetooth.com/blog/",
+    enabled: true,
+    cadence: "daily",
+    priority: 65,
+    defaultTopics: ["CONNECTIVITY", "INDUSTRY"],
+    preferredCategory: "NEWS",
+    baseTags: ["tech-trend", "source:bluetooth-sig"],
+  },
+];
+
+export function getTechTrendSourceById(id: string) {
+  return TECH_TREND_SOURCES.find((source) => source.id === id);
+}

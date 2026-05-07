@@ -1,0 +1,121 @@
+import { PrismaClient, ArticleCategory } from "@prisma/client";
+import { TECH_TREND_SOURCES } from "@/config/techTrendSources";
+import { parseRssFeed } from "@/lib/news/rss";
+import { buildTrendBriefContent, rewriteTrendExcerpt, rewriteTrendTitle } from "@/lib/news/trendBrief";
+import { isLikelyDuplicate, sourceLinkHash } from "@/lib/news/dedupe";
+import { readTimeEstimate, slugify } from "@/lib/utils";
+
+const prisma = new PrismaClient();
+
+async function main() {
+  const limitPerSource = Number(process.argv[2] ?? "8");
+  const enabledSources = TECH_TREND_SOURCES.filter((source) => source.enabled);
+  const author = await prisma.user.findFirst({
+    where: { role: { in: ["ADMIN", "EDITOR"] } },
+    orderBy: { createdAt: "asc" },
+  });
+  if (!author) throw new Error("No ADMIN or EDITOR user found for article import.");
+
+  const recentArticles = await prisma.article.findMany({
+    where: { published: true },
+    orderBy: { publishedAt: "desc" },
+    take: 500,
+    select: { title: true, content: true, tags: true },
+  });
+
+  let imported = 0;
+  let skippedAsDuplicate = 0;
+  let sourceErrors = 0;
+
+  for (const sourceProfile of enabledSources) {
+    try {
+      const res = await fetch(sourceProfile.feedUrl, {
+        headers: { "user-agent": "ilovegadgethub-tech-trend-importer/1.0" },
+      });
+      if (!res.ok) {
+        sourceErrors += 1;
+        continue;
+      }
+      const xml = await res.text();
+      const items = parseRssFeed(xml).slice(0, limitPerSource);
+
+      for (const item of items) {
+        const title = rewriteTrendTitle(item.title);
+        const linkHash = sourceLinkHash(item.link);
+        if (isLikelyDuplicate(title, linkHash, recentArticles)) {
+          skippedAsDuplicate += 1;
+          continue;
+        }
+
+        const mappedCategory =
+          item.category === "review"
+            ? ArticleCategory.REVIEW
+            : item.title.toLowerCase().includes("launch")
+              ? ArticleCategory.LAUNCH_EVENT
+              : ArticleCategory[sourceProfile.preferredCategory];
+
+        const content = buildTrendBriefContent({
+          sourceName: sourceProfile.name,
+          sourceUrl: item.link,
+          title,
+          description: item.description,
+        });
+        const excerpt = rewriteTrendExcerpt(item.description);
+        const slug = slugify(title).slice(0, 90);
+
+        await prisma.article.upsert({
+          where: { slug },
+          create: {
+            title,
+            slug,
+            content,
+            excerpt,
+            coverImage: "/images/editorial/home-news-hero-v1.png",
+            authorId: author.id,
+            category: mappedCategory,
+            tags: [
+              ...sourceProfile.baseTags,
+              ...sourceProfile.defaultTopics.map((topic) => `topic:${topic.toLowerCase()}`),
+              `source-id:${sourceProfile.id}`,
+              `source-link:${linkHash}`,
+            ],
+            published: true,
+            readTime: readTimeEstimate(content),
+            publishedAt: Number.isNaN(item.pubDate.getTime()) ? new Date() : item.pubDate,
+            metaTitle: title,
+            metaDescription: excerpt,
+          },
+          update: {
+            title,
+            content,
+            excerpt,
+            coverImage: "/images/editorial/home-news-hero-v1.png",
+            category: mappedCategory,
+            published: true,
+            readTime: readTimeEstimate(content),
+            publishedAt: Number.isNaN(item.pubDate.getTime()) ? new Date() : item.pubDate,
+            metaTitle: title,
+            metaDescription: excerpt,
+          },
+        });
+
+        recentArticles.unshift({ title, content, tags: [`source-link:${linkHash}`] });
+        imported += 1;
+      }
+    } catch (_error) {
+      sourceErrors += 1;
+    }
+  }
+
+  console.log(JSON.stringify({ imported, skippedAsDuplicate, sourceErrors }, null, 2));
+}
+
+main()
+  .catch((error) => {
+    console.error(error);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });
+

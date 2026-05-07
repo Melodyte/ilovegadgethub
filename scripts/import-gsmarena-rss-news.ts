@@ -1,103 +1,62 @@
 import fs from "node:fs/promises";
 import { PrismaClient, ArticleCategory } from "@prisma/client";
 import { readTimeEstimate, slugify } from "@/lib/utils";
+import { getTechTrendSourceById } from "@/config/techTrendSources";
+import { buildTrendBriefContent, rewriteTrendExcerpt, rewriteTrendTitle } from "@/lib/news/trendBrief";
+import { isLikelyDuplicate, sourceLinkHash } from "@/lib/news/dedupe";
+import { parseRssFeed } from "@/lib/news/rss";
 
 const prisma = new PrismaClient();
-
-type FeedItem = {
-  title: string;
-  link: string;
-  pubDate: Date;
-  description: string;
-  category: string;
-};
-
-function decodeHtml(input: string) {
-  return input
-    .replace(/&quot;/g, '"')
-    .replace(/&amp;/g, "&")
-    .replace(/&#39;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&nbsp;/g, " ");
-}
-
-function stripHtml(input: string) {
-  return decodeHtml(input)
-    .replace(/<!\[CDATA\[|\]\]>/g, "")
-    .replace(/<img[\s\S]*?>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function extractTag(block: string, tag: string) {
-  const match = block.match(new RegExp(`<${tag}>([\\s\\S]*?)<\\/${tag}>`, "i"));
-  return match ? match[1].trim() : "";
-}
-
-function parseFeed(xml: string) {
-  const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)];
-  return items.map((match) => {
-    const block = match[1];
-    return {
-      title: stripHtml(extractTag(block, "title")),
-      link: stripHtml(extractTag(block, "link")),
-      pubDate: new Date(stripHtml(extractTag(block, "pubDate"))),
-      description: stripHtml(extractTag(block, "description")),
-      category: stripHtml(extractTag(block, "category")).toLowerCase(),
-    } satisfies FeedItem;
-  });
-}
-
-function rewriteTitle(title: string) {
-  return title
-    .replace(/^Here's when the (.+?) is coming$/i, "$1 launch window comes into focus")
-    .replace(/^Here's when\s+/i, "Report outlines timing for ")
-    .replace(/\bgoes global\b/i, "expands internationally")
-    .replace(/\bgets prematurely listed by Amazon revealing pricing and the release date\b/i, "retail listing hints at price and release timing")
-    .replace(/\bis back for a second year\b/i, "returns for another year")
-    .replace(/\bstars in hands-on video\b/i, "appears in new hands-on footage")
-    .replace(/\bto build\b/i, "reportedly preparing")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function rewriteExcerpt(item: FeedItem) {
-  const source = item.description;
-  const firstSentence = source.split(/(?<=[.!?])\s+/)[0] || source;
-  return `Our take: ${firstSentence}`.slice(0, 220);
-}
-
-function buildContent(item: FeedItem) {
-  const summary = item.description.split(/(?<=[.!?])\s+/).slice(0, 2).join(" ").trim();
-  return [
-    `What happened: ${summary || item.title}.`,
-    "",
-    "Why it matters: This update touches launch timing, platform direction, or product positioning in categories our archive already tracks, so it helps readers connect fast-moving announcements with the device database on the site.",
-    "",
-    `Source note: This brief was independently rewritten from publicly reported facts in GSMArena's coverage. Original source: ${item.link}`,
-  ].join("\n");
-}
 
 async function main() {
   const xmlPath = process.argv[2];
   if (!xmlPath) {
-    throw new Error("Usage: tsx scripts/import-gsmarena-rss-news.ts <xml-path>");
+    throw new Error("Usage: tsx scripts/import-gsmarena-rss-news.ts <xml-path> [source-id]");
+  }
+  const sourceId = process.argv[3] ?? "gsmarena_news_rss";
+  const sourceProfile = getTechTrendSourceById(sourceId);
+  if (!sourceProfile) {
+    throw new Error(`Unknown source id: ${sourceId}`);
   }
 
   const xml = await fs.readFile(xmlPath, "utf8");
-  const items = parseFeed(xml).slice(0, 15);
+  const items = parseRssFeed(xml).slice(0, 15);
+  const recentArticles = await prisma.article.findMany({
+    where: { published: true },
+    orderBy: { publishedAt: "desc" },
+    take: 350,
+    select: { title: true, content: true, tags: true },
+  });
   const author = await prisma.user.findFirst({ where: { role: { in: ["ADMIN", "EDITOR"] } }, orderBy: { createdAt: "asc" } });
   if (!author) throw new Error("No ADMIN or EDITOR user found for article import.");
 
   let imported = 0;
+  let skippedAsDuplicate = 0;
   for (const item of items) {
-    const title = rewriteTitle(item.title);
+    const title = rewriteTrendTitle(item.title);
+    const linkHash = sourceLinkHash(item.link);
+
+    if (isLikelyDuplicate(title, linkHash, recentArticles)) {
+      skippedAsDuplicate += 1;
+      continue;
+    }
+
     const slug = slugify(title).slice(0, 90);
-    const content = buildContent(item);
-    const excerpt = rewriteExcerpt(item);
+    const content = buildTrendBriefContent({
+      sourceName: sourceProfile.name,
+      sourceUrl: item.link,
+      title,
+      description: item.description,
+    });
+    const excerpt = rewriteTrendExcerpt(item.description);
     const coverImage = "/images/editorial/home-news-hero-v1.png";
+
+    const mappedCategory =
+      item.category === "review"
+        ? ArticleCategory.REVIEW
+        : item.title.toLowerCase().includes("launch")
+          ? ArticleCategory.LAUNCH_EVENT
+          : ArticleCategory[sourceProfile.preferredCategory];
 
     await prisma.article.upsert({
       where: { slug },
@@ -108,8 +67,13 @@ async function main() {
         excerpt,
         coverImage,
         authorId: author.id,
-        category: item.category === "review" ? ArticleCategory.REVIEW : item.title.toLowerCase().includes("launch") ? ArticleCategory.LAUNCH_EVENT : ArticleCategory.NEWS,
-        tags: ["gsmarena-watch", "mobile-news"],
+        category: mappedCategory,
+        tags: [
+          ...sourceProfile.baseTags,
+          ...sourceProfile.defaultTopics.map((topic) => `topic:${topic.toLowerCase()}`),
+          `source-id:${sourceProfile.id}`,
+          `source-link:${linkHash}`,
+        ],
         published: true,
         readTime: readTimeEstimate(content),
         publishedAt: Number.isNaN(item.pubDate.getTime()) ? new Date() : item.pubDate,
@@ -121,7 +85,7 @@ async function main() {
         content,
         excerpt,
         coverImage,
-        category: item.category === "review" ? ArticleCategory.REVIEW : item.title.toLowerCase().includes("launch") ? ArticleCategory.LAUNCH_EVENT : ArticleCategory.NEWS,
+        category: mappedCategory,
         published: true,
         readTime: readTimeEstimate(content),
         publishedAt: Number.isNaN(item.pubDate.getTime()) ? new Date() : item.pubDate,
@@ -129,10 +93,15 @@ async function main() {
         metaDescription: excerpt,
       },
     });
+    recentArticles.unshift({
+      title,
+      content,
+      tags: [`source-link:${linkHash}`],
+    });
     imported += 1;
   }
 
-  console.log(JSON.stringify({ imported }, null, 2));
+  console.log(JSON.stringify({ imported, skippedAsDuplicate }, null, 2));
 }
 
 main()
