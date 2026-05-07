@@ -271,20 +271,27 @@ export function ComparisonSelector({ showPresets = true }: ComparisonSelectorPro
     async function loadComparison() {
       if (selected.length < 2) {
         setComparisonDevices([]);
+        setError(null);
         return;
       }
 
       setLoadingComparison(true);
       try {
-        const devices = await Promise.all(
+        const settled = await Promise.allSettled(
           selected.map(async (device) => {
             const response = await fetch(`/api/devices/${device.id}`);
+            if (!response.ok) return null;
             const json = (await response.json()) as { data?: DeviceDetail };
-            return json.data;
+            return json.data || null;
           }),
         );
         if (cancelled || requestIdRef.current !== requestId) return;
-        setComparisonDevices(devices.filter((device): device is DeviceDetail => Boolean(device)));
+        const devices = settled
+          .filter((entry): entry is PromiseFulfilledResult<DeviceDetail | null> => entry.status === "fulfilled")
+          .map((entry) => entry.value)
+          .filter((device): device is DeviceDetail => Boolean(device));
+        setComparisonDevices(devices);
+        setError(devices.length >= 2 ? null : "Could not load full comparison data. Please try again.");
       } catch {
         if (!cancelled) {
           setComparisonDevices([]);
