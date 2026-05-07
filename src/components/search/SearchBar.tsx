@@ -168,7 +168,7 @@ export function SearchBar({
       return;
     }
 
-    router.push(`/search?q=${encodeURIComponent(value)}`);
+    router.push(`/devices?q=${encodeURIComponent(value)}`);
     setOpen(false);
   }
 

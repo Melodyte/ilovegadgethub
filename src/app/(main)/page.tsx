@@ -2,29 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { Search, ArrowRight, SearchCheck, Rows3, BookOpenText, Mail } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { Status } from "@prisma/client";
+import { ArticleCategory, Status } from "@prisma/client";
 import { NewsletterSignup } from "@/components/home/NewsletterSignup";
 
 export const dynamic = "force-dynamic";
 
-const TOP_STORY_SLUG = "samsung-confirms-the-galaxy-a27";
-const SIDE_STORY_SLUGS = [
-  "iphone-ultra-dummy-unit-appears-in-new-hands-on-footage",
-  "apple-reportedly-preparing-ai-extension-system-for-third-party-models-in-ios-27-ipados-27-",
-  "sony-xperia-1-viii-retail-listing-hints-at-price-and-release-timing",
-];
-const TRENDING_SLUGS = [
-  "redmi-watch-6-expands-internationally-with-huge-2-inch-screen-24-day-battery-life",
-  "huawei-mate-90-pro-max-camera-specs-tipped",
-  "googles-the-android-show-io-edition-returns-for-another-year",
-  "watch-the-vivo-x300-ultra-and-x300-fes-indian-launch-live",
-  "samsung-galaxy-ring-2-launch-window-comes-into-focus",
-];
-const DEEP_REVIEW_SLUGS = [
-  "tipster-20th-anniversary-iphone-will-have-solid-state-buttons",
-  "the-fcc-wants-carriers-to-put-more-effort-into-preventing-spam-calls---or-get-punished",
-  "lenovo-legion-tab-gen-5-lands-in-the-us",
-];
 const BRAND_TILE_MAP: Record<string, string> = {
   samsung: "/images/brand-tiles/samsung.png",
   apple: "/images/brand-tiles/apple.png",
@@ -45,23 +27,31 @@ function categoryLabel(input: string) {
   return input.replaceAll("_", " ");
 }
 
-function articleMap<T extends { slug: string }>(items: T[]) {
-  return new Map(items.map((item) => [item.slug, item]));
-}
-
-function isPresent<T>(value: T | undefined): value is T {
-  return value !== undefined;
-}
-
 export default async function HomePage() {
-  const [articles, latestDevices, topBrands, compareDevices, archiveDevices] = await Promise.all([
+  const [latestNews, deepAnalysisNews, latestDevices, compareDevices, archiveDevices] = await Promise.all([
+    prisma.article.findMany({
+      where: { published: true },
+      orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
+      take: 20,
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        excerpt: true,
+        category: true,
+        coverImage: true,
+        publishedAt: true,
+      },
+    }).catch(() => []),
     prisma.article.findMany({
       where: {
         published: true,
-        slug: {
-          in: [TOP_STORY_SLUG, ...SIDE_STORY_SLUGS, ...TRENDING_SLUGS, ...DEEP_REVIEW_SLUGS],
+        category: {
+          in: [ArticleCategory.REVIEW, ArticleCategory.GUIDE, ArticleCategory.COMPARISON],
         },
       },
+      orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
+      take: 5,
       select: {
         id: true,
         title: true,
@@ -84,15 +74,6 @@ export default async function HomePage() {
         brand: { select: { name: true, slug: true } },
         announcedDate: true,
         createdAt: true,
-      },
-    }).catch(() => []),
-    prisma.brand.findMany({
-      orderBy: { devices: { _count: "desc" } },
-      take: 8,
-      select: {
-        id: true,
-        name: true,
-        slug: true,
       },
     }).catch(() => []),
     prisma.device.findMany({
@@ -121,14 +102,13 @@ export default async function HomePage() {
       },
     }).catch(() => []),
   ]);
-
-  const bySlug = articleMap(articles);
-  const topStory = bySlug.get(TOP_STORY_SLUG);
-  const sideStories = SIDE_STORY_SLUGS.map((slug) => bySlug.get(slug)).filter(isPresent);
-  const trendingStories = TRENDING_SLUGS.map((slug) => bySlug.get(slug)).filter(isPresent);
-  const deepReviewStories = DEEP_REVIEW_SLUGS.map((slug) => bySlug.get(slug)).filter(isPresent);
+  const topStory = latestNews[0];
+  const sideStories = latestNews.slice(1, 4);
+  const trendingStories = latestNews.slice(4, 9);
+  const deepReviewStories = deepAnalysisNews.length > 0 ? deepAnalysisNews.slice(0, 3) : latestNews.slice(9, 12);
   const compareVisuals = compareDevices.slice(0, 3);
   const archiveStack = archiveDevices.slice(0, 6);
+  const homeBrandTiles = Object.entries(BRAND_TILE_MAP);
 
   return (
     <div className="space-y-10" id="main-content">
@@ -173,20 +153,19 @@ export default async function HomePage() {
 
           <div className="grid gap-3">
             {sideStories.map((story) => (
-              <Link key={story.id} href={`/news/${story.slug}`} className="group grid overflow-hidden rounded-2xl border border-research-border bg-[rgba(255,255,255,0.72)] sm:grid-cols-[1fr_220px]">
-                <div className="space-y-3 p-5 sm:p-6">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">{categoryLabel(story.category)}</p>
-                  <h2 className="text-[1.25rem] font-semibold leading-tight tracking-[-0.03em] text-research-text sm:text-[1.55rem]">{story.title}</h2>
-                  <p className="text-[11px] uppercase tracking-[0.14em] text-research-textMuted">{formatDate(story.publishedAt)}</p>
-                </div>
-                <div className="relative min-h-[180px] border-t border-research-border bg-research-muted/40 sm:min-h-full sm:border-l sm:border-t-0">
-                  <Image
-                    src={story.coverImage || "/images/editorial/news-iphone-camera-upgrade.png"}
-                    alt={story.title}
-                    fill
-                    className="object-cover transition duration-500 group-hover:scale-[1.02]"
-                    sizes="(max-width: 640px) 100vw, 240px"
-                  />
+              <Link key={story.id} href={`/news/${story.slug}`} className="group relative overflow-hidden rounded-2xl border border-research-border sm:min-h-[196px]">
+                <Image
+                  src={story.coverImage || "/images/editorial/news-iphone-camera-upgrade.png"}
+                  alt={story.title}
+                  fill
+                  className="object-cover transition duration-500 group-hover:scale-[1.02]"
+                  sizes="(max-width: 1280px) 100vw, 42vw"
+                />
+                <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(12,24,48,0.84),rgba(12,24,48,0.32))]" />
+                <div className="relative z-10 space-y-3 p-5 sm:p-6">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/90">{categoryLabel(story.category)}</p>
+                  <h2 className="text-[1.25rem] font-semibold leading-tight tracking-[-0.03em] text-white sm:text-[1.55rem]">{story.title}</h2>
+                  <p className="text-[11px] uppercase tracking-[0.14em] text-white/75">{formatDate(story.publishedAt)}</p>
                 </div>
               </Link>
             ))}
@@ -271,7 +250,7 @@ export default async function HomePage() {
 
       <section className="space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-[1.65rem] font-semibold tracking-[-0.04em] text-research-text sm:text-[2rem]">Deep reviews</h2>
+          <h2 className="text-[1.65rem] font-semibold tracking-[-0.04em] text-research-text sm:text-[2rem]">Deep analysis</h2>
           <Link href="/news" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
             View all reviews
             <ArrowRight className="h-4 w-4" />
@@ -285,7 +264,7 @@ export default async function HomePage() {
               </div>
               <div className="space-y-4 p-6">
                 <p className="text-[11px] uppercase tracking-[0.16em] text-research-textMuted">
-                  {formatDate(deepReviewStories[0].publishedAt)}  •  IN-DEPTH REVIEW
+                  {formatDate(deepReviewStories[0].publishedAt)}  •  DEEP DIVE
                 </p>
                 <h3 className="text-[1.7rem] font-semibold leading-[1.04] tracking-[-0.04em] text-research-text sm:text-[2.2rem]">{deepReviewStories[0].title}</h3>
                 <p className="max-w-xl text-base leading-8 text-research-textMuted">{deepReviewStories[0].excerpt}</p>
@@ -388,19 +367,15 @@ export default async function HomePage() {
           </Link>
         </div>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8">
-          {topBrands.map((brand) => (
+          {homeBrandTiles.map(([slug, imagePath]) => (
             <Link
-              key={brand.id}
-              href={`/brands/${brand.slug}`}
+              key={slug}
+              href={`/brands/${slug}`}
               className="flex min-h-[88px] items-center justify-center rounded-lg border border-research-border bg-[rgba(255,255,255,0.72)] px-4 py-4 text-center text-lg font-semibold tracking-[-0.03em] text-research-text transition hover:border-primary/30 hover:text-primary"
             >
-              {BRAND_TILE_MAP[brand.slug] ? (
-                <div className="relative h-9 w-full max-w-[120px]">
-                  <Image src={BRAND_TILE_MAP[brand.slug]} alt={brand.name} fill className="object-contain" sizes="120px" />
-                </div>
-              ) : (
-                brand.name
-              )}
+              <div className="relative h-9 w-full max-w-[120px]">
+                <Image src={imagePath} alt={slug} fill className="object-contain" sizes="120px" />
+              </div>
             </Link>
           ))}
         </div>

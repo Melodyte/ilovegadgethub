@@ -13,7 +13,7 @@ export default function BrandsPage() {
           Browse every brand
         </h1>
         <p className="max-w-3xl text-sm leading-7 text-research-textMuted">
-          Find complete device archives by brand, including Xiaomi, Samsung, Apple, Google, and the older catalogues we imported.
+          Find complete device archives by brand in a clean research-first directory.
         </p>
       </div>
 

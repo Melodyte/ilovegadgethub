@@ -65,13 +65,10 @@ type ComparisonSelectorProps = {
 };
 
 const PRESETS: ComparePreset[] = [
-  { label: "S-series", queries: ["Galaxy S26 Ultra", "Galaxy S25 Ultra", "Galaxy S24 Ultra", "Galaxy S23 Ultra"] },
-  { label: "A-series", queries: ["Galaxy A57 5G", "Galaxy A55 5G", "Galaxy A36 5G", "Galaxy A35 5G"] },
-  { label: "Watch", queries: ["Galaxy Watch8", "Galaxy Watch8 Classic", "Galaxy Watch Ultra"] },
-  { label: "Tab", queries: ["Galaxy Tab S11 Ultra", "Galaxy Tab S11", "Galaxy Tab S10 Lite 5G", "Galaxy Tab Active5"] },
-  { label: "Foldables", queries: ["Galaxy Z Fold7", "Galaxy Z Flip7", "Galaxy Z Fold6", "Galaxy Z Flip6"] },
-  { label: "Buds", queries: ["Galaxy Buds3 Pro", "Galaxy Buds3", "Galaxy Buds FE", "Galaxy Buds2 Pro"] },
-  { label: "Accessories", queries: ["Galaxy SmartTag2", "Galaxy Buds3 Pro", "Galaxy Buds3", "Galaxy Buds FE"] },
+  { label: "Flagships", queries: ["Galaxy S24 Ultra", "iPhone 15 Pro Max", "Xiaomi 14 Ultra", "Pixel 8 Pro"] },
+  { label: "Value picks", queries: ["Galaxy A55 5G", "Redmi Note 13 Pro", "Nothing Phone (2a)", "Pixel 8a"] },
+  { label: "Foldables", queries: ["Galaxy Z Fold6", "Galaxy Z Flip6", "Honor Magic V3", "Pixel Fold"] },
+  { label: "Smartwatch", queries: ["Galaxy Watch7", "Apple Watch Series 9", "Pixel Watch 2", "Huawei Watch GT 5"] },
 ];
 
 type SuggestionsResponse = {
@@ -245,7 +242,7 @@ export function ComparisonSelector({ showPresets = true }: ComparisonSelectorPro
 
       setLoadingSuggestions(true);
       try {
-        const response = await fetch(`/api/search/suggestions?q=${encodeURIComponent(value)}&brand=samsung`, { signal: controller.signal });
+        const response = await fetch(`/api/search/suggestions?q=${encodeURIComponent(value)}`, { signal: controller.signal });
         const json = (await response.json()) as SuggestionsResponse;
         if (cancelled) return;
         setSuggestions(json.data?.devices || []);
@@ -350,7 +347,7 @@ export function ComparisonSelector({ showPresets = true }: ComparisonSelectorPro
     try {
           const resolved = await Promise.all(
         preset.queries.map(async (query) => {
-          const response = await fetch(`/api/devices/search?q=${encodeURIComponent(query)}&brand=samsung&limit=10`);
+          const response = await fetch(`/api/devices/search?q=${encodeURIComponent(query)}&limit=10`);
           const json = (await response.json()) as { data?: SearchSuggestion[] };
           const matches = json.data || [];
           return matches.find((device) => device.name.toLowerCase().includes(query.toLowerCase())) || matches[0] || null;
@@ -366,7 +363,7 @@ export function ComparisonSelector({ showPresets = true }: ComparisonSelectorPro
   }
 
   return (
-    <div ref={wrapperRef} className="surface-panel space-y-5 p-5">
+    <div ref={wrapperRef} className="surface-panel space-y-5 border border-research-border bg-[rgba(255,255,255,0.72)] p-5 sm:p-6">
       {showPresets ? (
         <div className="flex flex-wrap gap-2">
           {PRESETS.map((preset) => (
@@ -383,10 +380,10 @@ export function ComparisonSelector({ showPresets = true }: ComparisonSelectorPro
       ) : null}
 
       <div className="space-y-2">
-        <p className="text-sm leading-7 text-research-textMuted">Select 2 to 4 Samsung devices and compare them live.</p>
+        <p className="text-sm leading-7 text-research-textMuted">Select 2 to 4 devices and compare them live.</p>
         <div className="relative">
           <Input
-            placeholder="Search Samsung phones, watches, tablets..."
+            placeholder="Search phones, tablets, and watches..."
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
@@ -424,7 +421,7 @@ export function ComparisonSelector({ showPresets = true }: ComparisonSelectorPro
             <div className="surface-panel absolute z-20 mt-2 w-full overflow-hidden">
               <div className="flex items-center justify-between border-b border-research-border px-4 py-3 text-xs uppercase tracking-[0.15em] text-research-textMuted">
                 <span>{loadingSuggestions ? "Searching..." : `${suggestions.length} suggestions`}</span>
-                <span>Samsung catalog</span>
+                <span>Device catalog</span>
               </div>
               <div className="max-h-72 overflow-y-auto">
                 {suggestions.map((device, index) => {
@@ -450,7 +447,7 @@ export function ComparisonSelector({ showPresets = true }: ComparisonSelectorPro
                     </button>
                   );
                 })}
-                {!loadingSuggestions && suggestions.length === 0 ? <p className="px-4 py-4 text-sm text-research-textMuted">No Samsung matches found.</p> : null}
+                {!loadingSuggestions && suggestions.length === 0 ? <p className="px-4 py-4 text-sm text-research-textMuted">No matches found.</p> : null}
               </div>
             </div>
           ) : null}

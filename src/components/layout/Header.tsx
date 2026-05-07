@@ -10,7 +10,6 @@ const navItems = [
   { href: "/brands", label: "Brands" },
   { href: "/compare", label: "Compare" },
   { href: "/news", label: "News" },
-  { href: "/search", label: "Search" },
 ];
 
 export function Header() {
@@ -55,7 +54,7 @@ export function Header() {
 
           <div className="flex items-center gap-3">
             <Link
-              href="/search"
+              href="/devices"
               className="hidden rounded-full border border-research-border bg-research-elevated px-4 py-2 text-sm font-semibold text-research-text shadow-sm transition hover:border-primary/40 hover:text-primary md:inline-flex xl:hidden"
             >
               Search

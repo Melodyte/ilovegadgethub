@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { prisma } from "@/lib/prisma";
 
 type DirectoryBrand = Awaited<ReturnType<typeof getDirectoryBrands>>[number];
@@ -8,12 +9,21 @@ const FEATURED_BRAND_SLUGS = [
   "apple",
   "xiaomi",
   "google",
-  "huawei",
   "oneplus",
   "oppo",
   "vivo",
-  "realme",
+  "sony",
 ];
+const BRAND_TILE_MAP: Record<string, string> = {
+  samsung: "/images/brand-tiles/samsung.png",
+  apple: "/images/brand-tiles/apple.png",
+  xiaomi: "/images/brand-tiles/xiaomi.png",
+  google: "/images/brand-tiles/google.png",
+  oneplus: "/images/brand-tiles/oneplus.png",
+  vivo: "/images/brand-tiles/vivo.png",
+  oppo: "/images/brand-tiles/oppo.png",
+  sony: "/images/brand-tiles/sony.png",
+};
 
 function isDirectoryBrand(brand: DirectoryBrand | undefined): brand is DirectoryBrand {
   return Boolean(brand);
@@ -57,12 +67,19 @@ export async function BrandDirectory() {
             <Link
               key={brand.id}
               href={`/brands/${brand.slug}`}
-              className="surface-elevated rounded-xl flex min-h-[112px] flex-col justify-between p-4 transition hover:-translate-y-1 hover:border-primary/30"
+              className="surface-elevated flex min-h-[108px] flex-col justify-between p-4 transition hover:-translate-y-1 hover:border-primary/30"
             >
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Featured archive</p>
-              <div>
-                <p className="line-clamp-1 font-display text-xl font-semibold tracking-tight text-research-text">{brand.name}</p>
-                <p className="mt-2 text-xs uppercase tracking-[0.15em] text-research-textMuted">{brand._count.devices} devices</p>
+              <div className="relative h-10 w-full max-w-[130px]">
+                <Image
+                  src={BRAND_TILE_MAP[brand.slug] || "/images/logo.svg"}
+                  alt={brand.name}
+                  fill
+                  className="object-contain object-left"
+                  sizes="130px"
+                />
+              </div>
+              <div className="pt-2">
+                <p className="text-xs uppercase tracking-[0.15em] text-research-textMuted">{brand._count.devices} devices</p>
               </div>
             </Link>
           ))}

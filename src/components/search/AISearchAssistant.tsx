@@ -42,7 +42,7 @@ export function AISearchAssistant() {
     <form onSubmit={handleSubmit} className="border-y border-research-border bg-[rgba(255,255,255,0.14)] px-3 py-3 backdrop-blur-xl">
       <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-primary">
         <Sparkles className="h-3.5 w-3.5" />
-        AI search
+        Search
       </div>
       <div className="mt-2 flex items-center gap-2">
         <input
@@ -63,4 +63,3 @@ export function AISearchAssistant() {
     </form>
   );
 }
-

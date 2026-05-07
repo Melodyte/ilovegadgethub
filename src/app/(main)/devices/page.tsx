@@ -1,6 +1,5 @@
 import { listDevices } from "@/lib/db/devices";
 import { SearchResults } from "@/components/search/SearchResults";
-import { FilterSidebar } from "@/components/search/FilterSidebar";
 import { AISearchAssistant } from "@/components/search/AISearchAssistant";
 import { Category } from "@prisma/client";
 import Link from "next/link";
@@ -63,17 +62,6 @@ export default async function DevicesPage({ searchParams }: { searchParams: Reco
       </div>
       <AISearchAssistant />
 
-      <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
-      <FilterSidebar
-        values={{
-          q,
-          brand,
-          category,
-          sort,
-          minPrice: typeof minPrice === "number" && Number.isFinite(minPrice) ? String(minPrice) : "",
-          maxPrice: typeof maxPrice === "number" && Number.isFinite(maxPrice) ? String(maxPrice) : "",
-        }}
-      />
       <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-research-textMuted">
           <Link href={hrefForCategory(undefined)} className={`rounded-md border px-3 py-2 transition ${!category ? "border-primary/30 bg-research-highlightSoft/70 text-primary" : "border-research-border bg-research-elevated hover:border-primary/30 hover:text-primary"}`}>
@@ -115,7 +103,6 @@ export default async function DevicesPage({ searchParams }: { searchParams: Reco
             </Link>
           ) : null}
         </div>
-      </div>
       </div>
     </div>
   );
