@@ -6,7 +6,6 @@ import {
   Battery,
   Camera,
   Cpu,
-  CreditCard,
   HardDrive,
   MemoryStick,
   Ruler,
@@ -58,11 +57,6 @@ type ComparisonRow = {
   icon?: ComponentType<{ className?: string }>;
 };
 
-function formatCurrency(value: number | null) {
-  if (value === null) return "-";
-  return `$${value.toLocaleString()}`;
-}
-
 function formatDate(value: string | null) {
   if (!value) return "-";
   const date = new Date(value);
@@ -98,9 +92,7 @@ function getFallbackSectionValue(
 
 function getRows(): ComparisonRow[] {
   return [
-    { label: "Price", values: (device) => formatCurrency(device.price), icon: CreditCard },
     { label: "Release", values: (device) => formatDate(device.releaseDate) },
-    { label: "Category", values: (device) => device.category.replaceAll("_", " ") },
     {
       label: "Display",
       icon: TabletSmartphone,
@@ -110,14 +102,13 @@ function getRows(): ComparisonRow[] {
           : getFallbackSectionValue(device, "Display", ["Type", "Size", "Resolution", "Refresh rate", "Protection"], device.displaySpecs),
     },
     {
-      label: "Software",
-      icon: Cpu,
-      values: (device) => getFallbackSectionValue(device, "Platform", ["OS"], device.softwareSpecs),
-    },
-    {
       label: "Platform",
       icon: Cpu,
-      values: (device) => device.keyFacts?.chipset || getFallbackSectionValue(device, "Platform", ["Chipset", "CPU", "GPU"], device.performanceSpecs),
+      values: (device) => {
+        const os = getFallbackSectionValue(device, "Platform", ["OS"], device.softwareSpecs);
+        const chipset = device.keyFacts?.chipset || getFallbackSectionValue(device, "Platform", ["Chipset", "CPU", "GPU"], device.performanceSpecs);
+        return [os, chipset].filter(Boolean).join(" / ");
+      },
     },
     {
       label: "Memory",
@@ -128,7 +119,7 @@ function getRows(): ComparisonRow[] {
           : getSectionValue(device.fullSpecs?.Memory, ["Internal", "Card slot", "RAM"]),
     },
     {
-      label: "Main camera",
+      label: "Main Camera",
       icon: Camera,
       values: (device) => getFallbackSectionValue(device, "Main Camera", ["Setup", "Single", "Dual", "Triple", "Quad", "Features", "Video"], device.cameraSpecs),
     },
@@ -203,8 +194,6 @@ export function ComparisonTable({ devices }: { devices: CompareDevice[] }) {
                     </div>
                     <div className="flex items-center gap-3 text-xs uppercase tracking-[0.14em] text-research-textMuted">
                       <span>{device.releaseDate ? formatDate(device.releaseDate) : "Unknown release"}</span>
-                      <span>/</span>
-                      <span>{formatCurrency(device.price)}</span>
                     </div>
                   </div>
                 </th>

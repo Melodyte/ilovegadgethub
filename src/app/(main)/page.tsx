@@ -17,6 +17,20 @@ const BRAND_TILE_MAP: Record<string, string> = {
   oppo: "/images/brand-tiles/oppo.png",
 };
 
+const HERO_SIDE_IMAGE_FALLBACKS = [
+  "/images/editorial/news-iphone-camera-upgrade.png",
+  "/images/editorial/news-snapdragon-elite-analysis.png",
+  "/images/editorial/news-google-pixel-rumor.png",
+];
+
+const TRENDING_IMAGE_FALLBACKS = [
+  "/images/editorial/news-huawei-watch.png",
+  "/images/editorial/news-xiaomi-ultra.png",
+  "/images/editorial/news-google-tensor-g4.png",
+  "/images/editorial/news-nothing-ear.png",
+  "/images/editorial/news-fitbit-charge.png",
+];
+
 function formatDate(value: Date | null | undefined) {
   if (!value) return "Recent";
   return value.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).toUpperCase();
@@ -151,7 +165,7 @@ export default async function HomePage() {
           </Link>
 
           <div className="grid gap-3">
-            {sideStories.map((story) => (
+            {sideStories.map((story, index) => (
               <Link key={story.id} href={`/news/${story.slug}`} className="group grid overflow-hidden rounded-2xl border border-research-border bg-white/90 sm:grid-cols-[1fr_220px]">
                 <div className="space-y-3 p-5 sm:p-6">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">{categoryLabel(story.category)}</p>
@@ -160,13 +174,13 @@ export default async function HomePage() {
                 </div>
                 <div className="relative min-h-[180px] border-t border-research-border bg-research-muted/40 sm:min-h-full sm:border-l sm:border-t-0">
                   <Image
-                    src={story.coverImage || "/images/editorial/news-iphone-camera-upgrade.png"}
+                    src={HERO_SIDE_IMAGE_FALLBACKS[index] || story.coverImage || "/images/editorial/news-iphone-camera-upgrade.png"}
                     alt={story.title}
                     fill
                     className="object-cover transition duration-500 group-hover:scale-[1.02]"
                     sizes="(max-width: 640px) 100vw, 240px"
                   />
-                  <div className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-white/95 to-transparent" />
+                  <div className="absolute inset-0 bg-[linear-gradient(95deg,rgba(255,255,255,0.98)_0%,rgba(255,255,255,0.93)_38%,rgba(255,255,255,0.65)_65%,rgba(255,255,255,0.06)_100%)]" />
                 </div>
               </Link>
             ))}
@@ -210,10 +224,10 @@ export default async function HomePage() {
           </Link>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-          {trendingStories.map((story) => (
+          {trendingStories.map((story, index) => (
             <Link key={story.id} href={`/news/${story.slug}`} className="overflow-hidden rounded-xl border border-research-border bg-[rgba(255,255,255,0.72)] transition hover:border-primary/30">
               <div className="relative aspect-[6/5] border-b border-research-border bg-research-muted/30">
-                <Image src={story.coverImage || "/images/editorial/news-huawei-watch.png"} alt={story.title} fill className="object-cover" sizes="(max-width: 1280px) 50vw, 20vw" />
+                <Image src={TRENDING_IMAGE_FALLBACKS[index] || story.coverImage || "/images/editorial/news-huawei-watch.png"} alt={story.title} fill className="object-cover" sizes="(max-width: 1280px) 50vw, 20vw" />
               </div>
               <div className="space-y-2 p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">{categoryLabel(story.category)}</p>
@@ -290,7 +304,7 @@ export default async function HomePage() {
                 </div>
                 <div className="relative min-h-[180px] border-t border-research-border bg-research-muted/30 md:border-l md:border-t-0">
                   <Image src={story.coverImage || "/images/editorial/review-smartwatch-performance.png"} alt={story.title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 180px" />
-                  <div className="absolute inset-y-0 left-0 w-14 bg-gradient-to-r from-white/95 to-transparent" />
+                  <div className="absolute inset-0 bg-[linear-gradient(95deg,rgba(255,255,255,0.98)_0%,rgba(255,255,255,0.9)_38%,rgba(255,255,255,0.6)_65%,rgba(255,255,255,0.06)_100%)]" />
                 </div>
               </Link>
             ))}
@@ -375,7 +389,7 @@ export default async function HomePage() {
               href={`/brands/${slug}`}
               className="flex min-h-[88px] items-center justify-center rounded-lg border border-research-border bg-[rgba(255,255,255,0.72)] px-4 py-4 text-center text-lg font-semibold tracking-[-0.03em] text-research-text transition hover:border-primary/30 hover:text-primary"
             >
-              <div className="relative h-11 w-full max-w-[140px]">
+              <div className="relative h-12 w-full max-w-[158px]">
                 <Image src={imagePath} alt={slug} fill className="object-contain" sizes="120px" />
               </div>
             </Link>

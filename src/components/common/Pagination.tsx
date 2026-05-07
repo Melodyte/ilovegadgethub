@@ -11,8 +11,10 @@ export function Pagination({ page, totalPages, hrefForPage }: PaginationProps) {
     return <p className="text-sm text-slate-500">Page 1 of 1</p>;
   }
 
-  const visibleSet = new Set<number>([1, totalPages, page, page - 1, page + 1].filter((value) => value >= 1 && value <= totalPages));
-  const pages = Array.from(visibleSet).sort((a, b) => a - b);
+  const pages =
+    totalPages <= 9
+      ? Array.from({ length: totalPages }, (_, index) => index + 1)
+      : [...Array.from({ length: 8 }, (_, index) => index + 1), totalPages];
   const tokens: Array<number | "ellipsis"> = [];
   for (let index = 0; index < pages.length; index += 1) {
     const current = pages[index];

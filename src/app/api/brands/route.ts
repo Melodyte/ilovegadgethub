@@ -4,8 +4,27 @@ import { brandSchema } from "@/lib/validations";
 import { failure, success } from "@/lib/api-response";
 import { requireRole } from "@/lib/auth-guards";
 
-export async function GET() {
-  const brands = await prisma.brand.findMany({ orderBy: { name: "asc" } });
+export async function GET(req: NextRequest) {
+  const { searchParams } = new URL(req.url);
+  const q = searchParams.get("q")?.trim() || "";
+  const brands = await prisma.brand.findMany({
+    where: q
+      ? {
+          OR: [
+            { name: { contains: q, mode: "insensitive" } },
+            { slug: { contains: q, mode: "insensitive" } },
+          ],
+        }
+      : undefined,
+    orderBy: { name: "asc" },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      _count: { select: { devices: true } },
+    },
+    take: 40,
+  });
   return success(brands);
 }
 
