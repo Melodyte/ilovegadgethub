@@ -327,6 +327,8 @@
     "news:import:all:ai": "NEWS_AI_REWRITE_ENABLED=1 tsx scripts/import-tech-trend-rss.ts",
     "news:watch": "tsx scripts/watch-tech-news.ts",
     "news:watch:dry": "tsx scripts/watch-tech-news.ts --dry-run",
+    "news:queue:refresh-source": "tsx scripts/refresh-queued-source-content.ts",
+    "news:queue:refresh-source:dry": "tsx scripts/refresh-queued-source-content.ts --dry-run",
     "news:triage:publish": "tsx scripts/publish-triage-news.ts",
     "news:triage:publish:dry": "tsx scripts/publish-triage-news.ts --dry-run",
     "admin:setup": "tsx scripts/setup-admin-user.ts",
