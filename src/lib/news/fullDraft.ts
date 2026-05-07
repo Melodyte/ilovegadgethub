@@ -1,4 +1,5 @@
 import { stripHtml } from "@/lib/news/trendBrief";
+import { fetchSourceContext } from "@/lib/news/sourceContext";
 
 type FullDraftInput = {
   title: string;
@@ -56,14 +57,20 @@ function parseJsonBlock(input: string) {
 }
 
 export async function generateFullDraft(input: FullDraftInput) {
-  const fallback = fallbackFullDraft(input);
+  const source = input.sourceUrl || extractSourceUrl(input.content) || "";
+  const sourceContext = source ? await fetchSourceContext(source) : null;
+  const enrichedFallbackSeed: FullDraftInput = {
+    ...input,
+    excerpt: sourceContext?.description || input.excerpt,
+    content: [input.content, sourceContext?.body || ""].filter(Boolean).join("\n\n"),
+  };
+  const fallback = fallbackFullDraft(enrichedFallbackSeed);
   const apiKey = process.env.OPENAI_API_KEY?.trim();
   const enabled = process.env.NEWS_AI_REWRITE_ENABLED === "1" || process.env.NEWS_AI_REWRITE_ENABLED === "true";
   if (!enabled || !apiKey) return fallback;
 
   const model = process.env.NEWS_AI_REWRITE_MODEL?.trim() || "gpt-4.1-mini";
   const timeoutMs = Number.parseInt(process.env.NEWS_AI_REWRITE_TIMEOUT_MS || "20000", 10);
-  const source = input.sourceUrl || extractSourceUrl(input.content) || "";
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), Number.isFinite(timeoutMs) ? timeoutMs : 20000);
 
@@ -104,6 +111,9 @@ export async function generateFullDraft(input: FullDraftInput) {
                   `title: ${cleanSentence(input.title).slice(0, 180)}`,
                   `excerpt: ${cleanSentence(input.excerpt).slice(0, 280)}`,
                   `existing content: ${cleanSentence(input.content).slice(0, 2500)}`,
+                  `source page title: ${cleanSentence(sourceContext?.title || "").slice(0, 220)}`,
+                  `source page description: ${cleanSentence(sourceContext?.description || "").slice(0, 500)}`,
+                  `source page body excerpt: ${cleanSentence(sourceContext?.body || "").slice(0, 5000)}`,
                   `source url: ${source || "unknown"}`,
                 ].join("\n"),
               },
