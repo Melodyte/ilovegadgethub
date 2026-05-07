@@ -122,7 +122,7 @@ export function CompareActions({ slug, devices }: Props) {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/40">
+    <div className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 sm:flex-row sm:flex-wrap sm:items-center dark:border-slate-800 dark:bg-slate-900/40">
       <Button type="button" variant="outline" onClick={copyLink}>
         {copyState === "copied" ? "Copied" : copyState === "error" ? "Copy failed" : "Copy link"}
       </Button>

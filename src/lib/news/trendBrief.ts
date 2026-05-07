@@ -53,8 +53,5 @@ export function buildTrendBriefContent(input: TrendBriefInput) {
     `What happened: ${summary || input.title}.`,
     "",
     "Why it matters: This update touches launch timing, platform direction, or product positioning in categories our archive already tracks, so it helps readers connect fast-moving announcements with the device database on the site.",
-    "",
-    `Source note: This brief was independently rewritten from publicly reported facts in ${input.sourceName}'s coverage. Original source: ${input.sourceUrl}`,
   ].join("\n");
 }
-

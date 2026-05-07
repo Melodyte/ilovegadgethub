@@ -1,5 +1,7 @@
 import { listDevices } from "@/lib/db/devices";
 import { SearchResults } from "@/components/search/SearchResults";
+import { SearchBar } from "@/components/search/SearchBar";
+import { Pagination } from "@/components/common/Pagination";
 import { Category } from "@prisma/client";
 import Link from "next/link";
 
@@ -59,6 +61,9 @@ export default async function DevicesPage({ searchParams }: { searchParams: Reco
           Browse the full catalog by brand, category, and search terms while keeping the focus on specs, model history, and comparison-ready discovery.
         </p>
       </div>
+      <div className="max-w-2xl">
+        <SearchBar placeholder="Search devices, brands, and specs" />
+      </div>
       <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-research-textMuted">
           <Link href={hrefForCategory(undefined)} className={`rounded-md border px-3 py-2 transition ${!category ? "border-primary/30 bg-research-highlightSoft/70 text-primary" : "border-research-border bg-research-elevated hover:border-primary/30 hover:text-primary"}`}>
@@ -86,20 +91,7 @@ export default async function DevicesPage({ searchParams }: { searchParams: Reco
           </div>
         </div>
         <SearchResults devices={items} />
-        <div className="flex items-center justify-between">
-          {page > 1 ? (
-            <Link href={hrefForPage(page - 1)} className="text-primary underline">
-              Previous
-            </Link>
-          ) : (
-            <span />
-          )}
-          {page < totalPages ? (
-            <Link href={hrefForPage(page + 1)} className="text-primary underline">
-              Next
-            </Link>
-          ) : null}
-        </div>
+        <Pagination page={page} totalPages={totalPages} hrefForPage={hrefForPage} />
       </div>
     </div>
   );

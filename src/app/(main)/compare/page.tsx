@@ -8,7 +8,7 @@ export default function CompareIndexPage() {
         <p className="eyebrow">Comparison</p>
         <h1 className="page-title text-research-text">Compare devices</h1>
         <p className="max-w-3xl text-sm leading-7 text-research-textMuted">
-          Add up to four devices from any brand, inspect key differences first, then drill down into full specs in a clean side-by-side matrix.
+          Add up to three devices from any brand, inspect key differences first, then drill down into full specs in a clean side-by-side matrix.
         </p>
       </div>
       <Suspense fallback={<div className="surface-panel p-5 text-sm text-research-textMuted">Loading comparison tools...</div>}>

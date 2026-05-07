@@ -120,7 +120,7 @@ export default async function CompareDetailPage({ params }: { params: { slug: st
       <div className="space-y-1">
         <p className="text-xs font-semibold uppercase tracking-wide text-primary">Shareable comparison</p>
         <h1 className="text-3xl font-bold">{params.slug}</h1>
-        <p className="text-sm text-slate-500">A live Samsung-style spec compare built for quick scanning and sharing.</p>
+        <p className="text-sm text-slate-500">A structured device comparison built for quick scanning and sharing.</p>
       </div>
       <CompareActions slug={params.slug} devices={normalizedDevices} />
       <ComparisonTable devices={normalizedDevices} />

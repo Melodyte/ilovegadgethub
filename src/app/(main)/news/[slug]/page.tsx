@@ -23,6 +23,7 @@ export default async function ArticlePage({ params }: { params: { slug: string }
     .split(/\n{2,}/)
     .map((paragraph) => paragraph.trim())
     .filter(Boolean);
+  const visibleBlocks = blocks.filter((block) => !/^Source note:/i.test(block));
 
   const renderBlock = (block: string, index: number) => {
     const sourceMatch = block.match(/(https?:\/\/[^\s]+)$/i);
@@ -79,7 +80,7 @@ export default async function ArticlePage({ params }: { params: { slug: string }
         <p className="max-w-3xl text-base leading-8 text-research-text sm:text-lg">{article.excerpt}</p>
       </div>
       <div className="space-y-5">
-        {blocks.map((block, index) => renderBlock(block, index))}
+        {visibleBlocks.map((block, index) => renderBlock(block, index))}
       </div>
     </article>
   );

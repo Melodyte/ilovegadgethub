@@ -73,24 +73,36 @@ export function Header() {
           </div>
         </div>
 
-        {isMobileMenuOpen && (
-          <div
-            id="mobile-navigation"
-            className="surface-panel absolute left-0 right-0 top-[calc(100%+0.6rem)] mx-1 flex flex-col gap-2 p-3 md:hidden"
-          >
-            <SearchBar placeholder="Search the catalog" />
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="rounded-2xl px-4 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-white/80 hover:text-primary dark:text-slate-200 dark:hover:bg-slate-900/70"
-              >
-                {item.label}
-              </Link>
-            ))}
+        <div
+          className={`fixed inset-0 z-40 bg-[rgba(8,15,28,0.28)] backdrop-blur-[2px] transition-opacity duration-300 md:hidden ${
+            isMobileMenuOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
+          }`}
+          onClick={() => setIsMobileMenuOpen(false)}
+          aria-hidden={!isMobileMenuOpen}
+        />
+        <aside
+          id="mobile-navigation"
+          className={`fixed right-0 top-0 z-50 h-dvh w-[88vw] max-w-sm border-l border-research-border bg-[rgba(248,251,255,0.96)] px-5 pb-6 pt-20 shadow-[0_20px_80px_rgba(15,23,42,0.16)] backdrop-blur-2xl transition-transform duration-300 md:hidden ${
+            isMobileMenuOpen ? "translate-x-0" : "translate-x-full"
+          }`}
+          aria-hidden={!isMobileMenuOpen}
+        >
+          <div className="space-y-4">
+            <SearchBar placeholder="Search devices and specs" />
+            <nav className="grid gap-1">
+              {navItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="border-b border-research-border/80 px-1 py-4 text-base font-semibold text-slate-700 transition-colors hover:text-primary dark:text-slate-200"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
           </div>
-        )}
+        </aside>
       </header>
     </div>
   );

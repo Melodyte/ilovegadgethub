@@ -15,7 +15,6 @@ const BRAND_TILE_MAP: Record<string, string> = {
   oneplus: "/images/brand-tiles/oneplus.png",
   vivo: "/images/brand-tiles/vivo.png",
   oppo: "/images/brand-tiles/oppo.png",
-  sony: "/images/brand-tiles/sony.png",
 };
 
 function formatDate(value: Date | null | undefined) {

@@ -22,17 +22,17 @@ export function Pagination({ page, totalPages, hrefForPage }: PaginationProps) {
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 px-0 py-3 text-sm">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-research-border/80 px-0 py-4 text-sm">
       <p className="text-research-textMuted/90">
         Page {page} of {totalPages}
       </p>
-      <div className="flex flex-wrap items-center gap-1.5 text-sm">
+      <div className="flex flex-wrap items-center gap-2 text-sm">
         {page > 1 ? (
-          <Link href={hrefForPage(page - 1)} className="font-medium text-research-textMuted transition-colors hover:text-primary">Prev,</Link>
+          <Link href={hrefForPage(page - 1)} className="font-medium text-research-textMuted transition-colors hover:text-primary">Prev</Link>
         ) : null}
         {tokens.map((token, index) =>
           token === "ellipsis" ? (
-            <span key={`ellipsis-${index}`} className="text-research-textMuted">...,</span>
+            <span key={`ellipsis-${index}`} className="text-research-textMuted">...</span>
           ) : (
             <Link
               key={token}
@@ -41,12 +41,11 @@ export function Pagination({ page, totalPages, hrefForPage }: PaginationProps) {
               className={token === page ? "font-semibold text-primary" : "font-medium text-research-text transition-colors hover:text-primary"}
             >
               {token}
-              {index < tokens.length - 1 ? "," : ""}
             </Link>
           ),
         )}
         {page < totalPages ? (
-          <Link href={hrefForPage(page + 1)} className="font-medium text-research-textMuted transition-colors hover:text-primary">, Next</Link>
+          <Link href={hrefForPage(page + 1)} className="font-medium text-research-textMuted transition-colors hover:text-primary">Next</Link>
         ) : null}
       </div>
     </div>

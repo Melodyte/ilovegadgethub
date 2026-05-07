@@ -172,7 +172,7 @@ export function ComparisonSelector({ showPresets = true }: ComparisonSelectorPro
             .map((value) => value.trim())
             .filter(Boolean),
         ),
-      ).slice(0, 4);
+      ).slice(0, 3);
 
       if (seedIds.length === 0) return;
 
@@ -204,7 +204,7 @@ export function ComparisonSelector({ showPresets = true }: ComparisonSelectorPro
                 merged.push(device);
               }
             }
-            return merged.slice(0, 4);
+            return merged.slice(0, 3);
           });
         }
       } catch {
@@ -318,7 +318,7 @@ export function ComparisonSelector({ showPresets = true }: ComparisonSelectorPro
   function addDevice(device: SearchSuggestion) {
     setError(null);
     if (selectedIds.has(device.id)) return;
-    if (selected.length >= 4) return;
+    if (selected.length >= 3) return;
     setSelected((previous) => [...previous, device]);
     setQuery("");
     setSuggestions([]);
@@ -363,7 +363,7 @@ export function ComparisonSelector({ showPresets = true }: ComparisonSelectorPro
         }),
       );
       const nextSelected = resolved.filter((device): device is SearchSuggestion => Boolean(device));
-      setSelected(nextSelected.slice(0, 4));
+      setSelected(nextSelected.slice(0, 3));
     } catch {
       setError("Could not load the preset comparison.");
     } finally {
@@ -389,7 +389,7 @@ export function ComparisonSelector({ showPresets = true }: ComparisonSelectorPro
       ) : null}
 
       <div className="space-y-2">
-        <p className="text-sm leading-7 text-research-textMuted">Select 2 to 4 devices and compare them live.</p>
+        <p className="text-sm leading-7 text-research-textMuted">Select 2 to 3 devices and compare them live.</p>
         <div className="relative">
           <Input
             placeholder="Search phones, tablets, and watches..."
@@ -487,9 +487,9 @@ export function ComparisonSelector({ showPresets = true }: ComparisonSelectorPro
         ))}
       </div>
 
-      <div className="flex items-center justify-between">
-        <p className="text-xs uppercase tracking-[0.14em] text-research-textMuted">Selected: {selected.length}/4</p>
-        <div className="flex items-center gap-2">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-xs uppercase tracking-[0.14em] text-research-textMuted">Selected: {selected.length}/3</p>
+        <div className="flex flex-wrap items-center gap-2">
           <Button type="button" variant="outline" onClick={() => exportComparisonCsv(comparisonDevices)} disabled={comparisonDevices.length < 2}>
             Export CSV
           </Button>

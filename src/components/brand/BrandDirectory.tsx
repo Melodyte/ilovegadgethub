@@ -14,11 +14,15 @@ async function getDirectoryBrands() {
   });
 }
 
-export async function BrandDirectory() {
+export async function BrandDirectory({ query = "" }: { query?: string }) {
+  const normalizedQuery = query.trim().toLowerCase();
   const brands = (await getDirectoryBrands()).filter(
     (brand) =>
       !brand.name.toLowerCase().includes("specreview test") &&
-      !brand.slug.toLowerCase().includes("specreview-test"),
+      !brand.slug.toLowerCase().includes("specreview-test") &&
+      (!normalizedQuery ||
+        brand.name.toLowerCase().includes(normalizedQuery) ||
+        brand.slug.toLowerCase().includes(normalizedQuery)),
   );
 
   return (
@@ -41,6 +45,7 @@ export async function BrandDirectory() {
           </Link>
         ))}
       </div>
+      {brands.length === 0 ? <p className="text-sm text-research-textMuted">No brands matched your search.</p> : null}
     </section>
   );
 }
