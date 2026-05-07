@@ -19,7 +19,48 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 export default async function ArticlePage({ params }: { params: { slug: string } }) {
   const article = await getArticleBySlug(params.slug);
   if (!article) return <p>Article not found.</p>;
-  const paragraphs = article.content.split(/\n{2,}/).map((paragraph) => paragraph.trim()).filter(Boolean);
+  const blocks = article.content
+    .split(/\n{2,}/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+
+  const renderBlock = (block: string, index: number) => {
+    const sourceMatch = block.match(/(https?:\/\/[^\s]+)$/i);
+    const headingMatch = block.match(/^([A-Za-z][A-Za-z\s&-]{2,40}):\s*([\s\S]+)$/);
+
+    if (headingMatch) {
+      return (
+        <p key={index} className="text-base leading-8 text-research-text sm:text-[1.08rem]">
+          <strong className="font-semibold">{headingMatch[1]}:</strong> {headingMatch[2]}
+        </p>
+      );
+    }
+
+    if (sourceMatch) {
+      const url = sourceMatch[1];
+      const intro = block.replace(url, "").trim();
+      return (
+        <div key={index} className="space-y-2">
+          {intro ? <p className="text-base leading-8 text-research-textMuted sm:text-[1.08rem]">{intro}</p> : null}
+          <a
+            href={url}
+            target="_blank"
+            rel="noreferrer"
+            className="break-all text-sm font-medium text-primary underline decoration-primary/40 underline-offset-4 transition hover:text-primary/80"
+          >
+            {url}
+          </a>
+        </div>
+      );
+    }
+
+    return (
+      <p key={index} className="text-base leading-8 text-research-textMuted sm:text-[1.08rem]">
+        {block}
+      </p>
+    );
+  };
+
   return (
     <article className="mx-auto max-w-4xl space-y-8">
       <script
@@ -34,19 +75,11 @@ export default async function ArticlePage({ params }: { params: { slug: string }
       ) : null}
       <div className="space-y-4">
         <p className="eyebrow">{article.category}</p>
-        <h1 className="text-[2.4rem] font-semibold leading-[1.02] tracking-[-0.04em] text-research-text sm:text-[3.2rem]">{article.title}</h1>
-        <p className="max-w-3xl text-base leading-8 text-research-textMuted sm:text-lg">{article.excerpt}</p>
+        <h1 className="text-[1.9rem] font-semibold leading-[1.02] tracking-[-0.04em] text-research-text sm:text-[3rem]">{article.title}</h1>
+        <p className="max-w-3xl text-base leading-8 text-research-text sm:text-lg">{article.excerpt}</p>
       </div>
-      <div className="space-y-5 text-base leading-8 text-research-textMuted">
-        {paragraphs.map((paragraph, index) =>
-          index === 0 ? (
-            <h2 key={index} className="text-xl font-semibold leading-snug tracking-[-0.02em] text-research-text">
-              {paragraph}
-            </h2>
-          ) : (
-            <p key={index}>{paragraph}</p>
-          ),
-        )}
+      <div className="space-y-5">
+        {blocks.map((block, index) => renderBlock(block, index))}
       </div>
     </article>
   );

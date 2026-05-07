@@ -25,6 +25,16 @@ const DEEP_REVIEW_SLUGS = [
   "the-fcc-wants-carriers-to-put-more-effort-into-preventing-spam-calls---or-get-punished",
   "lenovo-legion-tab-gen-5-lands-in-the-us",
 ];
+const BRAND_TILE_MAP: Record<string, string> = {
+  samsung: "/images/brand-tiles/samsung.png",
+  apple: "/images/brand-tiles/apple.png",
+  xiaomi: "/images/brand-tiles/xiaomi.png",
+  google: "/images/brand-tiles/google.png",
+  oneplus: "/images/brand-tiles/oneplus.png",
+  vivo: "/images/brand-tiles/vivo.png",
+  oppo: "/images/brand-tiles/oppo.png",
+  sony: "/images/brand-tiles/sony.png",
+};
 
 function formatDate(value: Date | null | undefined) {
   if (!value) return "Recent";
@@ -147,7 +157,7 @@ export default async function HomePage() {
                 <p className="text-[11px] uppercase tracking-[0.16em] text-white/78">
                   {topStory ? `${formatDate(topStory.publishedAt)}  •  FEATURE` : "LATEST  •  FEATURE"}
                 </p>
-                <h1 className="max-w-lg text-[2rem] font-semibold leading-[1.04] tracking-[-0.04em] text-white sm:text-[3.2rem]">
+                <h1 className="max-w-lg text-[1.95rem] font-semibold leading-[1.04] tracking-[-0.04em] text-white sm:text-[3.2rem]">
                   {topStory?.title || "News-led gadget coverage now sits at the center of ilovegadgethub."}
                 </h1>
                 <p className="max-w-lg text-sm leading-7 text-white/78 sm:text-base">
@@ -166,7 +176,7 @@ export default async function HomePage() {
               <Link key={story.id} href={`/news/${story.slug}`} className="group grid overflow-hidden rounded-2xl border border-research-border bg-[rgba(255,255,255,0.72)] sm:grid-cols-[1fr_220px]">
                 <div className="space-y-3 p-5 sm:p-6">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">{categoryLabel(story.category)}</p>
-                  <h2 className="text-[1.55rem] font-semibold leading-tight tracking-[-0.03em] text-research-text">{story.title}</h2>
+                  <h2 className="text-[1.25rem] font-semibold leading-tight tracking-[-0.03em] text-research-text sm:text-[1.55rem]">{story.title}</h2>
                   <p className="text-[11px] uppercase tracking-[0.14em] text-research-textMuted">{formatDate(story.publishedAt)}</p>
                 </div>
                 <div className="relative min-h-[180px] border-t border-research-border bg-research-muted/40 sm:min-h-full sm:border-l sm:border-t-0">
@@ -213,7 +223,7 @@ export default async function HomePage() {
 
       <section className="space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-[2rem] font-semibold tracking-[-0.04em] text-research-text">Trending news</h2>
+          <h2 className="text-[1.65rem] font-semibold tracking-[-0.04em] text-research-text sm:text-[2rem]">Trending news</h2>
           <Link href="/news" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
             View all news
             <ArrowRight className="h-4 w-4" />
@@ -237,13 +247,13 @@ export default async function HomePage() {
 
       <section className="space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-[2rem] font-semibold tracking-[-0.04em] text-research-text">Latest launches</h2>
+          <h2 className="text-[1.65rem] font-semibold tracking-[-0.04em] text-research-text sm:text-[2rem]">Latest launches</h2>
           <Link href="/devices?page=1&sort=latest" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
             View all launches
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        <div className="grid gap-4 grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
           {latestDevices.map((device) => (
             <Link key={device.id} href={`/devices/${device.slug}`} className="rounded-xl border border-research-border bg-[rgba(255,255,255,0.74)] p-4 transition hover:border-primary/30">
               <div className="relative mx-auto h-36 w-full max-w-[110px] bg-white">
@@ -261,7 +271,7 @@ export default async function HomePage() {
 
       <section className="space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-[2rem] font-semibold tracking-[-0.04em] text-research-text">Deep reviews</h2>
+          <h2 className="text-[1.65rem] font-semibold tracking-[-0.04em] text-research-text sm:text-[2rem]">Deep reviews</h2>
           <Link href="/news" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
             View all reviews
             <ArrowRight className="h-4 w-4" />
@@ -277,7 +287,7 @@ export default async function HomePage() {
                 <p className="text-[11px] uppercase tracking-[0.16em] text-research-textMuted">
                   {formatDate(deepReviewStories[0].publishedAt)}  •  IN-DEPTH REVIEW
                 </p>
-                <h3 className="text-[2.2rem] font-semibold leading-[1.04] tracking-[-0.04em] text-research-text">{deepReviewStories[0].title}</h3>
+                <h3 className="text-[1.7rem] font-semibold leading-[1.04] tracking-[-0.04em] text-research-text sm:text-[2.2rem]">{deepReviewStories[0].title}</h3>
                 <p className="max-w-xl text-base leading-8 text-research-textMuted">{deepReviewStories[0].excerpt}</p>
                 <span className="inline-flex items-center gap-2 text-sm font-semibold text-research-text">
                   Read review
@@ -308,9 +318,9 @@ export default async function HomePage() {
       </section>
 
       <section className="grid gap-4 lg:grid-cols-2">
-        <Link href="/compare" className="grid gap-4 rounded-2xl border border-research-border bg-[rgba(255,255,255,0.72)] p-6 transition hover:border-primary/30 md:grid-cols-[1fr_240px]">
+        <Link href="/compare" className="grid gap-4 rounded-2xl border border-research-border bg-[rgba(255,255,255,0.72)] p-5 sm:p-6 transition hover:border-primary/30 md:grid-cols-[1fr_240px]">
           <div className="space-y-4">
-            <h2 className="text-[2rem] font-semibold tracking-[-0.04em] text-research-text">Compare devices</h2>
+            <h2 className="text-[1.6rem] font-semibold tracking-[-0.04em] text-research-text sm:text-[2rem]">Compare devices</h2>
             <p className="max-w-md text-base leading-8 text-research-textMuted">Find the right device with our powerful comparison tools.</p>
             <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
               Compare now
@@ -322,7 +332,7 @@ export default async function HomePage() {
               <p className="inline-flex items-center gap-2"><SearchCheck className="h-4 w-4" /> Smart recommendations</p>
             </div>
           </div>
-          <div className="relative flex items-center justify-center">
+          <div className="relative hidden items-center justify-center sm:flex">
             {compareVisuals.map((device, index) => (
               <div
                 key={device.id}
@@ -335,9 +345,9 @@ export default async function HomePage() {
           </div>
         </Link>
 
-        <Link href="/brands" className="grid gap-4 rounded-2xl border border-research-border bg-[rgba(255,255,255,0.72)] p-6 transition hover:border-primary/30 md:grid-cols-[1fr_240px]">
+        <Link href="/brands" className="grid gap-4 rounded-2xl border border-research-border bg-[rgba(255,255,255,0.72)] p-5 sm:p-6 transition hover:border-primary/30 md:grid-cols-[1fr_240px]">
           <div className="space-y-4">
-            <h2 className="text-[2rem] font-semibold tracking-[-0.04em] text-research-text">Explore device archives</h2>
+            <h2 className="text-[1.6rem] font-semibold tracking-[-0.04em] text-research-text sm:text-[2rem]">Explore device archives</h2>
             <p className="max-w-md text-base leading-8 text-research-textMuted">Access our deep database of specs, reviews, and history.</p>
             <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
               Browse archives
@@ -348,7 +358,7 @@ export default async function HomePage() {
               <p className="inline-flex items-center gap-2"><SearchCheck className="h-4 w-4" /> Reviews and insights</p>
             </div>
           </div>
-          <div className="relative flex items-center justify-center">
+          <div className="relative hidden items-center justify-center sm:flex">
             {archiveStack.map((device, index) => (
               <div
                 key={device.id}
@@ -371,20 +381,26 @@ export default async function HomePage() {
 
       <section className="space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-[2rem] font-semibold tracking-[-0.04em] text-research-text">Browse brands</h2>
+          <h2 className="text-[1.65rem] font-semibold tracking-[-0.04em] text-research-text sm:text-[2rem]">Browse brands</h2>
           <Link href="/brands" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
             View all brands
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-8">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8">
           {topBrands.map((brand) => (
             <Link
               key={brand.id}
               href={`/brands/${brand.slug}`}
-              className="flex min-h-[88px] items-center justify-center rounded-xl border border-research-border bg-[rgba(255,255,255,0.72)] px-4 py-4 text-center text-lg font-semibold tracking-[-0.03em] text-research-text transition hover:border-primary/30 hover:text-primary"
+              className="flex min-h-[88px] items-center justify-center rounded-lg border border-research-border bg-[rgba(255,255,255,0.72)] px-4 py-4 text-center text-lg font-semibold tracking-[-0.03em] text-research-text transition hover:border-primary/30 hover:text-primary"
             >
-              {brand.name}
+              {BRAND_TILE_MAP[brand.slug] ? (
+                <div className="relative h-9 w-full max-w-[120px]">
+                  <Image src={BRAND_TILE_MAP[brand.slug]} alt={brand.name} fill className="object-contain" sizes="120px" />
+                </div>
+              ) : (
+                brand.name
+              )}
             </Link>
           ))}
         </div>

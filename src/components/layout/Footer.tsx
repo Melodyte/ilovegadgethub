@@ -1,23 +1,10 @@
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
 
-export async function Footer() {
-  const latestUpdates = await prisma.article.findMany({
-    where: { published: true },
-    orderBy: { publishedAt: "desc" },
-    take: 3,
-    select: {
-      id: true,
-      title: true,
-      slug: true,
-      publishedAt: true,
-    },
-  }).catch(() => []);
-
+export function Footer() {
   return (
     <footer className="container-page mt-14 pb-10">
       <div className="border-t border-research-border pt-8">
-        <div className="grid gap-8 lg:grid-cols-[1.1fr_repeat(4,minmax(0,1fr))]">
+        <div className="grid gap-8 lg:grid-cols-[1.1fr_repeat(3,minmax(0,1fr))]">
           <div className="space-y-4">
             <Link href="/" className="text-2xl font-semibold tracking-[-0.04em] text-research-text">
               ilovegadgethub
@@ -61,19 +48,6 @@ export async function Footer() {
             </div>
           </div>
 
-          <div className="space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-research-textMuted">Latest updates</p>
-            <div className="grid gap-3">
-              {latestUpdates.map((article) => (
-                <Link key={article.id} href={`/news/${article.slug}`} className="transition hover:text-primary">
-                  <p className="text-sm font-medium leading-6 text-research-text">{article.title}</p>
-                  <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-research-textMuted">
-                    {article.publishedAt ? article.publishedAt.toISOString().slice(0, 10) : "Recent"}
-                  </p>
-                </Link>
-              ))}
-            </div>
-          </div>
         </div>
 
         <div className="mt-10 flex flex-col gap-2 border-t border-research-border pt-4 text-xs text-research-textMuted sm:flex-row sm:items-center sm:justify-between">
@@ -84,4 +58,3 @@ export async function Footer() {
     </footer>
   );
 }
-
