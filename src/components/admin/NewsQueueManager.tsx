@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { ManualNewsComposer } from "@/components/admin/ManualNewsComposer";
 
 type AdminArticle = {
   id: string;
@@ -132,8 +133,24 @@ export function NewsQueueManager({ initialArticles }: Props) {
     }
   }
 
+  function insertArticle(article: AdminArticle) {
+    setArticles((current) => [article, ...current]);
+    setTab("queued");
+    setMessage("Manual article created.");
+  }
+
   return (
     <div className="space-y-4">
+      <ManualNewsComposer
+        onCreated={(article) =>
+          insertArticle({
+            ...article,
+            publishedAt: article.publishedAt,
+            createdAt: article.createdAt,
+          })
+        }
+      />
+
       <div className="flex flex-wrap items-center gap-2">
         <button
           className={`rounded border px-3 py-1 text-sm ${tab === "queued" ? "border-primary text-primary" : "border-slate-300 text-slate-700"}`}
