@@ -34,6 +34,7 @@ export function NewsQueueManager({ initialArticles }: Props) {
   const [message, setMessage] = useState<string>("");
   const [uploadingSlug, setUploadingSlug] = useState<string | null>(null);
   const [sendingTestEmail, setSendingTestEmail] = useState(false);
+  const [runningFetch, setRunningFetch] = useState(false);
 
   function getKind(article: AdminArticle) {
     return article.tags.includes("phone-news") ? "phone" : "tech";
@@ -151,6 +152,36 @@ export function NewsQueueManager({ initialArticles }: Props) {
     }
   }
 
+  async function runFetchNow() {
+    setRunningFetch(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/admin/news/fetch-now", { method: "POST" });
+      const json = await response.json();
+      if (!response.ok) {
+        setMessage(json?.error?.message || "News fetch failed.");
+        return;
+      }
+
+      const techQueued = Number(json?.data?.tech?.queued || 0);
+      const phoneQueued = Number(json?.data?.phone?.queued || 0);
+      const total = techQueued + phoneQueued;
+      setMessage(
+        total > 0
+          ? `Fetch complete. ${techQueued} tech item(s) and ${phoneQueued} phone item(s) were queued. Refreshing...`
+          : "Fetch complete. No new items were queued.",
+      );
+
+      if (total > 0) {
+        window.location.reload();
+      }
+    } catch {
+      setMessage("News fetch failed.");
+    } finally {
+      setRunningFetch(false);
+    }
+  }
+
   function insertArticle(article: AdminArticle) {
     setArticles((current) => [article, ...current]);
     setStatusTab("queued");
@@ -200,6 +231,13 @@ export function NewsQueueManager({ initialArticles }: Props) {
           onClick={() => setKindTab("phone")}
         >
           Phone News ({countBy("phone", statusTab)})
+        </button>
+        <button
+          className="rounded border border-blue-300 px-3 py-1 text-sm text-blue-700 disabled:opacity-50"
+          onClick={runFetchNow}
+          disabled={runningFetch}
+        >
+          {runningFetch ? "Fetching feeds..." : "Run fetch now"}
         </button>
         <button
           className="rounded border border-emerald-300 px-3 py-1 text-sm text-emerald-700 disabled:opacity-50"
