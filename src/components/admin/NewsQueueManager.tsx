@@ -28,19 +28,37 @@ function formatDate(value: string | null) {
 
 export function NewsQueueManager({ initialArticles }: Props) {
   const [articles, setArticles] = useState<AdminArticle[]>(initialArticles);
-  const [tab, setTab] = useState<"queued" | "published">("queued");
+  const [statusTab, setStatusTab] = useState<"queued" | "published">("queued");
+  const [kindTab, setKindTab] = useState<"all" | "tech" | "phone">("all");
   const [savingSlug, setSavingSlug] = useState<string | null>(null);
   const [message, setMessage] = useState<string>("");
   const [uploadingSlug, setUploadingSlug] = useState<string | null>(null);
   const [sendingTestEmail, setSendingTestEmail] = useState(false);
 
+  function getKind(article: AdminArticle) {
+    return article.tags.includes("phone-news") ? "phone" : "tech";
+  }
+
   const visible = useMemo(
-    () => articles.filter((article) => (tab === "queued" ? !article.published : article.published)),
-    [articles, tab],
+    () =>
+      articles.filter((article) => {
+        const matchesStatus = statusTab === "queued" ? !article.published : article.published;
+        const matchesKind = kindTab === "all" ? true : getKind(article) === kindTab;
+        return matchesStatus && matchesKind;
+      }),
+    [articles, kindTab, statusTab],
   );
 
   function updateLocal(slug: string, changes: Partial<AdminArticle>) {
     setArticles((current) => current.map((article) => (article.slug === slug ? { ...article, ...changes } : article)));
+  }
+
+  function countBy(kind: "all" | "tech" | "phone", status: "queued" | "published") {
+    return articles.filter((article) => {
+      const matchesStatus = status === "queued" ? !article.published : article.published;
+      const matchesKind = kind === "all" ? true : getKind(article) === kind;
+      return matchesStatus && matchesKind;
+    }).length;
   }
 
   async function saveArticle(slug: string, payload: Partial<AdminArticle>) {
@@ -135,7 +153,8 @@ export function NewsQueueManager({ initialArticles }: Props) {
 
   function insertArticle(article: AdminArticle) {
     setArticles((current) => [article, ...current]);
-    setTab("queued");
+    setStatusTab("queued");
+    setKindTab("all");
     setMessage("Manual article created.");
   }
 
@@ -153,16 +172,34 @@ export function NewsQueueManager({ initialArticles }: Props) {
 
       <div className="flex flex-wrap items-center gap-2">
         <button
-          className={`rounded border px-3 py-1 text-sm ${tab === "queued" ? "border-primary text-primary" : "border-slate-300 text-slate-700"}`}
-          onClick={() => setTab("queued")}
+          className={`rounded border px-3 py-1 text-sm ${statusTab === "queued" ? "border-primary text-primary" : "border-slate-300 text-slate-700"}`}
+          onClick={() => setStatusTab("queued")}
         >
-          Queue ({articles.filter((a) => !a.published).length})
+          Queue ({countBy(kindTab, "queued")})
         </button>
         <button
-          className={`rounded border px-3 py-1 text-sm ${tab === "published" ? "border-primary text-primary" : "border-slate-300 text-slate-700"}`}
-          onClick={() => setTab("published")}
+          className={`rounded border px-3 py-1 text-sm ${statusTab === "published" ? "border-primary text-primary" : "border-slate-300 text-slate-700"}`}
+          onClick={() => setStatusTab("published")}
         >
-          Published ({articles.filter((a) => a.published).length})
+          Published ({countBy(kindTab, "published")})
+        </button>
+        <button
+          className={`rounded border px-3 py-1 text-sm ${kindTab === "all" ? "border-primary text-primary" : "border-slate-300 text-slate-700"}`}
+          onClick={() => setKindTab("all")}
+        >
+          All ({countBy("all", statusTab)})
+        </button>
+        <button
+          className={`rounded border px-3 py-1 text-sm ${kindTab === "tech" ? "border-primary text-primary" : "border-slate-300 text-slate-700"}`}
+          onClick={() => setKindTab("tech")}
+        >
+          Tech News ({countBy("tech", statusTab)})
+        </button>
+        <button
+          className={`rounded border px-3 py-1 text-sm ${kindTab === "phone" ? "border-primary text-primary" : "border-slate-300 text-slate-700"}`}
+          onClick={() => setKindTab("phone")}
+        >
+          Phone News ({countBy("phone", statusTab)})
         </button>
         <button
           className="rounded border border-emerald-300 px-3 py-1 text-sm text-emerald-700 disabled:opacity-50"
@@ -182,6 +219,7 @@ export function NewsQueueManager({ initialArticles }: Props) {
               <div>
                 <p className="text-xs uppercase tracking-wide text-slate-500">{article.category}</p>
                 <p className="text-sm text-slate-600">{article.slug}</p>
+                <p className="text-xs text-slate-500">{getKind(article) === "phone" ? "Phone News" : "Tech News"}</p>
               </div>
               <p className="text-xs text-slate-500">Published: {formatDate(article.publishedAt)}</p>
             </div>

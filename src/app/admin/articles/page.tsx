@@ -25,7 +25,7 @@ export default async function AdminArticlesPage() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">News Queue</h1>
-      <p className="text-sm text-slate-600">Edit, add image, and publish queued tech news from external sources.</p>
+      <p className="text-sm text-slate-600">Review queued tech news and phone news, edit the copy, add images, and publish when ready.</p>
       <NewsQueueManager
         initialArticles={articles.map((article) => ({
           ...article,

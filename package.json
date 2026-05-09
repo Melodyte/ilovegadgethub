@@ -327,6 +327,7 @@
     "news:import:all": "tsx scripts/import-tech-trend-rss.ts",
     "news:import:all:ai": "NEWS_AI_REWRITE_ENABLED=1 tsx scripts/import-tech-trend-rss.ts",
     "news:import:phones": "tsx scripts/import-phone-news.ts",
+    "news:fetch:all": "tsx scripts/watch-tech-news.ts && tsx scripts/import-phone-news.ts",
     "news:watch": "tsx scripts/watch-tech-news.ts",
     "news:watch:dry": "tsx scripts/watch-tech-news.ts --dry-run",
     "news:queue:refresh-source": "tsx scripts/refresh-queued-source-content.ts",
