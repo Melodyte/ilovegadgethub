@@ -2,6 +2,7 @@ import Image from "next/image";
 import { getArticleBySlug } from "@/lib/db/articles";
 import type { Metadata } from "next";
 import { articleJsonLd, buildMetadata } from "@/lib/seo";
+import { getPreferredArticleImage } from "@/lib/article-images";
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const article = await getArticleBySlug(params.slug);
@@ -12,7 +13,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     title: article.title,
     description: article.excerpt || "Latest gadget insights and news.",
     path: `/news/${article.slug}`,
-    image: article.coverImage || "/images/placeholder.svg",
+    image: getPreferredArticleImage(article.coverImage),
   });
 }
 
@@ -24,6 +25,7 @@ export default async function ArticlePage({ params }: { params: { slug: string }
     .map((paragraph) => paragraph.trim())
     .filter(Boolean);
   const visibleBlocks = blocks.filter((block) => !/^Source note:/i.test(block));
+  const heroImage = getPreferredArticleImage(article.coverImage);
 
   const renderBlock = (block: string, index: number) => {
     const sourceMatch = block.match(/(https?:\/\/[^\s]+)$/i);
@@ -69,11 +71,9 @@ export default async function ArticlePage({ params }: { params: { slug: string }
         suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd({ title: article.title, description: article.excerpt || "", publishedAt: article.publishedAt })) }}
       />
-      {article.coverImage ? (
-        <div className="relative aspect-[16/8] overflow-hidden rounded-2xl border border-research-border bg-research-muted/30">
-          <Image src={article.coverImage} alt={article.title} fill className="object-cover" sizes="(max-width: 1024px) 100vw, 1024px" />
-        </div>
-      ) : null}
+      <div className="relative aspect-[16/8] overflow-hidden rounded-2xl border border-research-border bg-research-muted/30">
+        <Image src={heroImage} alt={article.title} fill className="object-cover" sizes="(max-width: 1024px) 100vw, 1024px" />
+      </div>
       <div className="space-y-4">
         <p className="eyebrow">{article.category}</p>
         <h1 className="text-[1.9rem] font-semibold leading-[1.02] tracking-[-0.04em] text-research-text sm:text-[3rem]">{article.title}</h1>

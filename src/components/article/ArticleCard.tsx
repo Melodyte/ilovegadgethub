@@ -1,25 +1,26 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Card } from "@/components/ui/card";
+import { getPreferredArticleImage } from "@/lib/article-images";
 
 export function ArticleCard({
   article,
 }: {
   article: { title: string; slug: string; excerpt: string | null; category: string; coverImage?: string | null; publishedAt?: Date | null };
 }) {
+  const imageSrc = getPreferredArticleImage(article.coverImage);
+
   return (
     <Card className="group overflow-hidden rounded-xl p-0 transition hover:-translate-y-1 hover:border-primary/30">
-      {article.coverImage ? (
-        <div className="relative aspect-[16/10] border-b border-research-border bg-research-muted/40">
-          <Image
-            src={article.coverImage}
-            alt={article.title}
-            fill
-            className="object-cover"
-            sizes="(max-width: 768px) 100vw, 50vw"
-          />
-        </div>
-      ) : null}
+      <div className="relative aspect-[16/10] border-b border-research-border bg-research-muted/40">
+        <Image
+          src={imageSrc}
+          alt={article.title}
+          fill
+          className="object-cover"
+          sizes="(max-width: 768px) 100vw, 50vw"
+        />
+      </div>
       <div className="p-5">
         <div className="flex items-center justify-between gap-3">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">{article.category}</p>
