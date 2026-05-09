@@ -48,6 +48,10 @@ function categoryLabel(input: string) {
   return input.replaceAll("_", " ");
 }
 
+function getArticleCoverImage(image: string | null | undefined, fallback: string) {
+  return image || fallback;
+}
+
 export default async function HomePage() {
   const [latestNews, deepAnalysisNews, latestDevices, compareDevices, archiveDevices] = await Promise.all([
     prisma.article.findMany({
@@ -144,7 +148,7 @@ export default async function HomePage() {
             </div>
             <div className="absolute inset-0">
               <Image
-                src={TOP_STORY_IMAGE}
+                src={getArticleCoverImage(topStory?.coverImage, TOP_STORY_IMAGE)}
                 alt={topStory?.title || "Top story"}
                 fill
                 className="object-cover transition duration-500 group-hover:scale-[1.02]"
@@ -183,7 +187,7 @@ export default async function HomePage() {
                 </div>
                 <div className="relative min-h-[180px] border-t border-research-border bg-research-muted/40 sm:min-h-full sm:border-l sm:border-t-0">
                   <Image
-                    src={HERO_SIDE_IMAGE_FALLBACKS[index] || story.coverImage || "/images/editorial/news-iphone-camera-upgrade.png"}
+                    src={getArticleCoverImage(story.coverImage, HERO_SIDE_IMAGE_FALLBACKS[index] || "/images/editorial/news-iphone-camera-upgrade.png")}
                     alt={story.title}
                     fill
                     className="object-cover transition duration-500 group-hover:scale-[1.02]"
@@ -236,7 +240,7 @@ export default async function HomePage() {
           {trendingStories.map((story, index) => (
             <Link key={story.id} href={`/news/${story.slug}`} className="overflow-hidden rounded-xl border border-research-border bg-[rgba(255,255,255,0.72)] transition hover:border-primary/30">
               <div className="relative aspect-[6/5] border-b border-research-border bg-research-muted/30">
-                <Image src={TRENDING_IMAGE_FALLBACKS[index] || story.coverImage || "/images/editorial/news-huawei-watch.png"} alt={story.title} fill className="object-cover" sizes="(max-width: 1280px) 50vw, 20vw" />
+                <Image src={getArticleCoverImage(story.coverImage, TRENDING_IMAGE_FALLBACKS[index] || "/images/editorial/news-huawei-watch.png")} alt={story.title} fill className="object-cover" sizes="(max-width: 1280px) 50vw, 20vw" />
               </div>
               <div className="space-y-2 p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">{categoryLabel(story.category)}</p>
@@ -284,7 +288,7 @@ export default async function HomePage() {
           {deepReviewStories[0] ? (
             <Link href={`/news/${deepReviewStories[0].slug}`} className="grid overflow-hidden rounded-2xl border border-research-border bg-white/90 md:grid-cols-[240px_1fr]">
               <div className="relative min-h-[280px] border-b border-research-border bg-research-muted/30 md:border-b-0 md:border-r">
-                <Image src={EDITORIAL_IMAGE_FALLBACKS[0]} alt={deepReviewStories[0].title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 280px" />
+                <Image src={getArticleCoverImage(deepReviewStories[0].coverImage, EDITORIAL_IMAGE_FALLBACKS[0])} alt={deepReviewStories[0].title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 280px" />
               </div>
               <div className="space-y-4 p-6">
                 <p className="text-[11px] uppercase tracking-[0.16em] text-research-textMuted">
@@ -312,7 +316,7 @@ export default async function HomePage() {
                   </span>
                 </div>
                 <div className="relative min-h-[180px] border-t border-research-border bg-research-muted/30 md:border-l md:border-t-0">
-                  <Image src={EDITORIAL_IMAGE_FALLBACKS[index + 1] || "/images/editorial/review-smartwatch-performance.png"} alt={story.title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 180px" />
+                  <Image src={getArticleCoverImage(story.coverImage, EDITORIAL_IMAGE_FALLBACKS[index + 1] || "/images/editorial/review-smartwatch-performance.png")} alt={story.title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 180px" />
                   <div className="absolute inset-0 bg-[linear-gradient(95deg,rgba(255,255,255,0.98)_0%,rgba(255,255,255,0.9)_38%,rgba(255,255,255,0.6)_65%,rgba(255,255,255,0.06)_100%)]" />
                 </div>
               </Link>
