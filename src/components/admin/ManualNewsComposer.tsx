@@ -47,7 +47,32 @@ const emptyForm: ManualArticle = {
 export function ManualNewsComposer({ onCreated }: Props) {
   const [form, setForm] = useState<ManualArticle>(emptyForm);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState<string>("");
+
+  async function uploadCover(file: File) {
+    setUploading(true);
+    setMessage("");
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const response = await fetch("/api/upload", { method: "POST", body: formData });
+      const json = await response.json();
+      if (!response.ok) {
+        setMessage(json?.error?.message || "Image upload failed.");
+        return;
+      }
+      const url = json?.data?.url as string | undefined;
+      if (!url) {
+        setMessage("Image upload failed.");
+        return;
+      }
+      setForm((current) => ({ ...current, coverImage: url }));
+      setMessage("Image uploaded.");
+    } finally {
+      setUploading(false);
+    }
+  }
 
   async function submit() {
     setSaving(true);
@@ -58,7 +83,7 @@ export function ManualNewsComposer({ onCreated }: Props) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           ...form,
-          tags: form.tags || [],
+          tags: [...(form.tags || []), "manual"],
           excerpt: form.excerpt?.trim() || undefined,
           coverImage: form.coverImage?.trim() || undefined,
           metaTitle: form.metaTitle?.trim() || undefined,
@@ -126,6 +151,19 @@ export function ManualNewsComposer({ onCreated }: Props) {
           value={form.coverImage}
           onChange={(event) => setForm((current) => ({ ...current, coverImage: event.target.value }))}
         />
+        <label className="flex items-center justify-center rounded border border-slate-300 px-3 py-2 text-sm">
+          {uploading ? "Uploading image..." : "Upload image"}
+          <input
+            type="file"
+            className="hidden"
+            accept="image/*"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (!file) return;
+              void uploadCover(file);
+            }}
+          />
+        </label>
         <input
           className="rounded border border-slate-300 px-3 py-2 text-sm"
           placeholder="Tags comma separated"

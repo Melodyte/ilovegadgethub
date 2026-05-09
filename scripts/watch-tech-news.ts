@@ -37,6 +37,7 @@ async function main() {
         autoPublished: summary.autoPublished,
         aiRewritten: summary.aiRewritten,
         sourceNativeCaptured: summary.sourceNativeCaptured,
+        skippedMissingSourceBody: summary.skippedMissingSourceBody,
         duplicates: summary.duplicates,
         sourceErrors: summary.sourceErrors,
         emailDigestSent: emailDigest.sent,

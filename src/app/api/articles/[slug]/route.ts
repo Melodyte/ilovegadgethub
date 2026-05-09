@@ -7,6 +7,7 @@ import { readTimeEstimate } from "@/lib/utils";
 
 export async function GET(_: NextRequest, { params }: { params: { slug: string } }) {
   const article = await prisma.article.findUnique({ where: { slug: params.slug }, include: { author: true } });
+  if (article?.tags.includes("deleted:manual")) return failure(404, { code: "NOT_FOUND", message: "Article not found" });
   if (!article) return failure(404, { code: "NOT_FOUND", message: "Article not found" });
   return success(article);
 }
@@ -47,7 +48,22 @@ export async function PUT(req: NextRequest, { params }: { params: { slug: string
 export async function DELETE(_: NextRequest, { params }: { params: { slug: string } }) {
   try {
     await requireRole(["ADMIN", "EDITOR"]);
-    await prisma.article.delete({ where: { slug: params.slug } });
+    const article = await prisma.article.findUnique({ where: { slug: params.slug } });
+    if (!article) return failure(404, { code: "NOT_FOUND", message: "Article not found" });
+    const tombstoneTags = article.tags
+      .filter((tag) => tag !== "triage:pending")
+      .filter((tag) => tag !== "triage:published:auto");
+    if (!tombstoneTags.includes("deleted:manual")) tombstoneTags.push("deleted:manual");
+    tombstoneTags.push(`deleted:at:${new Date().toISOString()}`);
+
+    await prisma.article.update({
+      where: { slug: params.slug },
+      data: {
+        published: false,
+        publishedAt: null,
+        tags: tombstoneTags,
+      },
+    });
     return success({ deleted: true });
   } catch {
     return failure(403, { code: "FORBIDDEN", message: "Editor/Admin required" });

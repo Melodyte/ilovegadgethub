@@ -11,10 +11,10 @@ export async function GET(req: NextRequest) {
   const take = Math.min(Number.parseInt(searchParams.get("take") || "100", 10) || 100, 300);
   const where =
     mode === "queued"
-      ? { published: false }
+      ? { published: false, NOT: { tags: { has: "deleted:manual" } } }
       : mode === "published"
-        ? { published: true }
-        : undefined;
+        ? { published: true, NOT: { tags: { has: "deleted:manual" } } }
+        : { NOT: { tags: { has: "deleted:manual" } } };
   const articles = await prisma.article.findMany({
     where,
     include: { author: true },

@@ -40,6 +40,13 @@ export function NewsQueueManager({ initialArticles }: Props) {
     return article.tags.includes("phone-news") ? "phone" : "tech";
   }
 
+  function getDraftStatus(article: AdminArticle) {
+    if (article.tags.includes("draft:source-native:captured")) return "Source captured";
+    if (article.tags.some((tag) => tag.startsWith("draft:source-native:"))) return "Fallback draft";
+    if (article.tags.includes("manual")) return "Manual";
+    return "Unlabeled";
+  }
+
   const visible = useMemo(
     () =>
       articles.filter((article) => {
@@ -257,7 +264,10 @@ export function NewsQueueManager({ initialArticles }: Props) {
               <div>
                 <p className="text-xs uppercase tracking-wide text-slate-500">{article.category}</p>
                 <p className="text-sm text-slate-600">{article.slug}</p>
-                <p className="text-xs text-slate-500">{getKind(article) === "phone" ? "Phone News" : "Tech News"}</p>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <p className="text-xs text-slate-500">{getKind(article) === "phone" ? "Phone News" : "Tech News"}</p>
+                  <p className="text-xs text-slate-500">{getDraftStatus(article)}</p>
+                </div>
               </div>
               <p className="text-xs text-slate-500">Published: {formatDate(article.publishedAt)}</p>
             </div>

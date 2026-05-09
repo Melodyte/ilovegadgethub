@@ -19,6 +19,7 @@ async function main() {
         scanned: summary.scanned,
         queued: summary.queued,
         sourceNativeCaptured: summary.sourceNativeCaptured,
+        skippedMissingSourceBody: summary.skippedMissingSourceBody,
         duplicates: summary.duplicates,
         sourceErrors: summary.sourceErrors,
         emailDigestSent: emailDigest.sent,

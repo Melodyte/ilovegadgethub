@@ -34,6 +34,7 @@ export type TechWatchSummary = {
   autoPublished: number;
   aiRewritten: number;
   sourceNativeCaptured: number;
+  skippedMissingSourceBody: number;
   duplicates: number;
   sourceErrors: number;
   queuedTitles: string[];
@@ -45,6 +46,7 @@ export type PhoneImportSummary = {
   queued: number;
   duplicates: number;
   sourceNativeCaptured: number;
+  skippedMissingSourceBody: number;
   sourceErrors: number;
   queuedTitles: string[];
 };
@@ -102,6 +104,7 @@ export async function runTechNewsWatch(prisma: PrismaClient, options: TechWatchO
   let autoPublished = 0;
   let aiRewritten = 0;
   let sourceNativeCaptured = 0;
+  let skippedMissingSourceBody = 0;
   let duplicates = 0;
   let sourceErrors = 0;
   const queuedTitles: string[] = [];
@@ -158,12 +161,14 @@ export async function runTechNewsWatch(prisma: PrismaClient, options: TechWatchO
         });
 
         const sourceContext = await fetchSourceContext(item.link);
-        const finalTitle = sourceContext?.title || rewritten.title;
-        const finalExcerpt = sourceContext?.description || rewritten.excerpt;
-        const finalContent = sourceContext
-          ? buildSourceNativeContent(sourceContext, item.description, item.link)
-          : rewritten.content;
-        if (sourceContext) sourceNativeCaptured += 1;
+        if (!sourceContext?.body?.trim()) {
+          skippedMissingSourceBody += 1;
+          continue;
+        }
+        const finalTitle = sourceContext.title || rewritten.title;
+        const finalExcerpt = sourceContext.description || rewritten.excerpt;
+        const finalContent = buildSourceNativeContent(sourceContext, item.description, item.link);
+        sourceNativeCaptured += 1;
 
         const mappedCategory = getMappedCategory(item.category, finalTitle, source.preferredCategory);
         const slugBase = slugify(finalTitle).slice(0, 82);
@@ -188,7 +193,7 @@ export async function runTechNewsWatch(prisma: PrismaClient, options: TechWatchO
                 `source-link:${linkHash}`,
                 `triage:score:${triage.score}`,
                 `triage:confidence:${triage.confidence}`,
-                `draft:source-native:${sourceContext ? "captured" : "fallback"}`,
+                "draft:source-native:captured",
                 published ? "triage:published:auto" : "triage:pending",
               ],
               published,
@@ -234,6 +239,7 @@ export async function runTechNewsWatch(prisma: PrismaClient, options: TechWatchO
     autoPublished,
     aiRewritten,
     sourceNativeCaptured,
+    skippedMissingSourceBody,
     duplicates,
     sourceErrors,
     queuedTitles,
@@ -251,6 +257,7 @@ export async function runPhoneNewsImport(prisma: PrismaClient, options: PhoneImp
   let queued = 0;
   let duplicates = 0;
   let sourceNativeCaptured = 0;
+  let skippedMissingSourceBody = 0;
   let sourceErrors = 0;
   const queuedTitles: string[] = [];
 
@@ -278,14 +285,16 @@ export async function runPhoneNewsImport(prisma: PrismaClient, options: PhoneImp
         }
 
         const context = await fetchSourceContext(link.url);
-        const title = context?.title || link.title;
-        const excerpt = context?.description || link.title;
-        const content = context
-          ? buildSourceNativeContent(context, link.title, link.url)
-          : `Title: ${link.title}\n\nSource: ${link.url}`;
+        if (!context?.body?.trim()) {
+          skippedMissingSourceBody += 1;
+          continue;
+        }
+        const title = context.title || link.title;
+        const excerpt = context.description || link.title;
+        const content = buildSourceNativeContent(context, link.title, link.url);
         const slugBase = slugify(title).slice(0, 82);
         const slug = `${slugBase}-${linkHash}`.slice(0, 95);
-        if (context) sourceNativeCaptured += 1;
+        sourceNativeCaptured += 1;
 
         if (!dryRun) {
           await prisma.article.upsert({
@@ -303,7 +312,7 @@ export async function runPhoneNewsImport(prisma: PrismaClient, options: PhoneImp
                 ...source.defaultTopics.map((topic) => `topic:${topic.toLowerCase()}`),
                 `source-id:${source.id}`,
                 `source-link:${linkHash}`,
-                `draft:source-native:${context ? "captured" : "listing-only"}`,
+                "draft:source-native:captured",
                 "triage:pending",
               ],
               published: false,
@@ -342,6 +351,7 @@ export async function runPhoneNewsImport(prisma: PrismaClient, options: PhoneImp
     queued,
     duplicates,
     sourceNativeCaptured,
+    skippedMissingSourceBody,
     sourceErrors,
     queuedTitles,
   };

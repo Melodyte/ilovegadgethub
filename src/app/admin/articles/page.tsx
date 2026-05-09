@@ -5,6 +5,11 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminArticlesPage() {
   const articles = await prisma.article.findMany({
+    where: {
+      NOT: {
+        tags: { has: "deleted:manual" },
+      },
+    },
     orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
     take: 250,
     select: {
