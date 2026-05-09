@@ -79,12 +79,29 @@ export function ManualNewsComposer({ onCreated }: Props) {
     setSaving(true);
     setMessage("");
     try {
+      const finalSlug = form.slug.trim() || slugify(form.title).slice(0, 90);
+      if (!form.title.trim() || form.title.trim().length < 5) {
+        setMessage("Title must be at least 5 characters.");
+        return;
+      }
+      if (!finalSlug || finalSlug.length < 3) {
+        setMessage("Slug could not be generated. Add a clearer title or enter a slug manually.");
+        return;
+      }
+      if (!form.content.trim() || form.content.trim().length < 20) {
+        setMessage("Content must be at least 20 characters.");
+        return;
+      }
+
       const response = await fetch("/api/articles", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           ...form,
+          slug: finalSlug,
           tags: [...(form.tags || []), "manual"],
+          title: form.title.trim(),
+          content: form.content.trim(),
           excerpt: form.excerpt?.trim() || undefined,
           coverImage: form.coverImage?.trim() || undefined,
           metaTitle: form.metaTitle?.trim() || undefined,
@@ -93,7 +110,13 @@ export function ManualNewsComposer({ onCreated }: Props) {
       });
       const json = await response.json();
       if (!response.ok) {
-        setMessage(json?.error?.message || "Could not create article.");
+        const details = json?.error?.details?.fieldErrors as Record<string, string[] | undefined> | undefined;
+        const firstDetail = details
+          ? Object.values(details)
+              .flat()
+              .filter(Boolean)[0]
+          : null;
+        setMessage(firstDetail || json?.error?.message || "Could not create article.");
         return;
       }
       const created = json?.data;

@@ -30,9 +30,10 @@ export async function POST(req: NextRequest) {
     const user = await requireRole(["ADMIN", "EDITOR"]);
     try {
       const body = await req.json();
+      const generatedSlug = slugify(String(body?.title || "")).slice(0, 90) || `manual-${Date.now()}`;
       const payload = {
         ...body,
-        slug: String(body?.slug || "").trim() || slugify(String(body?.title || "")).slice(0, 90),
+        slug: String(body?.slug || "").trim() || generatedSlug,
       };
       const parsed = articleSchema.safeParse(payload);
       if (!parsed.success) return failure(400, { code: "BAD_REQUEST", message: "Invalid payload", details: parsed.error.flatten() });
