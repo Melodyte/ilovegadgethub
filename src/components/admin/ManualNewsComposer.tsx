@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { slugify } from "@/lib/utils";
 
 type ManualArticle = {
   title: string;
@@ -131,7 +132,16 @@ export function ManualNewsComposer({ onCreated }: Props) {
           className="rounded border border-slate-300 px-3 py-2 text-sm"
           placeholder="Title"
           value={form.title}
-          onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))}
+          onChange={(event) =>
+            setForm((current) => {
+              const title = event.target.value;
+              const next = { ...current, title };
+              if (!current.slug.trim()) {
+                next.slug = slugify(title).slice(0, 90);
+              }
+              return next;
+            })
+          }
         />
         <input
           className="rounded border border-slate-300 px-3 py-2 text-sm"

@@ -1,9 +1,10 @@
 import { NextRequest } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { articleSchema } from "@/lib/validations";
 import { failure, success } from "@/lib/api-response";
 import { requireRole } from "@/lib/auth-guards";
-import { readTimeEstimate } from "@/lib/utils";
+import { readTimeEstimate, slugify } from "@/lib/utils";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -27,18 +28,29 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const user = await requireRole(["ADMIN", "EDITOR"]);
-    const body = await req.json();
-    const parsed = articleSchema.safeParse(body);
-    if (!parsed.success) return failure(400, { code: "BAD_REQUEST", message: "Invalid payload", details: parsed.error.flatten() });
-    const article = await prisma.article.create({
-      data: {
-        ...parsed.data,
-        authorId: user.id,
-        readTime: readTimeEstimate(parsed.data.content),
-        publishedAt: parsed.data.published ? new Date() : null,
-      },
-    });
-    return success(article);
+    try {
+      const body = await req.json();
+      const payload = {
+        ...body,
+        slug: String(body?.slug || "").trim() || slugify(String(body?.title || "")).slice(0, 90),
+      };
+      const parsed = articleSchema.safeParse(payload);
+      if (!parsed.success) return failure(400, { code: "BAD_REQUEST", message: "Invalid payload", details: parsed.error.flatten() });
+      const article = await prisma.article.create({
+        data: {
+          ...parsed.data,
+          authorId: user.id,
+          readTime: readTimeEstimate(parsed.data.content),
+          publishedAt: parsed.data.published ? new Date() : null,
+        },
+      });
+      return success(article);
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+        return failure(409, { code: "CONFLICT", message: "An article with this slug already exists. Change the slug and try again." });
+      }
+      return failure(500, { code: "CREATE_FAILED", message: error instanceof Error ? error.message : "Could not create article." });
+    }
   } catch {
     return failure(403, { code: "FORBIDDEN", message: "Editor/Admin required" });
   }

@@ -191,9 +191,9 @@ export function NewsQueueManager({ initialArticles }: Props) {
 
   function insertArticle(article: AdminArticle) {
     setArticles((current) => [article, ...current]);
-    setStatusTab("queued");
+    setStatusTab(article.published ? "published" : "queued");
     setKindTab("all");
-    setMessage("Manual article created.");
+    setMessage(article.published ? "Manual article published." : "Manual article created.");
   }
 
   return (
