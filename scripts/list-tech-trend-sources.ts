@@ -14,6 +14,7 @@ function main() {
       category: source.preferredCategory,
       topics: source.defaultTopics.join(", "),
       feedUrl: source.feedUrl,
+      listingUrl: source.listingUrl || "",
     }));
 
   console.table(rows);

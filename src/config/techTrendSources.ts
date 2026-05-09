@@ -17,6 +17,8 @@ export type TechTrendSource = {
   kind: SourceKind;
   feedUrl: string;
   homepageUrl: string;
+  listingUrl?: string;
+  linkSelector?: string;
   enabled: boolean;
   allowRewrite: boolean;
   queueOnly: boolean;
@@ -117,6 +119,57 @@ export const TECH_TREND_SOURCES: TechTrendSource[] = [
     defaultTopics: ["AI", "SECURITY", "INDUSTRY", "MOBILE_OS"],
     preferredCategory: "NEWS",
     baseTags: ["tech-trend", "source:arstechnica"],
+  },
+  {
+    id: "apple_iphone_newsroom",
+    name: "Apple iPhone Newsroom",
+    kind: "company_newsroom",
+    feedUrl: "",
+    homepageUrl: "https://www.apple.com/newsroom/topics/iphone/",
+    listingUrl: "https://www.apple.com/newsroom/topics/iphone/",
+    linkSelector: "a[href*='/newsroom/']",
+    enabled: true,
+    allowRewrite: false,
+    queueOnly: true,
+    cadence: "daily",
+    priority: 95,
+    defaultTopics: ["MOBILE_OS", "INDUSTRY"],
+    preferredCategory: "NEWS",
+    baseTags: ["phone-news", "source:apple", "source:iphone-newsroom"],
+  },
+  {
+    id: "samsung_mobile_newsroom",
+    name: "Samsung Mobile Newsroom",
+    kind: "company_newsroom",
+    feedUrl: "",
+    homepageUrl: "https://news.samsung.com/us/category/product/product-mobile/",
+    listingUrl: "https://news.samsung.com/us/category/product/product-mobile/",
+    linkSelector: "a[href*='/us/']",
+    enabled: true,
+    allowRewrite: false,
+    queueOnly: true,
+    cadence: "daily",
+    priority: 92,
+    defaultTopics: ["MOBILE_OS", "WEARABLES", "INDUSTRY"],
+    preferredCategory: "NEWS",
+    baseTags: ["phone-news", "source:samsung", "source:samsung-mobile"],
+  },
+  {
+    id: "google_pixel_blog",
+    name: "Google Pixel Blog",
+    kind: "company_newsroom",
+    feedUrl: "",
+    homepageUrl: "https://blog.google/products-and-platforms/devices/pixel/",
+    listingUrl: "https://blog.google/products-and-platforms/devices/pixel/",
+    linkSelector: "a[href*='/products/'], a[href*='/devices/']",
+    enabled: true,
+    allowRewrite: false,
+    queueOnly: true,
+    cadence: "daily",
+    priority: 91,
+    defaultTopics: ["MOBILE_OS", "AI", "INDUSTRY"],
+    preferredCategory: "NEWS",
+    baseTags: ["phone-news", "source:google", "source:pixel"],
   },
 ];
 

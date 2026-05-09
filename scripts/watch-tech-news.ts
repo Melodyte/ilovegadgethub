@@ -61,7 +61,7 @@ async function main() {
   const args = process.argv.slice(2);
   const limitPerSource = readIntArg(args, "limit-per-source", 6);
   const dryRun = hasFlag(args, "dry-run");
-  const enabledSources = TECH_TREND_SOURCES.filter((source) => source.enabled);
+  const enabledSources = TECH_TREND_SOURCES.filter((source) => source.enabled && source.feedUrl);
 
   const author = await prisma.user.findFirst({
     where: { role: { in: ["ADMIN", "EDITOR"] } },

@@ -10,7 +10,7 @@ const prisma = new PrismaClient();
 
 async function main() {
   const limitPerSource = Number(process.argv[2] ?? "8");
-  const enabledSources = TECH_TREND_SOURCES.filter((source) => source.enabled);
+  const enabledSources = TECH_TREND_SOURCES.filter((source) => source.enabled && source.feedUrl);
   const author = await prisma.user.findFirst({
     where: { role: { in: ["ADMIN", "EDITOR"] } },
     orderBy: { createdAt: "asc" },
