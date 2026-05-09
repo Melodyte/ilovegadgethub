@@ -9,7 +9,7 @@ const prisma = new PrismaClient();
 
 async function main() {
   const limitPerSource = Number(process.argv[2] ?? "8");
-  const phoneSources = TECH_TREND_SOURCES.filter((source) => source.kind === "company_newsroom" && source.enabled);
+  const phoneSources = TECH_TREND_SOURCES.filter((source) => source.enabled && source.listingUrl && source.baseTags.includes("phone-news"));
 
   const author = await prisma.user.findFirst({
     where: { role: { in: ["ADMIN", "EDITOR"] } },

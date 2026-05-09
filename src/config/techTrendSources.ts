@@ -19,6 +19,8 @@ export type TechTrendSource = {
   homepageUrl: string;
   listingUrl?: string;
   linkSelector?: string;
+  includeTitleKeywords?: string[];
+  excludeTitleKeywords?: string[];
   enabled: boolean;
   allowRewrite: boolean;
   queueOnly: boolean;
@@ -170,6 +172,64 @@ export const TECH_TREND_SOURCES: TechTrendSource[] = [
     defaultTopics: ["MOBILE_OS", "AI", "INDUSTRY"],
     preferredCategory: "NEWS",
     baseTags: ["phone-news", "source:google", "source:pixel"],
+  },
+  {
+    id: "phonearena_phone_news",
+    name: "PhoneArena Phone News",
+    kind: "aggregator",
+    feedUrl: "",
+    homepageUrl: "https://www.phonearena.com/news",
+    listingUrl: "https://www.phonearena.com/news",
+    linkSelector: "a[href*='/news/'], a[href*='/reviews/'], a[href*='/news']",
+    includeTitleKeywords: [
+      "iphone",
+      "galaxy",
+      "pixel",
+      "oneplus",
+      "xiaomi",
+      "motorola",
+      "nothing",
+      "sony",
+      "xperia",
+      "huawei",
+      "honor",
+      "realme",
+      "oppo",
+      "vivo",
+      "fold",
+      "flip",
+      "phone",
+      "smartphone",
+      "camera",
+      "android",
+    ],
+    excludeTitleKeywords: [
+      "t-mobile",
+      "verizon",
+      "at&t",
+      "postpaid",
+      "prepaid",
+      "carrier",
+      "speed test",
+      "discount",
+      "deal",
+      "free line",
+      "plan",
+      "fee",
+      "sponsored",
+      "airpods",
+      "fitbit",
+      "earbuds",
+      "tablet market",
+    ],
+    enabled: true,
+    allowRewrite: false,
+    queueOnly: true,
+    cadence: "daily",
+    priority: 82,
+    defaultTopics: ["MOBILE_OS", "INDUSTRY", "CHIPSETS"],
+    preferredCategory: "NEWS",
+    baseTags: ["phone-news", "source:phonearena", "source:editorial-secondary"],
   },
 ];
 

@@ -32,6 +32,15 @@ export function collectNewsroomStoryLinks(source: TechTrendSource, html: string)
       if (source.id === "apple_iphone_newsroom" && !url.includes("/newsroom/")) return;
       if (source.id === "samsung_mobile_newsroom" && !url.includes("/us/")) return;
       if (source.id === "google_pixel_blog" && !url.includes("/products/") && !url.includes("/devices/")) return;
+      const normalizedTitle = title.toLowerCase();
+      if (source.includeTitleKeywords?.length) {
+        const matchesInclude = source.includeTitleKeywords.some((keyword) => normalizedTitle.includes(keyword.toLowerCase()));
+        if (!matchesInclude) return;
+      }
+      if (source.excludeTitleKeywords?.length) {
+        const matchesExclude = source.excludeTitleKeywords.some((keyword) => normalizedTitle.includes(keyword.toLowerCase()));
+        if (matchesExclude) return;
+      }
       seen.add(url);
       results.push({ title, url });
     });
