@@ -136,7 +136,7 @@ export default async function HomePage() {
   const homeBrandTiles = Object.entries(BRAND_TILE_MAP);
 
   return (
-    <div className="space-y-10" id="main-content">
+    <div className="space-y-10">
       <section className="space-y-4">
         <div className="grid gap-3 xl:grid-cols-[1.08fr_0.92fr]">
           <Link

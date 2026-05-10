@@ -27,6 +27,7 @@ type SearchBarProps = {
   placeholder?: string;
   className?: string;
   onDeviceSelect?: (device: SearchResultDevice) => void;
+  tabIndex?: number;
 };
 
 type SearchResponse = {
@@ -46,6 +47,7 @@ export function SearchBar({
   placeholder = "Search gadgets, brands, and specs",
   className,
   onDeviceSelect,
+  tabIndex,
 }: SearchBarProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -245,11 +247,13 @@ export function SearchBar({
           aria-autocomplete="list"
           aria-expanded={open}
           aria-haspopup="listbox"
+          tabIndex={tabIndex}
         />
         <button
           type="submit"
           className="absolute right-1 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-none border border-research-border bg-[rgba(255,255,255,0.2)] text-research-text transition hover:text-primary dark:bg-[rgba(16,24,40,0.24)]"
           aria-label="Search"
+          tabIndex={tabIndex}
         >
           <Search className="h-4 w-4" />
         </button>

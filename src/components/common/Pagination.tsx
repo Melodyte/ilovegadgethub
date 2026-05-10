@@ -23,6 +23,11 @@ export function Pagination({ page, totalPages, hrefForPage }: PaginationProps) {
     tokens.push(current);
   }
 
+  const baseLink =
+    "inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-md border border-research-border/60 bg-white/60 px-2 text-sm transition-colors hover:border-primary/40 hover:text-primary dark:bg-slate-900/40";
+  const activeLink =
+    "inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-md border border-primary/50 bg-primary/10 px-2 text-sm font-semibold text-primary";
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-research-border/80 px-0 py-4 text-sm">
       <p className="text-research-textMuted/90">
@@ -30,24 +35,25 @@ export function Pagination({ page, totalPages, hrefForPage }: PaginationProps) {
       </p>
       <div className="flex flex-wrap items-center gap-2 text-sm">
         {page > 1 ? (
-          <Link href={hrefForPage(page - 1)} className="font-medium text-research-textMuted transition-colors hover:text-primary">Prev</Link>
+          <Link href={hrefForPage(page - 1)} className={`${baseLink} px-3 font-medium text-research-textMuted`} aria-label="Previous page">Prev</Link>
         ) : null}
         {tokens.map((token, index) =>
           token === "ellipsis" ? (
-            <span key={`ellipsis-${index}`} className="text-research-textMuted">...</span>
+            <span key={`ellipsis-${index}`} className="px-1 text-research-textMuted">...</span>
           ) : (
             <Link
               key={token}
               href={hrefForPage(token)}
               aria-current={token === page ? "page" : undefined}
-              className={token === page ? "font-semibold text-primary" : "font-medium text-research-text transition-colors hover:text-primary"}
+              aria-label={`Page ${token}`}
+              className={token === page ? activeLink : `${baseLink} text-research-text`}
             >
               {token}
             </Link>
           ),
         )}
         {page < totalPages ? (
-          <Link href={hrefForPage(page + 1)} className="font-medium text-research-textMuted transition-colors hover:text-primary">Next</Link>
+          <Link href={hrefForPage(page + 1)} className={`${baseLink} px-3 font-medium text-research-textMuted`} aria-label="Next page">Next</Link>
         ) : null}
       </div>
     </div>

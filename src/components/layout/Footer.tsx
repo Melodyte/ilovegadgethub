@@ -19,32 +19,32 @@ export function Footer() {
 
           <div className="space-y-3">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-research-textMuted">Explore</p>
-            <div className="grid gap-2 text-sm">
-              <Link href="/devices" className="transition hover:text-primary">Mobile devices</Link>
-              <Link href="/devices?category=SMARTWATCH" className="transition hover:text-primary">Smartwatch</Link>
-              <Link href="/compare" className="transition hover:text-primary">Compare</Link>
-              <Link href="/brands" className="transition hover:text-primary">Brands</Link>
-              <Link href="/news" className="transition hover:text-primary">News</Link>
+            <div className="grid gap-1 text-sm">
+              <Link href="/devices" className="py-2 transition hover:text-primary sm:py-1">Mobile devices</Link>
+              <Link href="/devices?category=SMARTWATCH" className="py-2 transition hover:text-primary sm:py-1">Smartwatch</Link>
+              <Link href="/compare" className="py-2 transition hover:text-primary sm:py-1">Compare</Link>
+              <Link href="/brands" className="py-2 transition hover:text-primary sm:py-1">Brands</Link>
+              <Link href="/news" className="py-2 transition hover:text-primary sm:py-1">News</Link>
             </div>
           </div>
 
           <div className="space-y-3">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-research-textMuted">Research</p>
-            <div className="grid gap-2 text-sm">
-              <Link href="/devices" className="transition hover:text-primary">Device archives</Link>
-              <Link href="/news" className="transition hover:text-primary">Reviews</Link>
-              <Link href="/devices" className="transition hover:text-primary">Specifications</Link>
-              <Link href="/compare" className="transition hover:text-primary">Compare tools</Link>
+            <div className="grid gap-1 text-sm">
+              <Link href="/devices" className="py-2 transition hover:text-primary sm:py-1">Device archives</Link>
+              <Link href="/news" className="py-2 transition hover:text-primary sm:py-1">Reviews</Link>
+              <Link href="/devices" className="py-2 transition hover:text-primary sm:py-1">Specifications</Link>
+              <Link href="/compare" className="py-2 transition hover:text-primary sm:py-1">Compare tools</Link>
             </div>
           </div>
 
           <div className="space-y-3">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-research-textMuted">Company</p>
-            <div className="grid gap-2 text-sm">
-              <Link href="/about" className="transition hover:text-primary">About us</Link>
-              <Link href="/privacy" className="transition hover:text-primary">Privacy policy</Link>
-              <Link href="/terms" className="transition hover:text-primary">Terms</Link>
-              <Link href="/contact" className="transition hover:text-primary">Contact</Link>
+            <div className="grid gap-1 text-sm">
+              <Link href="/about" className="py-2 transition hover:text-primary sm:py-1">About us</Link>
+              <Link href="/privacy" className="py-2 transition hover:text-primary sm:py-1">Privacy policy</Link>
+              <Link href="/terms" className="py-2 transition hover:text-primary sm:py-1">Terms</Link>
+              <Link href="/contact" className="py-2 transition hover:text-primary sm:py-1">Contact</Link>
             </div>
           </div>
 
