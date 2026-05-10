@@ -15,6 +15,7 @@ const BRAND_TILE_MAP: Record<string, string> = {
   oneplus: "/images/brand-tiles/oneplus.png",
   vivo: "/images/brand-tiles/vivo.png",
   oppo: "/images/brand-tiles/oppo.png",
+  sony: "/images/brand-tiles/sony.png",
 };
 
 const TOP_STORY_IMAGE = "/images/editorial/home-news-hero-v1.png";
@@ -143,7 +144,7 @@ export default async function HomePage() {
             href={topStory ? `/news/${topStory.slug}` : "/news"}
             className="group relative overflow-hidden rounded-2xl border border-research-border bg-[#071730]"
           >
-            <div className="absolute left-5 top-5 z-10 rounded-md bg-primary px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.15em] text-white">
+            <div className="absolute left-5 top-5 z-10 rounded-md bg-[#e11d48] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.15em] text-white shadow-sm">
               Top story
             </div>
             <div className="absolute inset-0">
@@ -181,7 +182,7 @@ export default async function HomePage() {
             {sideStories.map((story, index) => (
               <Link key={story.id} href={`/news/${story.slug}`} className="group grid overflow-hidden rounded-2xl border border-research-border bg-white/90 sm:grid-cols-[1fr_220px]">
                 <div className="space-y-3 p-5 sm:p-6">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">{categoryLabel(story.category)}</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#e11d48]">{categoryLabel(story.category)}</p>
                   <h2 className="text-[1.25rem] font-semibold leading-tight tracking-[-0.03em] text-research-text sm:text-[1.55rem]">{story.title}</h2>
                   <p className="text-[11px] uppercase tracking-[0.14em] text-research-textMuted">{formatDate(story.publishedAt)}</p>
                 </div>
@@ -201,29 +202,35 @@ export default async function HomePage() {
         </div>
 
         <div className="grid gap-3 md:grid-cols-3">
-          <Link href="/devices" className="grid gap-2 rounded-2xl border border-research-border bg-[rgba(255,255,255,0.68)] px-5 py-5 transition hover:border-primary/30">
-            <div className="flex items-center justify-between gap-3">
-              <Search className="h-5 w-5 text-research-text" />
-              <ArrowRight className="h-4 w-4 text-research-textMuted" />
+          <Link href="/devices" className="flex items-center gap-4 rounded-2xl border border-research-border bg-[rgba(255,255,255,0.68)] px-5 py-4 transition hover:border-primary/30">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-research-muted text-research-text">
+              <Search className="h-5 w-5" />
             </div>
-            <p className="text-lg font-semibold tracking-[-0.02em] text-research-text">Find a device</p>
-            <p className="text-sm text-research-textMuted">Search specs, reviews, and more</p>
+            <div className="min-w-0 flex-1">
+              <p className="text-[15px] font-semibold tracking-[-0.01em] text-research-text">Find a device</p>
+              <p className="text-xs text-research-textMuted">Search specs, reviews, and more</p>
+            </div>
+            <ArrowRight className="h-4 w-4 shrink-0 text-research-textMuted" />
           </Link>
-          <Link href="/compare" className="grid gap-2 rounded-2xl border border-research-border bg-[rgba(255,255,255,0.68)] px-5 py-5 transition hover:border-primary/30">
-            <div className="flex items-center justify-between gap-3">
-              <Rows3 className="h-5 w-5 text-research-text" />
-              <ArrowRight className="h-4 w-4 text-research-textMuted" />
+          <Link href="/compare" className="flex items-center gap-4 rounded-2xl border border-research-border bg-[rgba(255,255,255,0.68)] px-5 py-4 transition hover:border-primary/30">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-research-muted text-research-text">
+              <Rows3 className="h-5 w-5" />
             </div>
-            <p className="text-lg font-semibold tracking-[-0.02em] text-research-text">Compare devices</p>
-            <p className="text-sm text-research-textMuted">Side-by-side specs and insights</p>
+            <div className="min-w-0 flex-1">
+              <p className="text-[15px] font-semibold tracking-[-0.01em] text-research-text">Compare devices</p>
+              <p className="text-xs text-research-textMuted">Side-by-side specs and insights</p>
+            </div>
+            <ArrowRight className="h-4 w-4 shrink-0 text-research-textMuted" />
           </Link>
-          <Link href="/brands" className="grid gap-2 rounded-2xl border border-research-border bg-[rgba(255,255,255,0.68)] px-5 py-5 transition hover:border-primary/30">
-            <div className="flex items-center justify-between gap-3">
-              <BookOpenText className="h-5 w-5 text-research-text" />
-              <ArrowRight className="h-4 w-4 text-research-textMuted" />
+          <Link href="/brands" className="flex items-center gap-4 rounded-2xl border border-research-border bg-[rgba(255,255,255,0.68)] px-5 py-4 transition hover:border-primary/30">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-research-muted text-research-text">
+              <BookOpenText className="h-5 w-5" />
             </div>
-            <p className="text-lg font-semibold tracking-[-0.02em] text-research-text">Explore archives</p>
-            <p className="text-sm text-research-textMuted">Browse our device library</p>
+            <div className="min-w-0 flex-1">
+              <p className="text-[15px] font-semibold tracking-[-0.01em] text-research-text">Explore archives</p>
+              <p className="text-xs text-research-textMuted">Browse our device library</p>
+            </div>
+            <ArrowRight className="h-4 w-4 shrink-0 text-research-textMuted" />
           </Link>
         </div>
       </section>
@@ -243,7 +250,7 @@ export default async function HomePage() {
                 <Image src={getArticleCoverImage(story.coverImage, TRENDING_IMAGE_FALLBACKS[index] || "/images/editorial/news-huawei-watch.png")} alt={story.title} fill className="object-cover" sizes="(max-width: 1280px) 50vw, 20vw" />
               </div>
               <div className="space-y-2 p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">{categoryLabel(story.category)}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#e11d48]">{categoryLabel(story.category)}</p>
                 <h3 className="text-[1.05rem] font-semibold leading-snug tracking-[-0.02em] text-research-text">{story.title}</h3>
                 <p className="text-[11px] uppercase tracking-[0.14em] text-research-textMuted">{formatDate(story.publishedAt)}</p>
               </div>
@@ -278,7 +285,7 @@ export default async function HomePage() {
 
       <section className="space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-[1.65rem] font-semibold tracking-[-0.04em] text-research-text sm:text-[2rem]">Editor’s picks</h2>
+          <h2 className="text-[1.65rem] font-semibold tracking-[-0.04em] text-research-text sm:text-[2rem]">Deep reviews</h2>
           <Link href="/news" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
             View all reviews
             <ArrowRight className="h-4 w-4" />
