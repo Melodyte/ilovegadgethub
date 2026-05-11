@@ -101,6 +101,9 @@ export function NewsQueueManager({ initialArticles }: Props) {
         publishedAt: data.publishedAt,
         category: data.category,
       });
+      if (typeof data.published === "boolean") {
+        setStatusTab(data.published ? "published" : "queued");
+      }
       setMessage("Saved.");
     } finally {
       setSavingSlug(null);
