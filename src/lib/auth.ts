@@ -24,7 +24,7 @@ export const authOptions: NextAuthOptions = {
         const user = await prisma.user.findFirst({
           where: {
             OR: [
-              { email: login },
+              { email: login.toLowerCase() },
               { name: { equals: login, mode: "insensitive" } },
             ],
           },
@@ -32,7 +32,14 @@ export const authOptions: NextAuthOptions = {
         if (!user?.password) return null;
         const valid = await bcrypt.compare(credentials.password, user.password);
         if (!valid) return null;
-        return { id: user.id, email: user.email, name: user.name, image: user.image, role: user.role };
+        return {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          image: user.image,
+          role: user.role,
+          emailVerified: Boolean(user.emailVerified),
+        };
       },
     }),
     GoogleProvider({
@@ -45,14 +52,49 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
+    async signIn({ user, account }) {
+      if (!user.email || !account) return true;
+      if (account.provider === "google" || account.provider === "github") {
+        await prisma.user.update({
+          where: { email: user.email.toLowerCase() },
+          data: { emailVerified: new Date() },
+        }).catch(() => null);
+      }
+      return true;
+    },
     async jwt({ token, user }) {
       if (user) token.role = (user as { role?: Role }).role || Role.USER;
+      if (user) token.emailVerified = Boolean((user as { emailVerified?: boolean | Date | null }).emailVerified);
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
         session.user.id = token.sub || "";
         session.user.role = (token.role as Role) || Role.USER;
+        session.user.emailVerified = Boolean(token.emailVerified);
+      }
+
+      if (token.sub && session.user) {
+        const dbUser = await prisma.user.findUnique({
+          where: { id: token.sub },
+          select: {
+            name: true,
+            email: true,
+            image: true,
+            role: true,
+            emailVerified: true,
+          },
+        });
+
+        if (dbUser) {
+          session.user.name = dbUser.name;
+          session.user.email = dbUser.email;
+          session.user.image = dbUser.image;
+          session.user.role = dbUser.role;
+          session.user.emailVerified = Boolean(dbUser.emailVerified);
+          token.role = dbUser.role;
+          token.emailVerified = Boolean(dbUser.emailVerified);
+        }
       }
       return session;
     },

@@ -70,3 +70,20 @@ export const articleCommentSchema = z.object({
   content: z.string().trim().min(8).max(1500),
 });
 
+export const signUpSchema = z
+  .object({
+    name: z.string().trim().min(2).max(60),
+    email: z.string().trim().email(),
+    password: z.string().min(8).max(128),
+    confirmPassword: z.string().min(8).max(128),
+  })
+  .superRefine((value, ctx) => {
+    if (value.password !== value.confirmPassword) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["confirmPassword"],
+        message: "Passwords do not match.",
+      });
+    }
+  });
+

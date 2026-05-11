@@ -2,15 +2,18 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { getServerSession } from "next-auth";
 import { getDeviceBySlug } from "@/lib/db/devices";
 import { pickRelatedDevices } from "@/lib/db/relatedDevices";
 import { AddToCompareButton } from "@/components/device/AddToCompareButton";
 import { DeviceDetailTabs } from "@/components/device/DeviceDetailTabs";
+import { FavoriteButton } from "@/components/device/FavoriteButton";
 import { ImageGallery } from "@/components/device/ImageGallery";
 import { SpecsTable } from "@/components/device/SpecsTable";
 import { ViewTracker } from "@/components/device/ViewTracker";
 import { ReviewList } from "@/components/review/ReviewList";
 import { ReviewForm } from "@/components/review/ReviewForm";
+import { authOptions } from "@/lib/auth";
 import { buildMetadata, productJsonLd } from "@/lib/seo";
 import { prisma } from "@/lib/prisma";
 import {
@@ -22,7 +25,6 @@ import {
   HardDrive,
   MemoryStick,
   Scale,
-  Heart,
   Ruler,
   Shield,
   ScanFace,
@@ -102,6 +104,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 export default async function DeviceDetailPage({ params }: { params: { slug: string } }) {
   const device = await getDeviceBySlug(params.slug);
   if (!device) notFound();
+  const session = await getServerSession(authOptions);
   const pageName = fullSpecsPageName(device.brand.name, device.name);
   const pageDescription = sanitizeSpecsDescription(device.metaDescription, pageName);
   const primaryDeviceImage = device.mainImage || device.images.find(Boolean) || "/images/placeholder.svg";
@@ -119,6 +122,18 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
     select: { id: true, title: true, slug: true, publishedAt: true },
   });
   const relatedDevices = await pickRelatedDevices(device.id, { take: 8 });
+  const savedFavorite =
+    session?.user?.id
+      ? await prisma.favorite.findUnique({
+          where: {
+            userId_deviceId: {
+              userId: session.user.id,
+              deviceId: device.id,
+            },
+          },
+          select: { id: true },
+        })
+      : null;
   let pivotSections: Array<{ sectionName: string; items: Array<{ label: string; value: string }> }> = [];
   let pivotKeyFacts: {
     brand: string | null;
@@ -369,13 +384,7 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
                   <p className="mt-1.5 text-sm text-slate-500">{approvedReviewCount} user reviews</p>
                 </div>
 
-                <button
-                  type="button"
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-[1rem] border border-research-border bg-white/70 px-4 text-sm font-semibold text-slate-700 transition hover:border-primary/30 hover:text-primary"
-                >
-                  <Heart className="h-4 w-4" />
-                  Save
-                </button>
+                <FavoriteButton deviceId={device.id} initiallySaved={Boolean(savedFavorite)} />
 
                 <AddToCompareButton
                   deviceId={device.id}
@@ -558,4 +567,3 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
     </div>
   );
 }
-

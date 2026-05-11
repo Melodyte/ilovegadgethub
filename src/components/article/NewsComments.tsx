@@ -34,6 +34,9 @@ export function NewsComments({
   const [content, setContent] = useState("");
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const canComment = Boolean(
+    session?.user && (session.user.emailVerified || session.user.role === "ADMIN" || session.user.role === "EDITOR"),
+  );
 
   async function submitComment() {
     if (!content.trim()) return;
@@ -67,7 +70,7 @@ export function NewsComments({
       </div>
 
       <div className="surface-panel p-5">
-        {status === "authenticated" && session?.user ? (
+        {status === "authenticated" && session?.user && canComment ? (
           <div className="space-y-3">
             <p className="text-sm font-medium text-research-text">
               Commenting as {session.user.name || session.user.email || "user"}
@@ -92,6 +95,17 @@ export function NewsComments({
               </button>
             </div>
             {message ? <p className="text-sm text-research-textMuted">{message}</p> : null}
+          </div>
+        ) : status === "authenticated" && session?.user ? (
+          <div className="space-y-3">
+            <p className="text-sm leading-7 text-research-textMuted">
+              Verify your email before posting comments.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/profile" className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white">
+                Go to profile
+              </Link>
+            </div>
           </div>
         ) : (
           <div className="space-y-3">

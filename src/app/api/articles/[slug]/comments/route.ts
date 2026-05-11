@@ -2,11 +2,11 @@ import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { articleCommentSchema } from "@/lib/validations";
 import { failure, success } from "@/lib/api-response";
-import { requireAuth } from "@/lib/auth-guards";
+import { requireVerifiedAuth } from "@/lib/auth-guards";
 
 export async function POST(req: NextRequest, { params }: { params: { slug: string } }) {
   try {
-    const user = await requireAuth();
+    const user = await requireVerifiedAuth();
     const article = await prisma.article.findFirst({
       where: {
         slug: params.slug,
@@ -38,6 +38,9 @@ export async function POST(req: NextRequest, { params }: { params: { slug: strin
     const message = error instanceof Error ? error.message : "";
     if (message === "UNAUTHORIZED") {
       return failure(401, { code: "UNAUTHORIZED", message: "Sign in required to comment" });
+    }
+    if (message === "EMAIL_NOT_VERIFIED") {
+      return failure(403, { code: "EMAIL_NOT_VERIFIED", message: "Verify your email before posting comments." });
     }
     return failure(500, { code: "CREATE_FAILED", message: "Could not submit comment" });
   }

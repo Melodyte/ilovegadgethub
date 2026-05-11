@@ -4,7 +4,7 @@ export async function getUserProfile(userId: string) {
   return prisma.user.findUnique({
     where: { id: userId },
     include: {
-      favorites: { include: { device: true } },
+      favorites: { include: { device: { include: { brand: true } } }, orderBy: { createdAt: "desc" } },
       reviews: { include: { device: true } },
     },
   });

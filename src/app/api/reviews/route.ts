@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { reviewSchema } from "@/lib/validations";
 import { failure, success } from "@/lib/api-response";
-import { requireAuth, requireRole } from "@/lib/auth-guards";
+import { requireRole, requireVerifiedAuth } from "@/lib/auth-guards";
 
 export async function GET() {
   const reviews = await prisma.review.findMany({ include: { device: true, user: true }, orderBy: { createdAt: "desc" }, take: 100 });
@@ -11,13 +11,17 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    const user = await requireAuth();
+    const user = await requireVerifiedAuth();
     const body = await req.json();
     const parsed = reviewSchema.safeParse(body);
     if (!parsed.success) return failure(400, { code: "BAD_REQUEST", message: "Invalid payload", details: parsed.error.flatten() });
     const review = await prisma.review.create({ data: { ...parsed.data, userId: user.id, status: "PENDING", images: [] } });
     return success(review);
-  } catch {
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (message === "EMAIL_NOT_VERIFIED") {
+      return failure(403, { code: "EMAIL_NOT_VERIFIED", message: "Verify your email before posting reviews." });
+    }
     return failure(401, { code: "UNAUTHORIZED", message: "Sign in required" });
   }
 }
