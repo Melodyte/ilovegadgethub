@@ -74,7 +74,8 @@ Environment knobs:
   - If SMTP is not configured, system falls back to Resend (`RESEND_API_KEY`).
 
 ### Scheduling
-- Vercel Cron: `vercel.json` schedules `GET /api/cron/news-fetch` every 6 hours (`0 */6 * * *`).
+- Vercel Cron: `vercel.json` schedules `GET /api/cron/news-fetch` daily at 07:00 UTC (`0 7 * * *`). Hobby plan allows one cron run per day; upgrade to Pro for more frequent crons (e.g. every 6 hours).
+- You can trigger a fetch at any time from the admin UI ("Run fetch now") or locally via `npm run news:fetch:all`.
 - The route requires `Authorization: Bearer <CRON_SECRET>`. Set `CRON_SECRET` in your Vercel env.
 
 ## API Overview
