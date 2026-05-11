@@ -6,6 +6,10 @@ import { articleJsonLd, buildMetadata } from "@/lib/seo";
 import { getPreferredArticleImage } from "@/lib/article-images";
 import { NewsComments } from "@/components/article/NewsComments";
 
+function hasHtmlMarkup(value: string) {
+  return /<\/?[a-z][\s\S]*>/i.test(value);
+}
+
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const article = await getArticleBySlug(params.slug);
   if (!article) {
@@ -28,6 +32,7 @@ export default async function ArticlePage({ params }: { params: { slug: string }
     .filter(Boolean);
   const visibleBlocks = blocks.filter((block) => !/^Source note:/i.test(block));
   const heroImage = getPreferredArticleImage(article.coverImage);
+  const renderedAsHtml = hasHtmlMarkup(article.content);
 
   const renderBlock = (block: string, index: number) => {
     const sourceMatch = block.match(/(https?:\/\/[^\s]+)$/i);
@@ -108,7 +113,14 @@ export default async function ArticlePage({ params }: { params: { slug: string }
         ) : null}
       </div>
       <div className="space-y-5">
-        {visibleBlocks.map((block, index) => renderBlock(block, index))}
+        {renderedAsHtml ? (
+          <div
+            className="prose prose-slate max-w-none text-research-text prose-headings:text-research-text prose-p:text-research-textMuted prose-strong:text-research-text prose-a:text-primary"
+            dangerouslySetInnerHTML={{ __html: article.content }}
+          />
+        ) : (
+          visibleBlocks.map((block, index) => renderBlock(block, index))
+        )}
       </div>
       <NewsComments
         articleSlug={article.slug}

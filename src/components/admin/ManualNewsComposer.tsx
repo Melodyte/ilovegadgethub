@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { slugify } from "@/lib/utils";
 
 type ManualArticle = {
@@ -239,12 +240,14 @@ export function ManualNewsComposer({ onCreated }: Props) {
           />
           Publish immediately
         </label>
-        <textarea
-          className="min-h-[180px] rounded border border-slate-300 px-3 py-2 text-sm md:col-span-2"
-          placeholder="Content"
-          value={form.content}
-          onChange={(event) => setForm((current) => ({ ...current, content: event.target.value }))}
-        />
+        <div className="md:col-span-2">
+          <RichTextEditor
+            value={form.content}
+            onChange={(value) => setForm((current) => ({ ...current, content: value }))}
+            placeholder="Write the full story..."
+            minHeightClassName="min-h-[320px]"
+          />
+        </div>
       </div>
 
       <button

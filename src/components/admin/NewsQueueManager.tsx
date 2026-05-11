@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { ManualNewsComposer } from "@/components/admin/ManualNewsComposer";
+import { RichTextEditor } from "@/components/admin/RichTextEditor";
 
 type AdminArticle = {
   id: string;
@@ -59,6 +60,10 @@ export function NewsQueueManager({ initialArticles }: Props) {
 
   function updateLocal(slug: string, changes: Partial<AdminArticle>) {
     setArticles((current) => current.map((article) => (article.slug === slug ? { ...article, ...changes } : article)));
+  }
+
+  function articleBySlug(slug: string) {
+    return articles.find((article) => article.slug === slug) || null;
   }
 
   function countBy(kind: "all" | "tech" | "phone", status: "queued" | "published") {
@@ -140,7 +145,15 @@ export function NewsQueueManager({ initialArticles }: Props) {
         return;
       }
       updateLocal(slug, { coverImage: url });
-      await saveArticle(slug, { coverImage: url });
+      const current = articleBySlug(slug);
+      if (current) {
+        await saveArticle(slug, {
+          title: current.title,
+          excerpt: current.excerpt || "",
+          content: current.content,
+          coverImage: url,
+        });
+      }
     } finally {
       setUploadingSlug(null);
     }
@@ -345,10 +358,11 @@ export function NewsQueueManager({ initialArticles }: Props) {
                 className="rounded border border-slate-300 px-3 py-2 text-sm"
                 placeholder="Excerpt"
               />
-              <textarea
+              <RichTextEditor
                 value={article.content}
-                onChange={(event) => updateLocal(article.slug, { content: event.target.value })}
-                className="min-h-[180px] rounded border border-slate-300 px-3 py-2 text-sm"
+                onChange={(value) => updateLocal(article.slug, { content: value })}
+                placeholder="Write story content..."
+                minHeightClassName="min-h-[320px]"
               />
               <input
                 value={article.coverImage || ""}

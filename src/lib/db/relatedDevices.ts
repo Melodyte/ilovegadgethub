@@ -36,6 +36,8 @@ export type RelatedDevice = {
   slug: string;
   mainImage: string | null;
   releaseDate: Date | null;
+  price: number | null;
+  category: RelatedSource["category"];
   brand: { name: string; slug: string };
   score: number;
 };
@@ -462,6 +464,8 @@ export async function pickRelatedDevices(deviceId: string, options: Options = {}
       slug: row.candidate.slug,
       mainImage: row.candidate.mainImage,
       releaseDate: row.candidate.releaseDate,
+      price: row.candidate.price,
+      category: row.candidate.category,
       brand: row.candidate.brand,
       score: row.score,
     });

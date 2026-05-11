@@ -57,6 +57,15 @@ function summarizeValue(value: unknown): string {
   return text;
 }
 
+function formatDevicePrice(price: number | null | undefined) {
+  if (price == null || Number.isNaN(price)) return "Price unavailable";
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0,
+  }).format(price);
+}
+
 function firstMegapixel(value: unknown): string {
   const text = summarizeValue(value);
   const match = text.match(/(\d+(?:\.\d+)?)\s*MP/i);
@@ -541,23 +550,33 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
                 See all {device.brand.name} →
               </Link>
             </div>
-            <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {relatedDevices.map((related) => (
                 <Link
                   key={related.id}
                   href={`/devices/${related.slug}`}
-                  className="group w-44 shrink-0 snap-start rounded-xl border border-research-border bg-white/80 p-3 transition hover:border-primary/40"
+                  className="group surface-elevated flex h-full flex-col overflow-hidden p-4 transition hover:-translate-y-0.5 hover:border-primary/40"
                 >
-                  <div className="relative mx-auto h-32 w-full overflow-hidden rounded-lg bg-white">
+                  <div className="relative h-40 w-full overflow-hidden rounded-xl border border-research-border bg-white">
                     {related.mainImage ? (
-                      <Image src={related.mainImage} alt={related.name} fill className="object-contain p-2" sizes="176px" />
+                      <Image src={related.mainImage} alt={related.name} fill className="object-contain p-3" sizes="(max-width: 1280px) 50vw, 25vw" />
                     ) : null}
                   </div>
-                  <p className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-research-textMuted">{related.brand.name}</p>
-                  <p className="line-clamp-2 text-sm font-semibold leading-snug text-research-text group-hover:text-primary">{related.name}</p>
-                  {related.releaseDate ? (
-                    <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-research-textMuted">{related.releaseDate.getUTCFullYear()}</p>
-                  ) : null}
+                  <div className="mt-4 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-research-textMuted">{related.brand.name}</p>
+                      {related.releaseDate ? (
+                        <p className="text-[11px] uppercase tracking-[0.14em] text-research-textMuted">{related.releaseDate.getUTCFullYear()}</p>
+                      ) : null}
+                    </div>
+                    <p className="line-clamp-2 text-sm font-semibold leading-snug text-research-text group-hover:text-primary">{related.name}</p>
+                    <div className="flex items-center justify-between gap-3 pt-1 text-xs text-research-textMuted">
+                      <span>{formatDevicePrice(related.price)}</span>
+                      <span className="rounded-full bg-research-muted/70 px-2 py-1 uppercase tracking-[0.12em]">
+                        {related.category.replace(/_/g, " ").toLowerCase()}
+                      </span>
+                    </div>
+                  </div>
                 </Link>
               ))}
             </div>

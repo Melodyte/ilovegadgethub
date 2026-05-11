@@ -14,7 +14,8 @@ export function slugify(value: string): string {
 }
 
 export function readTimeEstimate(content: string): number {
-  const words = content.trim().split(/\s+/).length;
+  const plainText = content.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  const words = plainText ? plainText.split(/\s+/).length : 0;
   return Math.max(1, Math.ceil(words / 200));
 }
 
