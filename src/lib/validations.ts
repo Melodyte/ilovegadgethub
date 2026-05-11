@@ -1,6 +1,10 @@
 import { z } from "zod";
 import { Category } from "@prisma/client";
 
+const imagePathSchema = z
+  .string()
+  .refine((value) => value.startsWith("/") || /^https?:\/\//i.test(value), { message: "Cover image must be a relative path or full URL." });
+
 export const paginationSchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
@@ -46,7 +50,7 @@ export const articleSchema = z.object({
   slug: z.string().min(3),
   content: z.string().min(20),
   excerpt: z.string().optional(),
-  coverImage: z.string().url().optional().or(z.literal("")),
+  coverImage: imagePathSchema.optional().or(z.literal("")),
   category: z.enum(["NEWS", "REVIEW", "RUMOR", "GUIDE", "COMPARISON", "LAUNCH_EVENT"]),
   tags: z.array(z.string()).default([]),
   metaTitle: z.string().optional(),

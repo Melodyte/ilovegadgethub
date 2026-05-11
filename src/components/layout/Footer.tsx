@@ -35,7 +35,7 @@ export async function Footer() {
               <Image src="/logo.svg" alt="ilovegadgethub" width={220} height={36} className="h-8 w-auto" />
             </Link>
             <p className="max-w-xs text-sm leading-7 text-research-textMuted">
-              Device research, news, reviews, and archives powering smarter gadget decisions.
+              Specs, reviews, news, and comparisons.
             </p>
             <div className="flex items-center gap-3 pt-1 text-research-textMuted">
               <a
@@ -98,7 +98,7 @@ export async function Footer() {
           </div>
 
           <div className="space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-research-textMuted">Research</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-research-textMuted">Browse</p>
             <div className="grid gap-1 text-sm">
               <Link href="/devices" className="py-2 transition hover:text-primary sm:py-1">Device archives</Link>
               <Link href="/news" className="py-2 transition hover:text-primary sm:py-1">Reviews</Link>
@@ -145,7 +145,6 @@ export async function Footer() {
 
         <div className="mt-10 flex flex-col gap-2 border-t border-research-border pt-4 text-xs text-research-textMuted sm:flex-row sm:items-center sm:justify-between">
           <span>© {new Date().getFullYear()} ilovegadgethub. All rights reserved.</span>
-          <span>Built for researchers. Made for everyone.</span>
         </div>
       </div>
     </footer>

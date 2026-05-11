@@ -78,15 +78,22 @@ export function NewsQueueManager({ initialArticles }: Props) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify(payload),
       });
+      const json = await response.json();
       if (!response.ok) {
-        setMessage("Could not save article.");
+        const details = json?.error?.details?.fieldErrors as Record<string, string[] | undefined> | undefined;
+        const firstDetail = details
+          ? Object.values(details)
+              .flat()
+              .filter(Boolean)[0]
+          : null;
+        setMessage(firstDetail || json?.error?.message || "Could not save article.");
         return;
       }
-      const result = await response.json();
-      const data = result?.data;
+      const data = json?.data;
       if (!data) return;
       updateLocal(slug, {
         title: data.title,
+        slug: data.slug,
         excerpt: data.excerpt,
         content: data.content,
         coverImage: data.coverImage,
@@ -377,7 +384,15 @@ export function NewsQueueManager({ initialArticles }: Props) {
                 </button>
                 <button
                   className="rounded bg-primary px-3 py-2 text-sm text-white disabled:opacity-50"
-                  onClick={() => saveArticle(article.slug, { published: !article.published })}
+                  onClick={() =>
+                    saveArticle(article.slug, {
+                      title: article.title,
+                      excerpt: article.excerpt || "",
+                      content: article.content,
+                      coverImage: article.coverImage || "",
+                      published: !article.published,
+                    })
+                  }
                   disabled={savingSlug === article.slug}
                 >
                   {article.published ? "Unpublish" : "Publish"}

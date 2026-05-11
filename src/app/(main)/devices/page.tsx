@@ -58,7 +58,7 @@ export default async function DevicesPage({ searchParams }: { searchParams: Reco
         <p className="eyebrow">Device archive</p>
         <h1 className="page-title text-research-text">All Devices</h1>
         <p className="max-w-3xl text-sm leading-7 text-research-textMuted">
-          Browse the full catalog by brand, category, and search terms while keeping the focus on specs, model history, and comparison-ready discovery.
+          Browse the full device catalog by brand, category, and search.
         </p>
       </div>
       <div className="max-w-2xl">

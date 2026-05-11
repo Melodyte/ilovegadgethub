@@ -79,7 +79,7 @@ export function ManualNewsComposer({ onCreated }: Props) {
     setSaving(true);
     setMessage("");
     try {
-      const finalSlug = form.slug.trim() || slugify(form.title).slice(0, 90);
+      const finalSlug = slugify(form.title).slice(0, 90);
       if (!form.title.trim() || form.title.trim().length < 5) {
         setMessage("Title must be at least 5 characters.");
         return;
@@ -158,11 +158,7 @@ export function ManualNewsComposer({ onCreated }: Props) {
           onChange={(event) =>
             setForm((current) => {
               const title = event.target.value;
-              const next = { ...current, title };
-              if (!current.slug.trim()) {
-                next.slug = slugify(title).slice(0, 90);
-              }
-              return next;
+              return { ...current, title, slug: slugify(title).slice(0, 90) };
             })
           }
         />
@@ -170,7 +166,7 @@ export function ManualNewsComposer({ onCreated }: Props) {
           className="rounded border border-slate-300 px-3 py-2 text-sm"
           placeholder="Slug"
           value={form.slug}
-          onChange={(event) => setForm((current) => ({ ...current, slug: event.target.value }))}
+          readOnly
         />
         <input
           className="rounded border border-slate-300 px-3 py-2 text-sm md:col-span-2"

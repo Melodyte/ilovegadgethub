@@ -166,10 +166,10 @@ export default async function HomePage() {
                   {topStory ? `${formatDate(topStory.publishedAt)}  •  FEATURE` : "LATEST  •  FEATURE"}
                 </p>
                 <h1 className="max-w-[36rem] text-[1.95rem] font-semibold leading-[1.04] tracking-[-0.04em] text-white sm:text-[3rem]">
-                  {topStory?.title || "News-led gadget coverage now sits at the center of ilovegadgethub."}
+                  {topStory?.title || "Latest gadget news and launches."}
                 </h1>
                 <p className="max-w-[34rem] text-sm leading-7 text-white/86 sm:text-base">
-                  {topStory?.excerpt || "Follow fast-moving launches, design leaks, and platform shifts, then move directly into specs and archive research."}
+                  {topStory?.excerpt || "Latest device news and updates."}
                 </p>
                 <span className="inline-flex items-center gap-2 text-sm font-semibold text-white">
                   Read full story
@@ -209,7 +209,7 @@ export default async function HomePage() {
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-[15px] font-semibold tracking-[-0.01em] text-research-text">Find a device</p>
-              <p className="text-xs text-research-textMuted">Search specs, reviews, and more</p>
+              <p className="text-xs text-research-textMuted">Search devices and specs</p>
             </div>
             <ArrowRight className="h-4 w-4 shrink-0 text-research-textMuted" />
           </Link>
@@ -219,7 +219,7 @@ export default async function HomePage() {
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-[15px] font-semibold tracking-[-0.01em] text-research-text">Compare devices</p>
-              <p className="text-xs text-research-textMuted">Side-by-side specs and insights</p>
+              <p className="text-xs text-research-textMuted">Side-by-side specs</p>
             </div>
             <ArrowRight className="h-4 w-4 shrink-0 text-research-textMuted" />
           </Link>
@@ -229,7 +229,7 @@ export default async function HomePage() {
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-[15px] font-semibold tracking-[-0.01em] text-research-text">Explore archives</p>
-              <p className="text-xs text-research-textMuted">Browse our device library</p>
+              <p className="text-xs text-research-textMuted">Browse the device library</p>
             </div>
             <ArrowRight className="h-4 w-4 shrink-0 text-research-textMuted" />
           </Link>
@@ -337,15 +337,13 @@ export default async function HomePage() {
         <Link href="/compare" className="grid gap-4 rounded-2xl border border-research-border bg-[rgba(255,255,255,0.72)] p-5 sm:p-6 transition hover:border-primary/30 md:grid-cols-[1fr_240px]">
           <div className="space-y-4">
             <h2 className="text-[1.6rem] font-semibold tracking-[-0.04em] text-research-text sm:text-[2rem]">Compare devices</h2>
-            <p className="max-w-md text-base leading-8 text-research-textMuted">Find the right device with our powerful comparison tools.</p>
+            <p className="max-w-md text-base leading-8 text-research-textMuted">Compare devices side by side.</p>
             <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
               Compare now
               <ArrowRight className="h-4 w-4" />
             </span>
             <div className="grid gap-2 pt-2 text-sm text-research-textMuted">
               <p className="inline-flex items-center gap-2"><SearchCheck className="h-4 w-4" /> Side-by-side specs</p>
-              <p className="inline-flex items-center gap-2"><SearchCheck className="h-4 w-4" /> Detailed difference breakdowns</p>
-              <p className="inline-flex items-center gap-2"><SearchCheck className="h-4 w-4" /> Smart recommendations</p>
             </div>
           </div>
           <div className="relative hidden items-center justify-center sm:flex">
@@ -363,16 +361,12 @@ export default async function HomePage() {
 
         <Link href="/brands" className="grid gap-4 rounded-2xl border border-research-border bg-[rgba(255,255,255,0.72)] p-5 sm:p-6 transition hover:border-primary/30 md:grid-cols-[1fr_240px]">
           <div className="space-y-4">
-            <h2 className="text-[1.6rem] font-semibold tracking-[-0.04em] text-research-text sm:text-[2rem]">Explore device archives</h2>
-            <p className="max-w-md text-base leading-8 text-research-textMuted">Access our deep database of specs, reviews, and history.</p>
+            <h2 className="text-[1.6rem] font-semibold tracking-[-0.04em] text-research-text sm:text-[2rem]">Browse the device library</h2>
+            <p className="max-w-md text-base leading-8 text-research-textMuted">Specs and reviews across major brands.</p>
             <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
-              Browse archives
+              Browse brands
               <ArrowRight className="h-4 w-4" />
             </span>
-            <div className="grid gap-2 pt-2 text-sm text-research-textMuted">
-              <p className="inline-flex items-center gap-2"><SearchCheck className="h-4 w-4" /> Historical data and specs</p>
-              <p className="inline-flex items-center gap-2"><SearchCheck className="h-4 w-4" /> Reviews and insights</p>
-            </div>
           </div>
           <div className="relative hidden items-center justify-center sm:flex">
             {archiveStack.map((device, index) => (
@@ -425,9 +419,9 @@ export default async function HomePage() {
               <Mail className="h-6 w-6" />
             </div>
             <div className="space-y-1">
-              <h2 className="text-[1.45rem] font-semibold tracking-[-0.03em] text-research-text">Stay ahead with gadget intelligence</h2>
+              <h2 className="text-[1.45rem] font-semibold tracking-[-0.03em] text-research-text">Get the newsletter</h2>
               <p className="text-sm leading-7 text-research-textMuted">
-                Get the latest news, reviews, and research straight to your inbox.
+                New launches, reviews, and comparisons — straight to your inbox.
               </p>
             </div>
           </div>

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { getDeviceBySlug } from "@/lib/db/devices";
+import { pickRelatedDevices } from "@/lib/db/relatedDevices";
 import { AddToCompareButton } from "@/components/device/AddToCompareButton";
 import { DeviceDetailTabs } from "@/components/device/DeviceDetailTabs";
 import { ImageGallery } from "@/components/device/ImageGallery";
@@ -103,6 +104,7 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
   if (!device) notFound();
   const pageName = fullSpecsPageName(device.brand.name, device.name);
   const pageDescription = sanitizeSpecsDescription(device.metaDescription, pageName);
+  const primaryDeviceImage = device.mainImage || device.images.find(Boolean) || "/images/placeholder.svg";
   const relatedArticles = await prisma.article.findMany({
     where: {
       published: true,
@@ -116,17 +118,7 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
     take: 4,
     select: { id: true, title: true, slug: true, publishedAt: true },
   });
-  const relatedDevices = await prisma.device.findMany({
-    where: {
-      status: "PUBLISHED",
-      brandId: device.brandId,
-      category: device.category,
-      NOT: { id: device.id },
-    },
-    orderBy: [{ releaseDate: "desc" }, { views: "desc" }, { createdAt: "desc" }],
-    take: 8,
-    select: { id: true, name: true, slug: true, mainImage: true, brand: { select: { name: true, slug: true } } },
-  });
+  const relatedDevices = await pickRelatedDevices(device.id, { take: 8 });
   let pivotSections: Array<{ sectionName: string; items: Array<{ label: string; value: string }> }> = [];
   let pivotKeyFacts: {
     brand: string | null;
@@ -332,7 +324,7 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
       <div className="-mx-2 overflow-hidden rounded-2xl border border-research-border bg-[rgba(255,255,255,0.34)] backdrop-blur-xl shadow-[0_24px_70px_rgba(15,23,42,0.06)] sm:-mx-3 lg:mx-0">
         <section className="px-3 pt-4 pb-6 sm:px-6 lg:pb-8">
           <div className="grid gap-7 xl:grid-cols-[320px_minmax(0,1fr)]">
-            <ImageGallery images={device.images} name={pageName} />
+            <ImageGallery images={[primaryDeviceImage]} name={pageName} />
 
             <div className="space-y-5 pt-2">
               <div>
@@ -505,7 +497,7 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
             <div id="reviews" className="space-y-4">
               <div className="p-1">
                 <h2 className="text-[1.25rem] font-semibold tracking-tight text-slate-950 sm:text-[1.4rem]">User reviews</h2>
-                <p className="mt-1 text-sm leading-6 text-slate-500">Share first-hand experience in the same cleaner archive style.</p>
+                <p className="mt-1 text-sm leading-6 text-slate-500">Share your experience with this device.</p>
                 <div className="mt-4 rounded-[1.4rem] border border-research-border bg-white/50 p-4 sm:p-5">
                   <ReviewForm deviceId={device.id} />
                 </div>
@@ -554,6 +546,9 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
                   </div>
                   <p className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-research-textMuted">{related.brand.name}</p>
                   <p className="line-clamp-2 text-sm font-semibold leading-snug text-research-text group-hover:text-primary">{related.name}</p>
+                  {related.releaseDate ? (
+                    <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-research-textMuted">{related.releaseDate.getUTCFullYear()}</p>
+                  ) : null}
                 </Link>
               ))}
             </div>
@@ -563,5 +558,4 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
     </div>
   );
 }
-
 
