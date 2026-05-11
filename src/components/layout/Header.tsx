@@ -7,12 +7,12 @@ import { usePathname } from "next/navigation";
 import { User } from "lucide-react";
 import { SearchBar } from "@/components/search/SearchBar";
 
-const navItems = [
-  { href: "/devices", label: "Mobile devices", match: (p: string) => p === "/devices" || p.startsWith("/devices/") },
-  { href: "/devices?category=SMARTWATCH", label: "Smartwatch", match: (p: string) => false },
-  { href: "/compare", label: "Compare", match: (p: string) => p.startsWith("/compare") },
-  { href: "/brands", label: "Brands", match: (p: string) => p.startsWith("/brands") },
-  { href: "/news", label: "News", match: (p: string) => p.startsWith("/news") },
+const navItems: Array<{ href: string; label: string; match: (p: string) => boolean }> = [
+  { href: "/devices", label: "Mobile devices", match: (p) => p === "/devices" || p.startsWith("/devices/") },
+  { href: "/devices?category=SMARTWATCH", label: "Smartwatch", match: () => false },
+  { href: "/compare", label: "Compare", match: (p) => p.startsWith("/compare") },
+  { href: "/brands", label: "Brands", match: (p) => p.startsWith("/brands") },
+  { href: "/news", label: "News", match: (p) => p.startsWith("/news") },
 ];
 
 export function Header() {
