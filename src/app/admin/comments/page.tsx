@@ -11,7 +11,18 @@ export default async function AdminCommentsPage() {
       article: { select: { id: true, title: true, slug: true } },
       user: { select: { id: true, name: true, email: true } },
     },
-  });
+  }).catch(() => null);
+
+  if (!comments) {
+    return (
+      <div className="space-y-4">
+        <h1 className="text-2xl font-bold">Comments</h1>
+        <p className="text-sm text-slate-600">
+          Comments moderation will become available after the database schema is updated.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">

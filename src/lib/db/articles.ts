@@ -13,26 +13,36 @@ export async function listArticles() {
 }
 
 export async function getArticleBySlug(slug: string) {
-  return prisma.article.findFirst({
+  const article = await prisma.article.findFirst({
     where: {
       slug,
       NOT: { tags: { has: "deleted:manual" } },
     },
-    include: {
-      author: true,
-      comments: {
-        where: { status: "APPROVED" },
-        orderBy: { createdAt: "asc" },
-        include: {
-          user: {
-            select: {
-              id: true,
-              name: true,
-              image: true,
-            },
+    include: { author: true },
+  });
+
+  if (!article) return null;
+
+  try {
+    const comments = await prisma.articleComment.findMany({
+      where: {
+        articleId: article.id,
+        status: "APPROVED",
+      },
+      orderBy: { createdAt: "asc" },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            image: true,
           },
         },
       },
-    },
-  });
+    });
+
+    return { ...article, comments };
+  } catch {
+    return { ...article, comments: [] };
+  }
 }
