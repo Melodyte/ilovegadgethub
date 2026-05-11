@@ -64,9 +64,6 @@ export function NewsComments({
       <div className="space-y-2">
         <p className="eyebrow">Discussion</p>
         <h2 className="section-title text-research-text">Comments</h2>
-        <p className="text-sm leading-7 text-research-textMuted">
-          Comments are moderated before they become visible.
-        </p>
       </div>
 
       <div className="surface-panel p-5">
@@ -115,7 +112,7 @@ export function NewsComments({
 
       <div className="space-y-4">
         {comments.length === 0 ? (
-          <p className="text-sm text-research-textMuted">No approved comments yet.</p>
+          <p className="text-sm text-research-textMuted">No comments yet.</p>
         ) : (
           comments.map((comment) => (
             <article key={comment.id} className="surface-muted p-4">
