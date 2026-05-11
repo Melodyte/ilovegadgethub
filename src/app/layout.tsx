@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { AppSessionProvider } from "@/components/providers/SessionProvider";
 import { ToastProvider } from "@/components/providers/ToastProvider";
 import { PWARegister } from "@/components/providers/PWARegister";
+import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 
 const jostBody = Jost({ subsets: ["latin"], display: "swap", variable: "--font-body" });
 const jostDisplay = Jost({ subsets: ["latin"], display: "swap", variable: "--font-display" });
@@ -59,7 +60,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main-content" className="sr-only focus:not-sr-only">Skip to main content</a>
         <AppSessionProvider>
           <ThemeProvider>
-            <ToastProvider>{children}</ToastProvider>
+            <SmoothScrollProvider>
+              <ToastProvider>{children}</ToastProvider>
+            </SmoothScrollProvider>
           </ThemeProvider>
         </AppSessionProvider>
         <PWARegister />

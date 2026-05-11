@@ -13,17 +13,26 @@ export default function AppleIcon() {
           height: "100%",
           alignItems: "center",
           justifyContent: "center",
-          background: "#0B1220",
-          color: "white",
-          fontSize: 90,
-          fontWeight: 800,
-          letterSpacing: -3,
-          fontFamily: "sans-serif",
+          background: "linear-gradient(135deg, #EAF4FF 0%, #DCEBFF 100%)",
         }}
       >
-        <span>I</span>
-        <span style={{ color: "#E11D48", fontSize: 76, margin: "0 6px" }}>♥</span>
-        <span>G</span>
+        <div
+          style={{
+            width: 92,
+            height: 148,
+            borderRadius: 28,
+            border: "8px solid #0F172A",
+            background: "#FFFFFF",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            position: "relative",
+          }}
+        >
+          <div style={{ position: "absolute", top: 14, width: 34, height: 8, borderRadius: 999, background: "#94A3B8" }} />
+          <div style={{ position: "absolute", bottom: 12, width: 14, height: 14, borderRadius: 999, background: "#CBD5E1" }} />
+          <span style={{ color: "#E11D48", fontSize: 68, lineHeight: 1 }}>♥</span>
+        </div>
       </div>
     ),
     size,

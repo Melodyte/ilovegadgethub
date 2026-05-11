@@ -41,7 +41,12 @@ export type RelatedDevice = {
 };
 
 const SCORE = {
-  sameBrand: 25,
+  sameBrand: 18,
+  sameSeriesKey: 34,
+  strongNameOverlap: 24,
+  mediumNameOverlap: 12,
+  sameGeneration: 10,
+  sameTier: 7,
   yearSame: 20,
   yearOff1: 12,
   yearOff2: 5,
@@ -52,6 +57,53 @@ const SCORE = {
   chipsetSameFamily: 10,
   specialFeatureOverlap: 10,
   popularityMax: 10,
+};
+
+const NAME_STOPWORDS = new Set([
+  "5g",
+  "4g",
+  "lte",
+  "uw",
+  "mmwave",
+  "edition",
+  "dual",
+  "sim",
+  "single",
+  "global",
+  "version",
+  "model",
+  "phone",
+  "smartphone",
+  "tablet",
+  "watch",
+  "wifi",
+]);
+
+const VARIANT_TOKENS = new Set([
+  "ultra",
+  "max",
+  "pro",
+  "plus",
+  "lite",
+  "core",
+  "mini",
+  "fe",
+  "fan",
+  "edition",
+  "se",
+  "ce",
+  "neo",
+  "air",
+  "fold",
+  "flip",
+]);
+
+type NameFingerprint = {
+  tokens: string[];
+  coreTokens: string[];
+  seriesKey: string | null;
+  generationTokens: string[];
+  tier: "premium" | "entry" | "standard";
 };
 
 function hasEmbeddingKey() {
@@ -103,10 +155,103 @@ function chipsetFamily(chipset: string | null | undefined) {
   return null;
 }
 
+function tokenizeName(name: string, brand?: string) {
+  const brandTokens = new Set(
+    (brand || "")
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter(Boolean),
+  );
+
+  return name
+    .toLowerCase()
+    .replace(/\([^)]*\)/g, " ")
+    .split(/[^a-z0-9+]+/)
+    .filter(Boolean)
+    .filter((token) => !brandTokens.has(token))
+    .filter((token) => !NAME_STOPWORDS.has(token))
+    .filter((token) => !/^\d+(gb|tb|mah|mp|w|hz)$/.test(token));
+}
+
+function inferTier(tokens: string[]): NameFingerprint["tier"] {
+  if (tokens.some((token) => ["ultra", "max", "pro", "plus", "fold", "flip"].includes(token))) return "premium";
+  if (tokens.some((token) => ["lite", "core", "mini", "fe", "se", "ce"].includes(token))) return "entry";
+  return "standard";
+}
+
+function buildNameFingerprint(name: string | undefined, brandName: string | undefined): NameFingerprint {
+  const tokens = tokenizeName(name || "", brandName);
+  const coreTokens = tokens.filter((token) => !VARIANT_TOKENS.has(token)).slice(0, 3);
+  const generationTokens = tokens.filter((token) => /\d/.test(token));
+  return {
+    tokens,
+    coreTokens,
+    seriesKey: coreTokens.length >= 2 ? coreTokens.slice(0, 2).join(" ") : coreTokens[0] || null,
+    generationTokens,
+    tier: inferTier(tokens),
+  };
+}
+
+function jaccardOverlap(a: string[], b: string[]) {
+  if (a.length === 0 || b.length === 0) return 0;
+  const left = new Set(a);
+  const right = new Set(b);
+  let overlap = 0;
+  for (const token of left) {
+    if (right.has(token)) overlap += 1;
+  }
+  return overlap / new Set([...a, ...b]).size;
+}
+
+function scoreNameAffinity(ref: RelatedSource, candidate: RelatedSource) {
+  const refPrint = buildNameFingerprint(ref.name, ref.brand?.name);
+  const candidatePrint = buildNameFingerprint(candidate.name, candidate.brand?.name);
+
+  let score = 0;
+  if (refPrint.seriesKey && candidatePrint.seriesKey && refPrint.seriesKey === candidatePrint.seriesKey) {
+    score += SCORE.sameSeriesKey;
+  }
+
+  const overlap = jaccardOverlap(refPrint.coreTokens, candidatePrint.coreTokens);
+  if (overlap >= 0.66) score += SCORE.strongNameOverlap;
+  else if (overlap >= 0.34) score += SCORE.mediumNameOverlap;
+
+  if (
+    refPrint.generationTokens.length > 0 &&
+    candidatePrint.generationTokens.some((token) => refPrint.generationTokens.includes(token))
+  ) {
+    score += SCORE.sameGeneration;
+  }
+
+  if (refPrint.tier === candidatePrint.tier) score += SCORE.sameTier;
+  if (
+    (refPrint.tier === "premium" && candidatePrint.tier === "entry") ||
+    (refPrint.tier === "entry" && candidatePrint.tier === "premium")
+  ) {
+    score -= 16;
+  }
+
+  if (ref.brandId === candidate.brandId && overlap === 0 && refPrint.seriesKey !== candidatePrint.seriesKey) {
+    score -= 10;
+  }
+
+  return score;
+}
+
+function priceDistancePenalty(refPrice: number | null, candidatePrice: number | null) {
+  if (refPrice == null || candidatePrice == null || refPrice <= 0 || candidatePrice <= 0) return 0;
+  const ratio = Math.abs(refPrice - candidatePrice) / Math.max(refPrice, candidatePrice);
+  if (ratio > 0.7) return -14;
+  if (ratio > 0.45) return -8;
+  if (ratio > 0.25) return -3;
+  return 0;
+}
+
 function scoreCandidate(ref: RelatedSource, candidate: RelatedSource): number {
   let score = 0;
 
   if (ref.brandId === candidate.brandId) score += SCORE.sameBrand;
+  score += scoreNameAffinity(ref, candidate);
 
   const refYear = (ref.releaseDate || ref.announcedDate)?.getUTCFullYear();
   const candYear = (candidate.releaseDate || candidate.announcedDate)?.getUTCFullYear();
@@ -133,6 +278,7 @@ function scoreCandidate(ref: RelatedSource, candidate: RelatedSource): number {
       score += SCORE.priceOneBucketOff;
     }
   }
+  score += priceDistancePenalty(ref.price, candidate.price);
 
   const refDisplay = displayBucket(ref.keyFacts?.displaySizeIn);
   const candDisplay = displayBucket(candidate.keyFacts?.displaySizeIn);
@@ -187,7 +333,7 @@ type Options = {
 
 export async function pickRelatedDevices(deviceId: string, options: Options = {}): Promise<RelatedDevice[]> {
   const take = options.take ?? 8;
-  const poolSize = options.poolSize ?? 140;
+  const poolSize = options.poolSize ?? 260;
 
   const reference = await prisma.device.findUnique({
     where: { id: deviceId },
@@ -297,10 +443,16 @@ export async function pickRelatedDevices(deviceId: string, options: Options = {}
   const scored = confident.length >= 3 ? confident : allScored.filter((row) => row.score > 0);
 
   const perBrand = new Map<string, number>();
+  const referencePrint = buildNameFingerprint(reference.name, reference.brand?.name);
   const picked: RelatedDevice[] = [];
   for (const row of scored) {
+    const candidatePrint = buildNameFingerprint(row.candidate.name, row.candidate.brand?.name);
     const isSameBrand = row.candidate.brandId === reference.brandId;
-    const cap = isSameBrand ? take : 2;
+    const sameSeries =
+      referencePrint.seriesKey &&
+      candidatePrint.seriesKey &&
+      referencePrint.seriesKey === candidatePrint.seriesKey;
+    const cap = sameSeries ? Math.max(4, Math.min(take, 6)) : isSameBrand ? Math.max(3, Math.ceil(take / 2)) : 2;
     const count = perBrand.get(row.candidate.brandId) || 0;
     if (count >= cap) continue;
     perBrand.set(row.candidate.brandId, count + 1);
