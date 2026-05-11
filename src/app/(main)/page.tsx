@@ -7,16 +7,16 @@ import { NewsletterSignup } from "@/components/home/NewsletterSignup";
 
 export const dynamic = "force-dynamic";
 
-const BRAND_TILE_MAP: Record<string, string> = {
-  samsung: "/images/brand-tiles/samsung.png",
-  apple: "/images/brand-tiles/apple.png",
-  xiaomi: "/images/brand-tiles/xiaomi.png",
-  google: "/images/brand-tiles/google.png",
-  oneplus: "/images/brand-tiles/oneplus.png",
-  vivo: "/images/brand-tiles/vivo.png",
-  oppo: "/images/brand-tiles/oppo.png",
-  sony: "/images/brand-tiles/sony.png",
-};
+const HOME_BRANDS = [
+  { slug: "apple", label: "Apple", mark: "Apple", className: "font-serif text-[1.28rem] tracking-[-0.05em] text-[#111827]" },
+  { slug: "samsung", label: "Samsung", mark: "SAMSUNG", className: "text-[1rem] font-semibold tracking-[0.28em] text-[#1428A0]" },
+  { slug: "google", label: "Google", mark: "Google", className: "text-[1.2rem] font-semibold tracking-[-0.03em] text-[#1A73E8]" },
+  { slug: "oneplus", label: "OnePlus", mark: "ONEPLUS", className: "text-[1rem] font-semibold tracking-[0.18em] text-[#EB0029]" },
+  { slug: "xiaomi", label: "Xiaomi", mark: "Xiaomi", className: "text-[1.15rem] font-semibold tracking-[-0.02em] text-[#FF6900]" },
+  { slug: "vivo", label: "vivo", mark: "vivo", className: "text-[1.28rem] font-semibold italic tracking-[-0.04em] text-[#415FFF]" },
+  { slug: "oppo", label: "OPPO", mark: "OPPO", className: "text-[1.12rem] font-semibold tracking-[0.22em] text-[#0A8F42]" },
+  { slug: "nothing", label: "Nothing", mark: "NOTHING", className: "text-[0.96rem] font-semibold tracking-[0.24em] text-[#111827]" },
+] as const;
 
 const TOP_STORY_IMAGE = "/images/editorial/home-news-hero-v1.png";
 const SUPPORTING_NEWS_FALLBACKS = [
@@ -100,7 +100,7 @@ export default async function HomePage() {
   const moreNewsStories = latestNews.slice(5, 13);
   const compareVisuals = compareDevices.slice(0, 3);
   const archiveStack = archiveDevices.slice(0, 6);
-  const homeBrandTiles = Object.entries(BRAND_TILE_MAP);
+  const homeBrandTiles = HOME_BRANDS;
 
   return (
     <div className="space-y-10" id="main-content">
@@ -314,15 +314,13 @@ export default async function HomePage() {
           </Link>
         </div>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8">
-          {homeBrandTiles.map(([slug, imagePath]) => (
+          {homeBrandTiles.map((brand) => (
             <Link
-              key={slug}
-              href={`/brands/${slug}`}
+              key={brand.slug}
+              href={`/brands/${brand.slug}`}
               className="flex min-h-[88px] items-center justify-center rounded-lg border border-research-border bg-[rgba(255,255,255,0.72)] px-4 py-4 text-center text-lg font-semibold tracking-[-0.03em] text-research-text transition hover:border-primary/30 hover:text-primary"
             >
-              <div className="relative h-12 w-full max-w-[158px]">
-                <Image src={imagePath} alt={slug} fill className="object-contain" sizes="120px" />
-              </div>
+              <span className={brand.className}>{brand.mark}</span>
             </Link>
           ))}
         </div>

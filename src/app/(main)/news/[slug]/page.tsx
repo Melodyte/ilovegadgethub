@@ -4,6 +4,7 @@ import { getArticleBySlug } from "@/lib/db/articles";
 import type { Metadata } from "next";
 import { articleJsonLd, buildMetadata } from "@/lib/seo";
 import { getPreferredArticleImage } from "@/lib/article-images";
+import { NewsComments } from "@/components/article/NewsComments";
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const article = await getArticleBySlug(params.slug);
@@ -109,8 +110,19 @@ export default async function ArticlePage({ params }: { params: { slug: string }
       <div className="space-y-5">
         {visibleBlocks.map((block, index) => renderBlock(block, index))}
       </div>
+      <NewsComments
+        articleSlug={article.slug}
+        comments={article.comments.map((comment) => ({
+          id: comment.id,
+          content: comment.content,
+          createdAt: comment.createdAt.toISOString(),
+          user: {
+            id: comment.user.id,
+            name: comment.user.name,
+            image: comment.user.image,
+          },
+        }))}
+      />
     </article>
   );
 }
-
-

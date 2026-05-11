@@ -25,12 +25,15 @@ export function Header() {
 
   useEffect(() => {
     if (typeof document === "undefined") return;
-    const { body } = document;
+    const { body, documentElement } = document;
     if (isMobileMenuOpen) {
-      const previous = body.style.overflow;
+      const previousBody = body.style.overflow;
+      const previousHtml = documentElement.style.overflow;
       body.style.overflow = "hidden";
+      documentElement.style.overflow = "hidden";
       return () => {
-        body.style.overflow = previous;
+        body.style.overflow = previousBody;
+        documentElement.style.overflow = previousHtml;
       };
     }
   }, [isMobileMenuOpen]);
@@ -101,7 +104,7 @@ export function Header() {
         </div>
 
         <div
-          className={`fixed inset-0 z-40 bg-[rgba(8,15,28,0.28)] backdrop-blur-[2px] transition-opacity duration-300 lg:hidden ${
+          className={`fixed inset-0 z-40 bg-[rgba(8,15,28,0.34)] backdrop-blur-xl transition-opacity duration-300 lg:hidden ${
             isMobileMenuOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
           }`}
           onClick={() => setIsMobileMenuOpen(false)}
@@ -136,4 +139,3 @@ export function Header() {
     </div>
   );
 }
-

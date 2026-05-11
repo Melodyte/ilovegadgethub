@@ -11,10 +11,10 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
 
     const lenis = new Lenis({
       autoRaf: true,
-      duration: 1.05,
+      duration: 0.82,
       smoothWheel: true,
       gestureOrientation: "vertical",
-      wheelMultiplier: 0.9,
+      wheelMultiplier: 0.8,
       touchMultiplier: 1.1,
       anchors: true,
     });

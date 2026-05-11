@@ -66,4 +66,7 @@ export const brandSchema = z.object({
   logo: z.string().optional(),
 });
 
+export const articleCommentSchema = z.object({
+  content: z.string().trim().min(8).max(1500),
+});
 

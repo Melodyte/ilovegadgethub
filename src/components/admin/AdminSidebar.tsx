@@ -1,12 +1,13 @@
 import Link from "next/link";
 
-const links = ["/admin", "/admin/devices", "/admin/reviews", "/admin/spec-review", "/admin/articles", "/admin/users", "/admin/analytics", "/admin/settings"];
+const links = ["/admin", "/admin/devices", "/admin/reviews", "/admin/spec-review", "/admin/articles", "/admin/comments", "/admin/users", "/admin/analytics", "/admin/settings"];
 const labels: Record<string, string> = {
   "/admin": "dashboard",
   "/admin/devices": "devices",
   "/admin/reviews": "reviews",
   "/admin/spec-review": "spec review",
   "/admin/articles": "news queue",
+  "/admin/comments": "comments",
   "/admin/users": "users",
   "/admin/analytics": "analytics",
   "/admin/settings": "settings",

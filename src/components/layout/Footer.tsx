@@ -111,7 +111,6 @@ export async function Footer() {
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-research-textMuted">Company</p>
             <div className="grid gap-1 text-sm">
               <Link href="/about" className="py-2 transition hover:text-primary sm:py-1">About us</Link>
-              <Link href="/news" className="py-2 transition hover:text-primary sm:py-1">Editorial policy</Link>
               <Link href="/privacy" className="py-2 transition hover:text-primary sm:py-1">Privacy policy</Link>
               <Link href="/terms" className="py-2 transition hover:text-primary sm:py-1">Terms</Link>
               <Link href="/contact" className="py-2 transition hover:text-primary sm:py-1">Contact us</Link>

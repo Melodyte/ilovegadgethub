@@ -18,7 +18,21 @@ export async function getArticleBySlug(slug: string) {
       slug,
       NOT: { tags: { has: "deleted:manual" } },
     },
-    include: { author: true },
+    include: {
+      author: true,
+      comments: {
+        where: { status: "APPROVED" },
+        orderBy: { createdAt: "asc" },
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              image: true,
+            },
+          },
+        },
+      },
+    },
   });
 }
-
