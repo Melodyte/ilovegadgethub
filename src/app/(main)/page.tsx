@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Search, ArrowRight, SearchCheck, Rows3, BookOpenText, Mail } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { ArticleCategory, Status } from "@prisma/client";
+import { Status } from "@prisma/client";
 import { NewsletterSignup } from "@/components/home/NewsletterSignup";
 
 export const dynamic = "force-dynamic";
@@ -19,14 +19,10 @@ const BRAND_TILE_MAP: Record<string, string> = {
 };
 
 const TOP_STORY_IMAGE = "/images/editorial/home-news-hero-v1.png";
-
-const HERO_SIDE_IMAGE_FALLBACKS = [
+const SUPPORTING_NEWS_FALLBACKS = [
   "/images/editorial/news-iphone-camera-upgrade.png",
   "/images/editorial/news-snapdragon-analysis.png",
   "/images/editorial/news-pixel-rumor-render.png",
-];
-
-const TRENDING_IMAGE_FALLBACKS = [
   "/images/editorial/news-huawei-watch.png",
   "/images/editorial/news-xiaomi-design.png",
   "/images/editorial/news-tensor-chip.png",
@@ -34,19 +30,9 @@ const TRENDING_IMAGE_FALLBACKS = [
   "/images/editorial/news-fitness-band-review.png",
 ];
 
-const EDITORIAL_IMAGE_FALLBACKS = [
-  "/images/editorial/review-iphone-pro-max-feature.png",
-  "/images/editorial/review-smartwatch-performance.png",
-  "/images/editorial/review-headphones-noise-cancelling.png",
-];
-
 function formatDate(value: Date | null | undefined) {
   if (!value) return "Recent";
   return value.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).toUpperCase();
-}
-
-function categoryLabel(input: string) {
-  return input.replaceAll("_", " ");
 }
 
 function getArticleCoverImage(image: string | null | undefined, fallback: string) {
@@ -54,7 +40,7 @@ function getArticleCoverImage(image: string | null | undefined, fallback: string
 }
 
 export default async function HomePage() {
-  const [latestNews, deepAnalysisNews, latestDevices, compareDevices, archiveDevices] = await Promise.all([
+  const [latestNews, latestDevices, compareDevices, archiveDevices] = await Promise.all([
     prisma.article.findMany({
       where: { published: true, NOT: { tags: { has: "deleted:manual" } } },
       orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
@@ -64,27 +50,6 @@ export default async function HomePage() {
         title: true,
         slug: true,
         excerpt: true,
-        category: true,
-        coverImage: true,
-        publishedAt: true,
-      },
-    }).catch(() => []),
-    prisma.article.findMany({
-      where: {
-        published: true,
-        NOT: { tags: { has: "deleted:manual" } },
-        category: {
-          in: [ArticleCategory.REVIEW, ArticleCategory.GUIDE, ArticleCategory.COMPARISON],
-        },
-      },
-      orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
-      take: 5,
-      select: {
-        id: true,
-        title: true,
-        slug: true,
-        excerpt: true,
-        category: true,
         coverImage: true,
         publishedAt: true,
       },
@@ -129,73 +94,73 @@ export default async function HomePage() {
       },
     }).catch(() => []),
   ]);
+
   const topStory = latestNews[0];
-  const sideStories = latestNews.slice(1, 4);
-  const trendingStories = latestNews.slice(4, 9);
-  const deepReviewStories = deepAnalysisNews.length > 0 ? deepAnalysisNews.slice(0, 3) : latestNews.slice(9, 12);
+  const supportingStories = latestNews.slice(1, 5);
+  const moreNewsStories = latestNews.slice(5, 13);
   const compareVisuals = compareDevices.slice(0, 3);
   const archiveStack = archiveDevices.slice(0, 6);
   const homeBrandTiles = Object.entries(BRAND_TILE_MAP);
 
   return (
-    <div className="space-y-10">
-      <section className="space-y-4">
-        <div className="grid gap-3 xl:grid-cols-[1.08fr_0.92fr]">
+    <div className="space-y-10" id="main-content">
+      <section className="space-y-5">
+        <div className="grid gap-4 xl:grid-cols-[1.14fr_0.86fr]">
           <Link
             href={topStory ? `/news/${topStory.slug}` : "/news"}
-            className="group relative overflow-hidden rounded-2xl border border-research-border bg-[#071730]"
+            className="group relative overflow-hidden rounded-[2rem] border border-research-border bg-[linear-gradient(135deg,#f8fbff_0%,#edf4ff_52%,#dfeefe_100%)] shadow-[0_24px_70px_rgba(25,55,115,0.12)]"
           >
-            <div className="absolute left-5 top-5 z-10 rounded-md bg-[#e11d48] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.15em] text-white shadow-sm">
+            <div className="absolute left-5 top-5 z-10 rounded-full bg-[#0f4cc9] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.15em] text-white shadow-sm">
               Top story
             </div>
-            <div className="absolute inset-0">
-              <Image
-                src={getArticleCoverImage(topStory?.coverImage, TOP_STORY_IMAGE)}
-                alt={topStory?.title || "Top story"}
-                fill
-                className="object-cover transition duration-500 group-hover:scale-[1.02]"
-                sizes="(max-width: 1280px) 100vw, 60vw"
-                priority
-              />
-              <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(5,18,39,0.96)_0%,rgba(5,18,39,0.88)_36%,rgba(5,18,39,0.42)_66%,rgba(5,18,39,0.08)_100%)]" />
-              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(5,18,39,0.2)_0%,rgba(5,18,39,0.04)_30%,rgba(5,18,39,0.52)_100%)]" />
-            </div>
-            <div className="relative z-10 flex min-h-[420px] flex-col justify-end p-6 sm:p-8">
-              <div className="max-w-[42rem] space-y-4 rounded-2xl bg-[linear-gradient(180deg,rgba(6,15,31,0.18),rgba(6,15,31,0.38))] p-4 sm:p-5">
-                <p className="pt-10 text-[11px] uppercase tracking-[0.18em] text-white/80 sm:pt-12">
-                  {topStory ? `${formatDate(topStory.publishedAt)}  •  FEATURE` : "LATEST  •  FEATURE"}
-                </p>
-                <h1 className="max-w-[36rem] text-[1.95rem] font-semibold leading-[1.04] tracking-[-0.04em] text-white sm:text-[3rem]">
-                  {topStory?.title || "Latest gadget news and launches."}
-                </h1>
-                <p className="max-w-[34rem] text-sm leading-7 text-white/86 sm:text-base">
-                  {topStory?.excerpt || "Latest device news and updates."}
-                </p>
-                <span className="inline-flex items-center gap-2 text-sm font-semibold text-white">
-                  Read full story
-                  <ArrowRight className="h-4 w-4" />
-                </span>
+            <div className="grid min-h-[460px] gap-0 lg:grid-cols-[1.04fr_0.96fr]">
+              <div className="relative z-10 flex flex-col justify-end p-6 sm:p-8">
+                <div className="max-w-[32rem] space-y-4">
+                  <p className="pt-10 text-[11px] uppercase tracking-[0.18em] text-slate-500 sm:pt-12">
+                    {topStory ? `${formatDate(topStory.publishedAt)}  •  LEAD STORY` : "LATEST  •  LEAD STORY"}
+                  </p>
+                  <h1 className="max-w-[34rem] text-[2.1rem] font-semibold leading-[0.98] tracking-[-0.05em] text-slate-950 sm:text-[3.35rem]">
+                    {topStory?.title || "Latest gadget news and launches."}
+                  </h1>
+                  <p className="max-w-[30rem] text-sm leading-7 text-slate-700 sm:text-base">
+                    {topStory?.excerpt || "Latest device news and updates."}
+                  </p>
+                  <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#0f4cc9]">
+                    Read full story
+                    <ArrowRight className="h-4 w-4" />
+                  </span>
+                </div>
+              </div>
+              <div className="relative min-h-[280px] border-t border-research-border/60 lg:border-l lg:border-t-0">
+                <Image
+                  src={getArticleCoverImage(topStory?.coverImage, TOP_STORY_IMAGE)}
+                  alt={topStory?.title || "Top story"}
+                  fill
+                  className="object-cover transition duration-500 group-hover:scale-[1.02]"
+                  sizes="(max-width: 1280px) 100vw, 44vw"
+                  priority
+                />
+                <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.02)_0%,rgba(255,255,255,0)_48%,rgba(7,18,48,0.1)_100%)]" />
               </div>
             </div>
           </Link>
 
           <div className="grid gap-3">
-            {sideStories.map((story, index) => (
-              <Link key={story.id} href={`/news/${story.slug}`} className="group grid overflow-hidden rounded-2xl border border-research-border bg-white/90 sm:grid-cols-[1fr_220px]">
-                <div className="space-y-3 p-5 sm:p-6">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#e11d48]">{categoryLabel(story.category)}</p>
-                  <h2 className="text-[1.25rem] font-semibold leading-tight tracking-[-0.03em] text-research-text sm:text-[1.55rem]">{story.title}</h2>
-                  <p className="text-[11px] uppercase tracking-[0.14em] text-research-textMuted">{formatDate(story.publishedAt)}</p>
+            {supportingStories.map((story, index) => (
+              <Link key={story.id} href={`/news/${story.slug}`} className="group grid overflow-hidden rounded-[1.5rem] border border-research-border bg-white/88 shadow-[0_14px_44px_rgba(20,34,64,0.06)] sm:grid-cols-[1fr_190px]">
+                <div className="space-y-3 p-5">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0f4cc9]">{formatDate(story.publishedAt)}</p>
+                  <h2 className="text-[1.1rem] font-semibold leading-tight tracking-[-0.03em] text-slate-950 sm:text-[1.28rem]">{story.title}</h2>
+                  <p className="line-clamp-2 text-sm leading-6 text-slate-600">{story.excerpt || "Open the story for full details."}</p>
                 </div>
-                <div className="relative min-h-[180px] border-t border-research-border bg-research-muted/40 sm:min-h-full sm:border-l sm:border-t-0">
+                <div className="relative min-h-[170px] border-t border-research-border bg-research-muted/40 sm:min-h-full sm:border-l sm:border-t-0">
                   <Image
-                    src={getArticleCoverImage(story.coverImage, HERO_SIDE_IMAGE_FALLBACKS[index] || "/images/editorial/news-iphone-camera-upgrade.png")}
+                    src={getArticleCoverImage(story.coverImage, SUPPORTING_NEWS_FALLBACKS[index] || "/images/editorial/news-iphone-camera-upgrade.png")}
                     alt={story.title}
                     fill
                     className="object-cover transition duration-500 group-hover:scale-[1.02]"
-                    sizes="(max-width: 640px) 100vw, 240px"
+                    sizes="(max-width: 640px) 100vw, 200px"
                   />
-                  <div className="absolute inset-0 bg-[linear-gradient(95deg,rgba(255,255,255,0.98)_0%,rgba(255,255,255,0.93)_38%,rgba(255,255,255,0.65)_65%,rgba(255,255,255,0.06)_100%)]" />
                 </div>
               </Link>
             ))}
@@ -238,22 +203,22 @@ export default async function HomePage() {
 
       <section className="space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-[1.65rem] font-semibold tracking-[-0.04em] text-research-text sm:text-[2rem]">Trending news</h2>
+          <h2 className="text-[1.65rem] font-semibold tracking-[-0.04em] text-research-text sm:text-[2rem]">Latest news</h2>
           <Link href="/news" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
             View all news
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-          {trendingStories.map((story, index) => (
-            <Link key={story.id} href={`/news/${story.slug}`} className="overflow-hidden rounded-xl border border-research-border bg-[rgba(255,255,255,0.72)] transition hover:border-primary/30">
-              <div className="relative aspect-[6/5] border-b border-research-border bg-research-muted/30">
-                <Image src={getArticleCoverImage(story.coverImage, TRENDING_IMAGE_FALLBACKS[index] || "/images/editorial/news-huawei-watch.png")} alt={story.title} fill className="object-cover" sizes="(max-width: 1280px) 50vw, 20vw" />
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {moreNewsStories.map((story, index) => (
+            <Link key={story.id} href={`/news/${story.slug}`} className="overflow-hidden rounded-[1.4rem] border border-research-border bg-[rgba(255,255,255,0.78)] shadow-[0_16px_44px_rgba(20,34,64,0.06)] transition hover:-translate-y-1 hover:border-primary/30">
+              <div className="relative aspect-[5/4] border-b border-research-border bg-research-muted/30">
+                <Image src={getArticleCoverImage(story.coverImage, SUPPORTING_NEWS_FALLBACKS[index + 2] || "/images/editorial/news-huawei-watch.png")} alt={story.title} fill className="object-cover" sizes="(max-width: 1280px) 50vw, 25vw" />
               </div>
-              <div className="space-y-2 p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#e11d48]">{categoryLabel(story.category)}</p>
-                <h3 className="text-[1.05rem] font-semibold leading-snug tracking-[-0.02em] text-research-text">{story.title}</h3>
-                <p className="text-[11px] uppercase tracking-[0.14em] text-research-textMuted">{formatDate(story.publishedAt)}</p>
+              <div className="space-y-3 p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0f4cc9]">{formatDate(story.publishedAt)}</p>
+                <h3 className="text-[1.08rem] font-semibold leading-snug tracking-[-0.02em] text-research-text">{story.title}</h3>
+                <p className="line-clamp-3 text-sm leading-6 text-research-textMuted">{story.excerpt || "Open the story for full details."}</p>
               </div>
             </Link>
           ))}
@@ -281,55 +246,6 @@ export default async function HomePage() {
               </div>
             </Link>
           ))}
-        </div>
-      </section>
-
-      <section className="space-y-4">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-[1.65rem] font-semibold tracking-[-0.04em] text-research-text sm:text-[2rem]">Deep reviews</h2>
-          <Link href="/news" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
-            View all reviews
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-        <div className="grid gap-4 xl:grid-cols-[1.05fr_0.95fr]">
-          {deepReviewStories[0] ? (
-            <Link href={`/news/${deepReviewStories[0].slug}`} className="grid overflow-hidden rounded-2xl border border-research-border bg-white/90 md:grid-cols-[240px_1fr]">
-              <div className="relative min-h-[280px] border-b border-research-border bg-research-muted/30 md:border-b-0 md:border-r">
-                <Image src={getArticleCoverImage(deepReviewStories[0].coverImage, EDITORIAL_IMAGE_FALLBACKS[0])} alt={deepReviewStories[0].title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 280px" />
-              </div>
-              <div className="space-y-4 p-6">
-                <p className="text-[11px] uppercase tracking-[0.16em] text-research-textMuted">
-                  {formatDate(deepReviewStories[0].publishedAt)}  •  EDITORIAL
-                </p>
-                <h3 className="text-[1.7rem] font-semibold leading-[1.04] tracking-[-0.04em] text-research-text sm:text-[2.2rem]">{deepReviewStories[0].title}</h3>
-                <p className="max-w-xl text-base leading-8 text-research-textMuted">{deepReviewStories[0].excerpt}</p>
-                <span className="inline-flex items-center gap-2 text-sm font-semibold text-research-text">
-                  Read review
-                  <ArrowRight className="h-4 w-4" />
-                </span>
-              </div>
-            </Link>
-          ) : null}
-
-          <div className="grid gap-4">
-            {deepReviewStories.slice(1).map((story, index) => (
-              <Link key={story.id} href={`/news/${story.slug}`} className="grid overflow-hidden rounded-2xl border border-research-border bg-white/90 md:grid-cols-[1fr_180px]">
-                <div className="space-y-3 p-5">
-                  <p className="text-[11px] uppercase tracking-[0.16em] text-research-textMuted">{formatDate(story.publishedAt)} • EDITORIAL</p>
-                  <h3 className="text-[1.65rem] font-semibold leading-tight tracking-[-0.03em] text-research-text">{story.title}</h3>
-                  <span className="inline-flex items-center gap-2 text-sm font-semibold text-research-text">
-                    Read review
-                    <ArrowRight className="h-4 w-4" />
-                  </span>
-                </div>
-                <div className="relative min-h-[180px] border-t border-research-border bg-research-muted/30 md:border-l md:border-t-0">
-                  <Image src={getArticleCoverImage(story.coverImage, EDITORIAL_IMAGE_FALLBACKS[index + 1] || "/images/editorial/review-smartwatch-performance.png")} alt={story.title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 180px" />
-                  <div className="absolute inset-0 bg-[linear-gradient(95deg,rgba(255,255,255,0.98)_0%,rgba(255,255,255,0.9)_38%,rgba(255,255,255,0.6)_65%,rgba(255,255,255,0.06)_100%)]" />
-                </div>
-              </Link>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -418,11 +334,10 @@ export default async function HomePage() {
             <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white/80 text-primary">
               <Mail className="h-6 w-6" />
             </div>
-            <div className="space-y-1">
-              <h2 className="text-[1.45rem] font-semibold tracking-[-0.03em] text-research-text">Get the newsletter</h2>
-              <p className="text-sm leading-7 text-research-textMuted">
-                New launches, reviews, and comparisons — straight to your inbox.
-              </p>
+            <div className="space-y-2">
+              <p className="eyebrow">Newsletter</p>
+              <h2 className="text-[1.5rem] font-semibold tracking-[-0.04em] text-research-text sm:text-[1.9rem]">Get the latest gadget updates</h2>
+              <p className="max-w-2xl text-sm leading-7 text-research-textMuted">Join the list for launches, news, and product analysis.</p>
             </div>
           </div>
           <NewsletterSignup />

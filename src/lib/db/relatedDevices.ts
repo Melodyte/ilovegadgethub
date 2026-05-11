@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma";
+import { buildDeviceEmbeddingText } from "@/lib/ai/deviceEmbeddingText";
+import { cosineSimilarity, embedMany, embedOne } from "@/lib/ai/geminiEmbed";
 
 type RelatedSource = {
   id: string;
@@ -9,7 +11,23 @@ type RelatedSource = {
   announcedDate: Date | null;
   specialFeatures: string[];
   views: number;
-  keyFacts?: { displaySizeIn: number | null; chipset: string | null } | null;
+  name?: string;
+  brand?: { name: string; slug: string };
+  fullSpecs?: unknown;
+  keyFacts?: {
+    displaySizeIn: number | null;
+    displayResolutionW?: number | null;
+    displayResolutionH?: number | null;
+    refreshRateHz?: number | null;
+    chipset: string | null;
+    ramOptionsGb?: unknown;
+    storageOptionsGb?: unknown;
+    batteryMah?: number | null;
+    usbType?: string | null;
+    jack35mm?: boolean | null;
+    nfc?: boolean | null;
+    esim?: boolean | null;
+  } | null;
 };
 
 export type RelatedDevice = {
@@ -32,9 +50,13 @@ const SCORE = {
   displaySameBucket: 10,
   displayOneBucketOff: 4,
   chipsetSameFamily: 10,
-  specialFeatureOverlap: 10, // per shared tag, capped
+  specialFeatureOverlap: 10,
   popularityMax: 10,
 };
+
+function hasEmbeddingKey() {
+  return Boolean(process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_API_KEY?.trim());
+}
 
 function priceBucket(price: number | null) {
   if (price == null) return null;
@@ -93,10 +115,8 @@ function scoreCandidate(ref: RelatedSource, candidate: RelatedSource): number {
     if (diff === 0) score += SCORE.yearSame;
     else if (diff === 1) score += SCORE.yearOff1;
     else if (diff === 2) score += SCORE.yearOff2;
-    else if (diff >= 5) score -= 10; // penalize distant eras
+    else if (diff >= 5) score -= 10;
   } else if (refYear && !candYear) {
-    // Reference has a date, candidate doesn't → likely a data gap. Penalize so
-    // we don't put a 2012 phone next to a 2025 flagship.
     score -= 10;
   }
 
@@ -104,7 +124,12 @@ function scoreCandidate(ref: RelatedSource, candidate: RelatedSource): number {
   const candBucket = priceBucket(candidate.price);
   if (refBucket && candBucket) {
     if (refBucket === candBucket) score += SCORE.priceSameBucket;
-    else if (Math.abs(["budget", "midrange", "upper-mid", "flagship", "ultra"].indexOf(refBucket) - ["budget", "midrange", "upper-mid", "flagship", "ultra"].indexOf(candBucket)) === 1) {
+    else if (
+      Math.abs(
+        ["budget", "midrange", "upper-mid", "flagship", "ultra"].indexOf(refBucket) -
+          ["budget", "midrange", "upper-mid", "flagship", "ultra"].indexOf(candBucket),
+      ) === 1
+    ) {
       score += SCORE.priceOneBucketOff;
     }
   }
@@ -125,18 +150,34 @@ function scoreCandidate(ref: RelatedSource, candidate: RelatedSource): number {
   const candChip = chipsetFamily(candidate.keyFacts?.chipset);
   if (refChip && candChip && refChip === candChip) score += SCORE.chipsetSameFamily;
 
-  // Shared specialFeatures (foldable, rugged, gaming, stylus, etc.)
   const refTags = new Set(ref.specialFeatures.map((t) => t.toLowerCase()));
   const overlap = candidate.specialFeatures.filter((t) => refTags.has(t.toLowerCase())).length;
   if (overlap > 0) score += Math.min(overlap, 3) * (SCORE.specialFeatureOverlap / 3);
 
-  // Popularity — log-scaled so it's a tiebreaker, not a dominator.
   if (candidate.views > 0) {
-    const normalized = Math.min(1, Math.log10(candidate.views + 1) / 4); // log10(10000)=4
+    const normalized = Math.min(1, Math.log10(candidate.views + 1) / 4);
     score += normalized * SCORE.popularityMax;
   }
 
   return score;
+}
+
+function rerankedScore(heuristicScore: number, similarity: number) {
+  return heuristicScore * 0.58 + similarity * 100 * 0.42;
+}
+
+function toEmbeddingTextInput(device: RelatedSource) {
+  return {
+    brandName: device.brand?.name || "",
+    name: device.name || "",
+    category: device.category,
+    price: device.price,
+    releaseDate: device.releaseDate,
+    announcedDate: device.announcedDate,
+    specialFeatures: device.specialFeatures,
+    keyFacts: device.keyFacts || null,
+    fullSpecs: device.fullSpecs,
+  };
 }
 
 type Options = {
@@ -144,28 +185,15 @@ type Options = {
   poolSize?: number;
 };
 
-/**
- * Fetch a scored list of "related devices" for a device detail page.
- *
- * Strategy:
- *  1. Pull a candidate pool (~120 items) in the same category. We allow
- *     other brands in the pool so a high-signal match from a competitor
- *     can beat a low-signal match from the same brand.
- *  2. Score every candidate against the reference device using
- *     `scoreCandidate`. The weight table favors age-mates, same price
- *     bucket, and same chipset family.
- *  3. Cap at two candidates from any single non-primary brand so the rail
- *     stays varied.
- *  4. Return the top N by score.
- */
 export async function pickRelatedDevices(deviceId: string, options: Options = {}): Promise<RelatedDevice[]> {
   const take = options.take ?? 8;
-  const poolSize = options.poolSize ?? 120;
+  const poolSize = options.poolSize ?? 140;
 
   const reference = await prisma.device.findUnique({
     where: { id: deviceId },
     select: {
       id: true,
+      name: true,
       brandId: true,
       category: true,
       price: true,
@@ -173,7 +201,24 @@ export async function pickRelatedDevices(deviceId: string, options: Options = {}
       announcedDate: true,
       specialFeatures: true,
       views: true,
-      keyFacts: { select: { displaySizeIn: true, chipset: true } },
+      fullSpecs: true,
+      brand: { select: { name: true, slug: true } },
+      keyFacts: {
+        select: {
+          displaySizeIn: true,
+          displayResolutionW: true,
+          displayResolutionH: true,
+          refreshRateHz: true,
+          chipset: true,
+          ramOptionsGb: true,
+          storageOptionsGb: true,
+          batteryMah: true,
+          usbType: true,
+          jack35mm: true,
+          nfc: true,
+          esim: true,
+        },
+      },
     },
   });
   if (!reference) return [];
@@ -188,6 +233,9 @@ export async function pickRelatedDevices(deviceId: string, options: Options = {}
     take: poolSize,
     select: {
       id: true,
+      name: true,
+      slug: true,
+      mainImage: true,
       brandId: true,
       category: true,
       price: true,
@@ -195,27 +243,59 @@ export async function pickRelatedDevices(deviceId: string, options: Options = {}
       announcedDate: true,
       specialFeatures: true,
       views: true,
-      name: true,
-      slug: true,
-      mainImage: true,
+      fullSpecs: true,
       brand: { select: { name: true, slug: true } },
-      keyFacts: { select: { displaySizeIn: true, chipset: true } },
+      keyFacts: {
+        select: {
+          displaySizeIn: true,
+          displayResolutionW: true,
+          displayResolutionH: true,
+          refreshRateHz: true,
+          chipset: true,
+          ramOptionsGb: true,
+          storageOptionsGb: true,
+          batteryMah: true,
+          usbType: true,
+          jack35mm: true,
+          nfc: true,
+          esim: true,
+        },
+      },
     },
   });
 
-  const allScored = candidates
-    .map((candidate) => {
-      const score = scoreCandidate(reference as RelatedSource, candidate as RelatedSource);
-      return { candidate, score };
-    })
+  let allScored = candidates
+    .map((candidate) => ({
+      candidate,
+      score: scoreCandidate(reference as RelatedSource, candidate as RelatedSource),
+    }))
     .sort((a, b) => b.score - a.score);
 
-  // Prefer well-scored candidates, but fall back to the highest-scoring ones if
-  // nothing clears the confidence threshold (happens on devices with sparse data).
+  if (hasEmbeddingKey()) {
+    try {
+      const shortlist = allScored.slice(0, 32);
+      const referenceText = buildDeviceEmbeddingText(toEmbeddingTextInput(reference));
+      const candidateTexts = shortlist.map((row) => buildDeviceEmbeddingText(toEmbeddingTextInput(row.candidate)));
+      const [referenceEmbedding, candidateEmbeddings] = await Promise.all([
+        embedOne(referenceText),
+        embedMany(candidateTexts, { batchDelayMs: 0 }),
+      ]);
+
+      allScored = shortlist
+        .map((row, index) => ({
+          candidate: row.candidate,
+          score: rerankedScore(row.score, cosineSimilarity(referenceEmbedding, candidateEmbeddings[index] || [])),
+        }))
+        .sort((a, b) => b.score - a.score)
+        .concat(allScored.slice(32));
+    } catch {
+      // Keep heuristic ordering if embedding rerank fails or rate-limits.
+    }
+  }
+
   const confident = allScored.filter((row) => row.score >= 20);
   const scored = confident.length >= 3 ? confident : allScored.filter((row) => row.score > 0);
 
-  // Brand cap: max 2 from each non-primary brand so the rail feels varied.
   const perBrand = new Map<string, number>();
   const picked: RelatedDevice[] = [];
   for (const row of scored) {

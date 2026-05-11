@@ -118,6 +118,24 @@
       linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
     background-size: 28px 28px;
   }
+
+  .page-enter {
+    animation: page-enter 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .loading-sheen {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .loading-sheen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.62) 50%, transparent 100%);
+    animation: loading-sheen 1.35s ease-in-out infinite;
+  }
 }
 
 @layer utilities {
@@ -129,6 +147,28 @@
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .page-enter,
+  .loading-sheen::after {
+    animation: none;
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes loading-sheen {
+  100% {
+    transform: translateX(100%);
   }
 }
 
