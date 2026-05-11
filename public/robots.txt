@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://ilovegadgethub.vercel.app/sitemap.xml
-

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Facebook, Instagram, Linkedin, Twitter, Youtube } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 
@@ -30,8 +31,8 @@ export async function Footer() {
       <div className="border-t border-research-border pt-8">
         <div className="grid gap-10 lg:grid-cols-[1.1fr_repeat(3,minmax(0,0.85fr))_1.15fr]">
           <div className="space-y-4">
-            <Link href="/" className="text-2xl font-semibold tracking-[-0.04em] text-research-text">
-              ilovegadgethub
+            <Link href="/" className="inline-flex items-center" aria-label="ilovegadgethub home">
+              <Image src="/logo.svg" alt="ilovegadgethub" width={220} height={36} className="h-8 w-auto" />
             </Link>
             <p className="max-w-xs text-sm leading-7 text-research-textMuted">
               Device research, news, reviews, and archives powering smarter gadget decisions.

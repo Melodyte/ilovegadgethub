@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { getArticleBySlug } from "@/lib/db/articles";
 import type { Metadata } from "next";
 import { articleJsonLd, buildMetadata } from "@/lib/seo";
@@ -78,6 +79,32 @@ export default async function ArticlePage({ params }: { params: { slug: string }
         <p className="eyebrow">{article.category}</p>
         <h1 className="text-[1.9rem] font-semibold leading-[1.02] tracking-[-0.04em] text-research-text sm:text-[3rem]">{article.title}</h1>
         <p className="max-w-3xl text-base leading-8 text-research-text sm:text-lg">{article.excerpt}</p>
+        {article.tags?.length ? (
+          <div className="flex flex-wrap gap-2">
+            {article.tags
+              .filter((tag) => {
+                if (!tag) return false;
+                if (tag.startsWith("source-link:")) return false;
+                if (tag.startsWith("source-id:")) return false;
+                if (tag.startsWith("triage:")) return false;
+                if (tag.startsWith("draft:")) return false;
+                if (tag.startsWith("deleted:")) return false;
+                if (tag.startsWith("queue:")) return false;
+                if (tag === "manual") return false;
+                return true;
+              })
+              .slice(0, 10)
+              .map((tag) => (
+                <Link
+                  key={tag}
+                  href={`/news/tag/${encodeURIComponent(tag)}`}
+                  className="rounded-full border border-research-border bg-white/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-research-textMuted transition hover:border-primary/40 hover:text-primary"
+                >
+                  {tag.replace(/^topic:/, "").replace(/-/g, " ")}
+                </Link>
+              ))}
+          </div>
+        ) : null}
       </div>
       <div className="space-y-5">
         {visibleBlocks.map((block, index) => renderBlock(block, index))}

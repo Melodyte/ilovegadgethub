@@ -56,7 +56,7 @@ function getArticleCoverImage(image: string | null | undefined, fallback: string
 export default async function HomePage() {
   const [latestNews, deepAnalysisNews, latestDevices, compareDevices, archiveDevices] = await Promise.all([
     prisma.article.findMany({
-      where: { published: true },
+      where: { published: true, NOT: { tags: { has: "deleted:manual" } } },
       orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
       take: 20,
       select: {
@@ -72,6 +72,7 @@ export default async function HomePage() {
     prisma.article.findMany({
       where: {
         published: true,
+        NOT: { tags: { has: "deleted:manual" } },
         category: {
           in: [ArticleCategory.REVIEW, ArticleCategory.GUIDE, ArticleCategory.COMPARISON],
         },

@@ -25,6 +25,31 @@ export const metadata: Metadata = {
   title: "ilovegadgethub - Specs, Reviews, and Comparisons",
   description: "Comprehensive gadget database, expert reviews, and side-by-side comparison tools.",
   metadataBase,
+  alternates: {
+    canonical: "/",
+    types: {
+      "application/rss+xml": "/rss.xml",
+    },
+  },
+  icons: {
+    icon: [
+      { url: "/icon", type: "image/png" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+    ],
+    apple: [{ url: "/apple-icon" }],
+  },
+  openGraph: {
+    type: "website",
+    title: "ilovegadgethub",
+    description: "Specs, reviews, comparisons, and tech news for smarter gadget decisions.",
+    images: [{ url: "/og-default.svg", width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "ilovegadgethub",
+    description: "Specs, reviews, comparisons, and tech news for smarter gadget decisions.",
+    images: ["/og-default.svg"],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

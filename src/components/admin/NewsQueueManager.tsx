@@ -189,6 +189,36 @@ export function NewsQueueManager({ initialArticles }: Props) {
     }
   }
 
+  async function purgeNews(scope: "queued" | "published" | "all") {
+    const label = scope === "all" ? "EVERY article (queued and published)" : `every ${scope} article`;
+    const ok = window.confirm(
+      `This will permanently delete ${label}. Type PURGE in the next prompt to confirm.`,
+    );
+    if (!ok) return;
+    const typed = window.prompt("Type PURGE to continue:");
+    if (typed !== "PURGE") {
+      setMessage("Purge cancelled.");
+      return;
+    }
+    setMessage("");
+    try {
+      const response = await fetch("/api/admin/news/purge", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ scope, confirm: "PURGE" }),
+      });
+      const json = await response.json();
+      if (!response.ok) {
+        setMessage(json?.error?.message || "Purge failed.");
+        return;
+      }
+      setMessage(`Purged ${json?.data?.deleted || 0} article(s). Refreshing...`);
+      window.location.reload();
+    } catch {
+      setMessage("Purge failed.");
+    }
+  }
+
   function insertArticle(article: AdminArticle) {
     setArticles((current) => [article, ...current]);
     setStatusTab(article.published ? "published" : "queued");
@@ -253,6 +283,26 @@ export function NewsQueueManager({ initialArticles }: Props) {
         >
           {sendingTestEmail ? "Sending SMTP test..." : "Send SMTP test email"}
         </button>
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <button
+            className="rounded border border-amber-300 px-3 py-1 text-sm text-amber-700"
+            onClick={() => purgeNews("queued")}
+          >
+            Clear queued
+          </button>
+          <button
+            className="rounded border border-amber-300 px-3 py-1 text-sm text-amber-700"
+            onClick={() => purgeNews("published")}
+          >
+            Clear published
+          </button>
+          <button
+            className="rounded border border-red-300 px-3 py-1 text-sm text-red-700"
+            onClick={() => purgeNews("all")}
+          >
+            Clear all news
+          </button>
+        </div>
       </div>
 
       {message ? <p className="text-sm text-slate-600">{message}</p> : null}

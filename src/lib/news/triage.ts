@@ -44,7 +44,11 @@ export function scoreTrendCandidate(input: TriageInput): TriageDecision {
   const finalScore = Math.round(sourceScore * 0.45 + freshnessScore * 0.35 + keywordScore * 0.2);
 
   const confidence: TriageDecision["confidence"] = finalScore >= 80 ? "high" : finalScore >= 60 ? "medium" : "low";
-  const shouldAutoPublish = finalScore >= 85 && !input.source.queueOnly;
+
+  // Editorial policy: every imported article must be reviewed in admin before publishing.
+  // Auto-publish is intentionally disabled. Flip this back on per-source via `source.queueOnly`
+  // and a config change if/when you want a lights-out pipeline for a trusted source.
+  const shouldAutoPublish = false;
 
   return { score: finalScore, confidence, shouldAutoPublish };
 }

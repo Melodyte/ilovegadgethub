@@ -1,11 +1,13 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { getDeviceBySlug } from "@/lib/db/devices";
 import { AddToCompareButton } from "@/components/device/AddToCompareButton";
 import { DeviceDetailTabs } from "@/components/device/DeviceDetailTabs";
 import { ImageGallery } from "@/components/device/ImageGallery";
 import { SpecsTable } from "@/components/device/SpecsTable";
+import { ViewTracker } from "@/components/device/ViewTracker";
 import { ReviewList } from "@/components/review/ReviewList";
 import { ReviewForm } from "@/components/review/ReviewForm";
 import { buildMetadata, productJsonLd } from "@/lib/seo";
@@ -113,6 +115,17 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
     orderBy: { publishedAt: "desc" },
     take: 4,
     select: { id: true, title: true, slug: true, publishedAt: true },
+  });
+  const relatedDevices = await prisma.device.findMany({
+    where: {
+      status: "PUBLISHED",
+      brandId: device.brandId,
+      category: device.category,
+      NOT: { id: device.id },
+    },
+    orderBy: [{ releaseDate: "desc" }, { views: "desc" }, { createdAt: "desc" }],
+    take: 8,
+    select: { id: true, name: true, slug: true, mainImage: true, brand: { select: { name: true, slug: true } } },
   });
   let pivotSections: Array<{ sectionName: string; items: Array<{ label: string; value: string }> }> = [];
   let pivotKeyFacts: {
@@ -300,6 +313,7 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
 
   return (
     <div className="font-specs space-y-6">
+      <ViewTracker slug={device.slug} />
       <script
         type="application/ld+json"
         suppressHydrationWarning
@@ -331,6 +345,14 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
                     {statusLabel}
                     <BadgeCheck className="h-4 w-4 text-primary" />
                   </span>
+                  {device.views > 0 ? (
+                    <>
+                      <span className="h-1 w-1 rounded-full bg-slate-300" />
+                      <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
+                        {new Intl.NumberFormat("en-US").format(device.views)} views
+                      </span>
+                    </>
+                  ) : null}
                 </div>
               </div>
 
@@ -509,6 +531,34 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
             </div>
           }
         />
+
+        {relatedDevices.length > 0 ? (
+          <section className="mt-8 space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-[1.4rem] font-semibold tracking-tight text-slate-950 sm:text-[1.55rem]">Related devices</h2>
+              <Link href={`/brands/${device.brand.slug}`} className="text-sm font-semibold text-primary">
+                See all {device.brand.name} →
+              </Link>
+            </div>
+            <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
+              {relatedDevices.map((related) => (
+                <Link
+                  key={related.id}
+                  href={`/devices/${related.slug}`}
+                  className="group w-44 shrink-0 snap-start rounded-xl border border-research-border bg-white/80 p-3 transition hover:border-primary/40"
+                >
+                  <div className="relative mx-auto h-32 w-full overflow-hidden rounded-lg bg-white">
+                    {related.mainImage ? (
+                      <Image src={related.mainImage} alt={related.name} fill className="object-contain p-2" sizes="176px" />
+                    ) : null}
+                  </div>
+                  <p className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-research-textMuted">{related.brand.name}</p>
+                  <p className="line-clamp-2 text-sm font-semibold leading-snug text-research-text group-hover:text-primary">{related.name}</p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ) : null}
       </div>
     </div>
   );

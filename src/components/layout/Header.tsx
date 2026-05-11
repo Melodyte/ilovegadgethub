@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { User } from "lucide-react";
@@ -41,12 +42,17 @@ export function Header() {
           <Link
             href="/"
             onClick={() => setIsMobileMenuOpen(false)}
-            className="min-w-0 shrink-0"
+            className="flex min-w-0 shrink-0 items-center"
             aria-label="ilovegadgethub home"
           >
-            <span className="font-display block text-xl font-semibold tracking-tight text-research-text sm:text-[1.35rem]">
-              ilovegadgethub
-            </span>
+            <Image
+              src="/logo.svg"
+              alt="ilovegadgethub"
+              width={220}
+              height={36}
+              priority
+              className="h-7 w-auto sm:h-8"
+            />
           </Link>
 
           <nav className="hidden flex-1 items-center justify-center gap-1 lg:flex">

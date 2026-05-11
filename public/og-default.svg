@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1220"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <g transform="translate(120 240)">
+    <g font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-weight="800" font-size="96" letter-spacing="-3" fill="#FFFFFF">
+      <text x="0" y="0">I</text>
+      <path d="M70 -5c-13-10-30-23-30-40.5C40 -57 48 -65 59 -65c6.5 0 12 3.2 16 8 4-4.8 9.5-8 16-8 11 0 19 8 19 19.5 0 17.5-17 30.5-30 40.5L72 -3.6z" fill="#E11D48"/>
+      <text x="150" y="0">GADGETHUB</text>
+    </g>
+    <text x="0" y="70" font-family="'Inter','Helvetica Neue',Arial,sans-serif" font-weight="500" font-size="32" fill="#CBD5F5">Specs. Reviews. Comparisons. Tech news.</text>
+  </g>
+</svg>

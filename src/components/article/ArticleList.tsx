@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/common/EmptyState";
 export async function ArticleList() {
   try {
     const articles = await prisma.article.findMany({
-      where: { published: true },
+      where: { published: true, NOT: { tags: { has: "deleted:manual" } } },
       orderBy: { publishedAt: "desc" },
       take: 12,
       select: {

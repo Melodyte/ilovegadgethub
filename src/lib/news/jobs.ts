@@ -363,7 +363,31 @@ export async function sendCombinedQueueDigestIfConfigured(params: {
   sampleTitles: string[];
 }) {
   const to = process.env.NEWS_ALERT_EMAIL?.trim();
+  const webhook = process.env.NEWS_ALERT_WEBHOOK_URL?.trim();
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://ilovegadgethub.vercel.app";
   const totalQueued = params.techQueued + params.phoneQueued;
+
+  // Webhook fires even on zero so you can see the pipeline is alive.
+  if (webhook) {
+    try {
+      await fetch(webhook, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          event: "news.queue.update",
+          totalQueued,
+          techQueued: params.techQueued,
+          phoneQueued: params.phoneQueued,
+          sampleTitles: params.sampleTitles,
+          adminUrl: `${appUrl}/admin/articles`,
+          ranAt: new Date().toISOString(),
+        }),
+      });
+    } catch {
+      // webhook delivery is best-effort
+    }
+  }
+
   if (!to || totalQueued < 1) {
     return { sent: false, totalQueued, techQueued: params.techQueued, phoneQueued: params.phoneQueued } satisfies QueueDigestSummary;
   }
@@ -375,7 +399,7 @@ export async function sendCombinedQueueDigestIfConfigured(params: {
     params.sampleTitles.length
       ? `<p>Sample queued headlines:</p><ul>${params.sampleTitles.map((title) => `<li>${title}</li>`).join("")}</ul>`
       : "",
-    "<p>Open /admin/articles to review, edit, add cover image, and publish.</p>",
+    `<p><a href="${appUrl}/admin/articles">Open the admin queue</a> to review, edit, add cover image, and publish.</p>`,
   ].join("");
 
   const result = await sendEmail(to, `News queue update: ${totalQueued} new item(s)`, html);
