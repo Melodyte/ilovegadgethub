@@ -104,30 +104,33 @@ export default async function HomePage() {
   return (
     <div className="space-y-10" id="main-content">
       <section className="space-y-5">
-        <div className="grid gap-4 lg:grid-cols-[1.14fr_0.86fr]">
+        <div className="grid gap-4 md:grid-cols-[minmax(0,1.14fr)_minmax(320px,0.86fr)]">
           <Link
             href={topStory ? `/news/${topStory.slug}` : "/news"}
-            className="group relative min-h-[480px] overflow-hidden rounded-[2rem] border border-research-border shadow-[0_24px_70px_rgba(25,55,115,0.16)]"
+            className="group relative min-h-[480px] overflow-hidden rounded-[2rem] border border-research-border shadow-[0_14px_42px_rgba(25,55,115,0.12)]"
           >
             <Image
               src={getArticleCoverImage(topStory?.coverImage, TOP_STORY_IMAGE)}
               alt={topStory?.title || "Top story"}
               fill
-              className="object-cover transition duration-700 group-hover:scale-[1.03]"
+              className="object-cover"
               sizes="(max-width: 1280px) 100vw, 62vw"
               priority
             />
             <div className="absolute inset-0 bg-[linear-gradient(96deg,rgba(7,18,48,0.9)_0%,rgba(7,18,48,0.74)_44%,rgba(7,18,48,0.28)_76%,rgba(7,18,48,0.1)_100%)]" />
             <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.03)_0%,rgba(255,255,255,0)_35%,rgba(9,18,36,0.14)_100%)]" />
-            <div className="absolute left-5 top-5 z-10 rounded-full bg-white/14 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.15em] text-white backdrop-blur-md shadow-sm">
+            <div className="absolute left-5 top-5 z-10 rounded-full bg-black/28 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.15em] text-white shadow-sm">
               Top story
             </div>
             <div className="relative z-10 flex min-h-[480px] items-end p-6 sm:p-8 lg:p-10">
               <div className="max-w-[39rem] space-y-4">
-                <p className="pt-12 text-[11px] uppercase tracking-[0.18em] text-white/72">
+                <p
+                  className="pt-12 text-[11px] font-semibold uppercase tracking-[0.18em] !text-white"
+                  style={{ color: "#ffffff", textShadow: "0 1px 14px rgba(0,0,0,0.42)" }}
+                >
                     {topStory ? `${formatDate(topStory.publishedAt)}  •  LEAD STORY` : "LATEST  •  LEAD STORY"}
                 </p>
-                <h1 className="max-w-[34rem] text-[2.2rem] font-semibold leading-[0.98] tracking-[-0.05em] text-white sm:text-[3.5rem]">
+                <h1 className="max-w-[34rem] text-[2.2rem] font-semibold leading-[0.98] tracking-[-0.02em] text-white sm:text-[3.5rem]">
                   {topStory?.title || "Latest gadget news and launches."}
                 </h1>
                 <p className="max-w-[32rem] text-sm leading-7 !text-white sm:text-base" style={{ textShadow: "0 1px 16px rgba(7,18,48,0.28)" }}>
