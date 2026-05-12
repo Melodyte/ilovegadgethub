@@ -17,20 +17,26 @@ export async function PUT(req: NextRequest, { params }: { params: { slug: string
     await requireRole(["ADMIN", "EDITOR"]);
     try {
       const body = await req.json();
+      const existing = await prisma.article.findUnique({ where: { slug: params.slug } });
+      if (!existing) return failure(404, { code: "NOT_FOUND", message: "Article not found" });
+
       const nextTitle = typeof body?.title === "string" && body.title.trim() ? body.title.trim() : undefined;
-      const nextSlug = nextTitle ? slugify(nextTitle).slice(0, 90) || `news-${Date.now()}` : undefined;
+      const normalizedExistingTitle = existing.title.trim();
+      const shouldRegenerateSlug =
+        Boolean(nextTitle && nextTitle !== normalizedExistingTitle) ||
+        (body?.published === true && !existing.published);
+      const nextSlug =
+        shouldRegenerateSlug && nextTitle ? slugify(nextTitle).slice(0, 90) || `news-${Date.now()}` : existing.slug;
       const parsed = articleSchema.partial().safeParse({
         ...body,
         title: nextTitle ?? body?.title,
-        slug: nextSlug ?? body?.slug,
+        slug: nextSlug,
         content: typeof body?.content === "string" ? body.content.trim() : body?.content,
         excerpt: typeof body?.excerpt === "string" ? body.excerpt.trim() : body?.excerpt,
         metaTitle: typeof body?.metaTitle === "string" ? body.metaTitle.trim() : body?.metaTitle,
         metaDescription: typeof body?.metaDescription === "string" ? body.metaDescription.trim() : body?.metaDescription,
       });
       if (!parsed.success) return failure(400, { code: "BAD_REQUEST", message: "Invalid payload", details: parsed.error.flatten() });
-      const existing = await prisma.article.findUnique({ where: { slug: params.slug } });
-      if (!existing) return failure(404, { code: "NOT_FOUND", message: "Article not found" });
 
       const nextPublished = parsed.data.published ?? existing.published;
       const nextContent = parsed.data.content ?? existing.content;
@@ -38,7 +44,7 @@ export async function PUT(req: NextRequest, { params }: { params: { slug: string
         where: { slug: params.slug },
         data: {
           ...parsed.data,
-          slug: nextSlug ?? existing.slug,
+          slug: nextSlug,
           coverImage: parsed.data.coverImage === "" ? null : parsed.data.coverImage,
           readTime: readTimeEstimate(nextContent),
           publishedAt:

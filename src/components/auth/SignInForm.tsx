@@ -49,7 +49,7 @@ export function SignInForm({ callbackUrl }: { callbackUrl: string }) {
         <p className="eyebrow">Welcome back</p>
         <h1 className="text-3xl font-bold text-research-text">Sign in</h1>
         <p className="text-sm leading-7 text-research-textMuted">
-          Sign in to save devices, post comments, and manage your account.
+          Sign in your account
         </p>
       </div>
 

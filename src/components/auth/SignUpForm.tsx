@@ -48,7 +48,7 @@ export function SignUpForm({ callbackUrl }: { callbackUrl: string }) {
         <p className="eyebrow">Create account</p>
         <h1 className="text-3xl font-bold text-research-text">Sign up</h1>
         <p className="text-sm leading-7 text-research-textMuted">
-          Create your account, verify your email, then start saving devices, commenting, and reviewing.
+          Create your account
         </p>
       </div>
 

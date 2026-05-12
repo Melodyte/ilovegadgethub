@@ -130,7 +130,7 @@ export default async function HomePage() {
                 <h1 className="max-w-[34rem] text-[2.2rem] font-semibold leading-[0.98] tracking-[-0.05em] text-white sm:text-[3.5rem]">
                   {topStory?.title || "Latest gadget news and launches."}
                 </h1>
-                <p className="max-w-[32rem] text-sm leading-7 text-white/84 sm:text-base">
+                <p className="max-w-[32rem] text-sm leading-7 !text-white sm:text-base" style={{ textShadow: "0 1px 16px rgba(7,18,48,0.28)" }}>
                   {topStory?.excerpt || "Latest device news and updates."}
                 </p>
                 <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white backdrop-blur-md">
