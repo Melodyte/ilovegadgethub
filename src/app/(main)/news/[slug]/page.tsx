@@ -115,7 +115,7 @@ export default async function ArticlePage({ params }: { params: { slug: string }
       <div className="space-y-5">
         {renderedAsHtml ? (
           <div
-            className="prose prose-slate max-w-none font-sans text-research-text prose-headings:font-sans prose-headings:text-research-text prose-p:font-sans prose-p:text-research-textMuted prose-li:font-sans prose-strong:text-research-text prose-a:text-primary"
+            className="max-w-none space-y-4 font-sans text-base leading-8 text-research-textMuted sm:text-[1.08rem] [&_h1]:mt-8 [&_h1]:mb-3 [&_h1]:text-2xl [&_h1]:font-semibold [&_h1]:text-research-text [&_h2]:mt-6 [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-research-text [&_h3]:mt-5 [&_h3]:mb-2 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-research-text [&_p]:my-4 [&_p]:leading-8 [&_ul]:my-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-1 [&_blockquote]:my-4 [&_blockquote]:border-l-4 [&_blockquote]:border-research-border [&_blockquote]:pl-4 [&_blockquote]:italic [&_strong]:font-semibold [&_strong]:text-research-text [&_a]:text-primary [&_a]:underline"
             dangerouslySetInnerHTML={{ __html: article.content }}
           />
         ) : (
