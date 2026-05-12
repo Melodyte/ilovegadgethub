@@ -150,6 +150,8 @@ export function NewsQueueManager({ initialArticles }: Props) {
           excerpt: current.excerpt || "",
           content: current.content,
           coverImage: url,
+          tags: current.tags,
+          published: current.published,
         });
       }
     } finally {
