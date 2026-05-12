@@ -31,43 +31,47 @@ function valueToHtml(value: string) {
     .join("");
 }
 
-function plainToHtml(text: string) {
-  return text
-    .split(/\n{2,}/)
-    .map((p) => `<p>${escapeHtml(p).replace(/\n/g, "<br>")}</p>`)
-    .join("");
-}
-
 const ALLOWED_TAGS = new Set([
   "P", "DIV", "BR", "STRONG", "B", "EM", "I", "U",
   "H1", "H2", "H3", "H4", "H5", "H6",
   "UL", "OL", "LI", "BLOCKQUOTE", "A", "SPAN",
 ]);
 
-function sanitize(rawHtml: string) {
-  if (typeof window === "undefined") return rawHtml;
-  const doc = new DOMParser().parseFromString(rawHtml, "text/html");
-  const walk = (node: Node) => {
-    if (node.nodeType === Node.ELEMENT_NODE) {
-      const el = node as HTMLElement;
+/**
+ * Strip disallowed tags (keep their text content), remove all attributes
+ * except href on anchors.
+ */
+function sanitize(html: string): string {
+  if (typeof window === "undefined") return html;
+  const doc = new DOMParser().parseFromString(html, "text/html");
+
+  // Iterative (not recursive) to avoid issues with DOM mutation during walk.
+  let dirty = true;
+  while (dirty) {
+    dirty = false;
+    const all = doc.body.querySelectorAll("*");
+    for (const el of all) {
       if (!ALLOWED_TAGS.has(el.tagName)) {
+        // Replace element with its children.
         const parent = el.parentNode;
         if (parent) {
           while (el.firstChild) parent.insertBefore(el.firstChild, el);
           parent.removeChild(el);
-          return;
+          dirty = true;
+          break; // Restart since DOM changed.
         }
-      } else {
-        [...el.attributes].forEach((attr) => {
-          if (!(el.tagName === "A" && attr.name === "href")) {
-            el.removeAttribute(attr.name);
-          }
-        });
       }
     }
-    [...node.childNodes].forEach(walk);
-  };
-  walk(doc.body);
+  }
+
+  // Strip attributes.
+  for (const el of doc.body.querySelectorAll("*")) {
+    [...el.attributes].forEach((attr) => {
+      const keep = el.tagName === "A" && attr.name === "href";
+      if (!keep) el.removeAttribute(attr.name);
+    });
+  }
+
   return doc.body.innerHTML;
 }
 
@@ -91,17 +95,15 @@ export function RichTextEditor({
   const editorRef = useRef<HTMLDivElement | null>(null);
   const isSelfUpdate = useRef(false);
 
-  // On mount: populate the editor with the initial value.
+  // Populate editor on mount.
   useEffect(() => {
     if (editorRef.current) {
       editorRef.current.innerHTML = valueToHtml(value);
     }
-    // Only run on mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // When parent changes value externally (e.g. switching articles),
-  // update the editor DOM. Skip if we caused the change ourselves.
+  // Sync when parent changes value externally (article switch).
   useEffect(() => {
     if (isSelfUpdate.current) {
       isSelfUpdate.current = false;
@@ -109,7 +111,6 @@ export function RichTextEditor({
     }
     if (!editorRef.current) return;
     const html = valueToHtml(value);
-    // Only overwrite if actually different to avoid cursor reset.
     if (editorRef.current.innerHTML !== html) {
       editorRef.current.innerHTML = html;
     }
@@ -117,9 +118,8 @@ export function RichTextEditor({
 
   function emitChange() {
     if (!editorRef.current) return;
-    const html = editorRef.current.innerHTML || "";
     isSelfUpdate.current = true;
-    onChange(html);
+    onChange(editorRef.current.innerHTML || "");
   }
 
   function runCommand(cmd: string, val?: string) {
@@ -128,55 +128,29 @@ export function RichTextEditor({
     emitChange();
   }
 
-  function handlePaste(e: React.ClipboardEvent<HTMLDivElement>) {
-    e.preventDefault();
-
-    const clipHtml = e.clipboardData.getData("text/html");
-    const clipText = e.clipboardData.getData("text/plain");
-    if (!clipHtml && !clipText) return;
-
-    const editor = editorRef.current;
-    if (!editor) return;
-
-    const cleaned = clipHtml ? sanitize(clipHtml) : plainToHtml(clipText);
-    if (!cleaned) return;
-
-    // Insert at cursor using Selection API (works in all browsers).
-    const sel = window.getSelection();
-    if (!sel || sel.rangeCount === 0) {
-      // No selection — just append.
-      editor.innerHTML += cleaned;
+  /**
+   * Paste strategy: let the browser do the paste natively (don't preventDefault),
+   * then after a microtask, sanitize the result and emit.
+   *
+   * This is the most reliable cross-browser approach because:
+   * - Safari's clipboard API has quirks with getData in certain contexts
+   * - createContextualFragment can fail silently with large/complex HTML
+   * - The browser's native paste handles all edge cases (images, tables, etc.)
+   *
+   * We just clean up after it.
+   */
+  function handlePaste() {
+    // Don't preventDefault — let the browser paste natively.
+    // After the browser finishes inserting, sanitize and sync.
+    setTimeout(() => {
+      if (!editorRef.current) return;
+      const raw = editorRef.current.innerHTML || "";
+      const clean = sanitize(raw);
+      if (raw !== clean) {
+        editorRef.current.innerHTML = clean;
+      }
       emitChange();
-      return;
-    }
-
-    // Make sure the selection is inside our editor.
-    if (!editor.contains(sel.anchorNode)) {
-      editor.focus();
-      const r = document.createRange();
-      r.selectNodeContents(editor);
-      r.collapse(false);
-      sel.removeAllRanges();
-      sel.addRange(r);
-    }
-
-    const range = sel.getRangeAt(0);
-    range.deleteContents();
-
-    const frag = range.createContextualFragment(cleaned);
-    const lastNode = frag.lastChild;
-    range.insertNode(frag);
-
-    // Move cursor to end of pasted content.
-    if (lastNode) {
-      const newRange = document.createRange();
-      newRange.setStartAfter(lastNode);
-      newRange.collapse(true);
-      sel.removeAllRanges();
-      sel.addRange(newRange);
-    }
-
-    emitChange();
+    }, 0);
   }
 
   return (
