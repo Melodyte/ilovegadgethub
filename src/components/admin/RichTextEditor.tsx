@@ -32,35 +32,51 @@ function valueToHtml(value: string) {
 }
 
 const ALLOWED_TAGS = new Set([
-  "P", "DIV", "BR", "STRONG", "B", "EM", "I", "U",
+  "P", "BR", "STRONG", "B", "EM", "I", "U",
   "H1", "H2", "H3", "H4", "H5", "H6",
-  "UL", "OL", "LI", "BLOCKQUOTE", "A", "SPAN",
+  "UL", "OL", "LI", "BLOCKQUOTE", "A",
 ]);
 
 /**
- * Strip disallowed tags (keep their text content), remove all attributes
- * except href on anchors.
+ * Strip disallowed tags, convert block-level unknowns to <p>, remove all
+ * attributes except href on anchors. Preserves paragraph structure.
  */
 function sanitize(html: string): string {
   if (typeof window === "undefined") return html;
   const doc = new DOMParser().parseFromString(html, "text/html");
 
-  // Iterative (not recursive) to avoid issues with DOM mutation during walk.
+  // Block-level tags that should become <p> when stripped (not just unwrapped).
+  const BLOCK_CONVERTS = new Set([
+    "DIV", "SECTION", "ARTICLE", "HEADER", "FOOTER", "MAIN",
+    "ASIDE", "FIGURE", "FIGCAPTION", "NAV", "DETAILS", "SUMMARY",
+  ]);
+
+  // Inline tags to just unwrap (keep children, remove the wrapper).
+  // Any tag not in ALLOWED_TAGS and not in BLOCK_CONVERTS gets unwrapped.
+
+  // Iterative: keep looping until no more disallowed elements exist.
   let dirty = true;
   while (dirty) {
     dirty = false;
     const all = doc.body.querySelectorAll("*");
     for (const el of all) {
-      if (!ALLOWED_TAGS.has(el.tagName)) {
-        // Replace element with its children.
-        const parent = el.parentNode;
-        if (parent) {
-          while (el.firstChild) parent.insertBefore(el.firstChild, el);
-          parent.removeChild(el);
-          dirty = true;
-          break; // Restart since DOM changed.
-        }
+      if (ALLOWED_TAGS.has(el.tagName)) continue;
+
+      const parent = el.parentNode;
+      if (!parent) continue;
+
+      if (BLOCK_CONVERTS.has(el.tagName)) {
+        // Replace with a <p> wrapping the children (preserves block spacing).
+        const p = doc.createElement("p");
+        while (el.firstChild) p.appendChild(el.firstChild);
+        parent.replaceChild(p, el);
+      } else {
+        // Inline unknown (SPAN, FONT, etc.): unwrap (keep children in place).
+        while (el.firstChild) parent.insertBefore(el.firstChild, el);
+        parent.removeChild(el);
       }
+      dirty = true;
+      break; // Restart since DOM changed.
     }
   }
 
@@ -70,6 +86,13 @@ function sanitize(html: string): string {
       const keep = el.tagName === "A" && attr.name === "href";
       if (!keep) el.removeAttribute(attr.name);
     });
+  }
+
+  // Clean up empty paragraphs and normalize spacing.
+  for (const p of doc.body.querySelectorAll("p")) {
+    if (!p.textContent?.trim() && !p.querySelector("br, img")) {
+      p.remove();
+    }
   }
 
   return doc.body.innerHTML;
