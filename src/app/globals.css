@@ -41,6 +41,10 @@
     scroll-behavior: smooth;
     /* Prevent in-page anchors from landing under the fixed header. */
     scroll-padding-top: var(--header-offset);
+    /* Reserve scrollbar space so layout width is identical whether the
+       scrollbar is overlay (Chrome macOS) or classic (Safari, Firefox).
+       This eliminates the ~15px layout shift between browsers. */
+    scrollbar-gutter: stable;
     /* iOS Safari: keep momentum scroll consistent with other desktop browsers. */
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;

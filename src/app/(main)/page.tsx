@@ -208,7 +208,7 @@ export default async function HomePage() {
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {moreNewsStories.map((story, index) => (
             <Link key={story.id} href={`/news/${story.slug}`} className="overflow-hidden rounded-[1.4rem] border border-research-border bg-[rgba(255,255,255,0.78)] shadow-[0_16px_44px_rgba(20,34,64,0.06)] transition hover:-translate-y-1 hover:border-primary/30">
               <div className="relative aspect-[5/4] border-b border-research-border bg-research-muted/30">
@@ -232,7 +232,7 @@ export default async function HomePage() {
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-        <div className="grid gap-4 grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        <div className="grid gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
           {latestDevices.map((device) => (
             <Link key={device.id} href={`/devices/${device.slug}`} className="rounded-xl border border-research-border bg-[rgba(255,255,255,0.74)] p-4 transition hover:border-primary/30">
               <div className="relative mx-auto h-36 w-full max-w-[110px] bg-white">
@@ -312,7 +312,7 @@ export default async function HomePage() {
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-8">
           {homeBrandTiles.map(([slug, imagePath]) => (
             <Link
               key={slug}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 type Props = {
   value: string;
@@ -109,22 +109,34 @@ export function RichTextEditor({
   minHeightClassName = "min-h-[280px]",
 }: Props) {
   const editorRef = useRef<HTMLDivElement | null>(null);
-  const normalizedValue = useMemo(() => toEditorHtml(value), [value]);
-  const [html, setHtml] = useState(normalizedValue);
+  const isUpdatingRef = useRef(false);
 
   useEffect(() => {
-    setHtml(normalizedValue);
-    if (editorRef.current && editorRef.current.innerHTML !== normalizedValue) {
-      editorRef.current.innerHTML = normalizedValue;
+    if (!editorRef.current) return;
+    const normalized = toEditorHtml(value);
+    if (editorRef.current.innerHTML !== normalized) {
+      isUpdatingRef.current = true;
+      editorRef.current.innerHTML = normalized;
     }
-  }, [normalizedValue]);
+  }, [value]);
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional mount-only initialization
+  useEffect(() => {
+    if (!editorRef.current) return;
+    const normalized = toEditorHtml(value);
+    if (editorRef.current.innerHTML !== normalized) {
+      editorRef.current.innerHTML = normalized;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function syncValue() {
-    const next = sanitizeHtmlForEditor(editorRef.current?.innerHTML || "");
-    if (editorRef.current && editorRef.current.innerHTML !== next) {
+    if (!editorRef.current) return;
+    const next = sanitizeHtmlForEditor(editorRef.current.innerHTML || "");
+    if (editorRef.current.innerHTML !== next) {
+      isUpdatingRef.current = true;
       editorRef.current.innerHTML = next;
     }
-    setHtml(next);
     onChange(next);
   }
 
@@ -135,20 +147,44 @@ export function RichTextEditor({
   }
 
   function handlePaste(event: React.ClipboardEvent<HTMLDivElement>) {
+    event.preventDefault();
     const htmlValue = event.clipboardData.getData("text/html");
     const textValue = event.clipboardData.getData("text/plain");
     if (!htmlValue && !textValue) return;
-    event.preventDefault();
 
     const editor = editorRef.current;
     if (!editor) return;
 
-    editor.focus();
+    const sanitized = htmlValue
+      ? sanitizeHtmlForEditor(htmlValue)
+      : textToEditorHtml(textValue);
+    if (!sanitized) return;
 
-    const sanitized = sanitizeHtmlForEditor(htmlValue || textToEditorHtml(textValue));
-    if (sanitized) {
-      document.execCommand("insertHTML", false, sanitized);
+    // Use Selection/Range API instead of deprecated execCommand("insertHTML")
+    // which fails silently in Safari and some Firefox builds.
+    const selection = window.getSelection();
+    if (!selection) return;
+
+    // Ensure we have a range inside the editor
+    if (selection.rangeCount === 0) {
+      editor.focus();
+      const range = document.createRange();
+      range.selectNodeContents(editor);
+      range.collapse(false);
+      selection.removeAllRanges();
+      selection.addRange(range);
     }
+
+    const range = selection.getRangeAt(0);
+    range.deleteContents();
+
+    const fragment = document.createRange().createContextualFragment(sanitized);
+    range.insertNode(fragment);
+
+    // Move cursor to end of inserted content
+    range.collapse(false);
+    selection.removeAllRanges();
+    selection.addRange(range);
 
     syncValue();
   }
@@ -177,7 +213,6 @@ export function RichTextEditor({
         onBlur={syncValue}
         data-placeholder={placeholder}
         className={`prose prose-slate max-w-none overflow-y-auto px-4 py-3 font-sans text-sm text-slate-800 outline-none ${minHeightClassName} max-h-[420px] [&:empty:before]:pointer-events-none [&:empty:before]:text-slate-400 [&:empty:before]:content-[attr(data-placeholder)] [&_*]:font-sans [&_blockquote]:border-l-4 [&_blockquote]:border-slate-300 [&_blockquote]:pl-4 [&_h2]:mt-2 [&_h2]:font-sans [&_h2]:text-lg [&_h3]:font-sans [&_li]:my-1 [&_p]:font-sans [&_strong]:font-semibold`}
-        dangerouslySetInnerHTML={{ __html: html }}
       />
     </div>
   );

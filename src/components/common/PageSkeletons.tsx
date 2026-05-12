@@ -5,7 +5,7 @@ function SkeletonBlock({ className = "" }: { className?: string }) {
 export function HomePageSkeleton() {
   return (
     <div className="space-y-8">
-      <section className="grid gap-4 xl:grid-cols-[1.14fr_0.86fr]">
+      <section className="grid gap-4 lg:grid-cols-[1.14fr_0.86fr]">
         <SkeletonBlock className="min-h-[460px] border border-research-border rounded-[2rem]" />
         <div className="grid gap-3">
           {Array.from({ length: 4 }).map((_, index) => (
@@ -13,7 +13,7 @@ export function HomePageSkeleton() {
           ))}
         </div>
       </section>
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 8 }).map((_, index) => (
           <SkeletonBlock key={index} className="h-[320px] border border-research-border" />
         ))}
@@ -30,7 +30,7 @@ export function NewsListSkeleton() {
         <SkeletonBlock className="h-12 w-72" />
         <SkeletonBlock className="h-5 w-full max-w-2xl" />
       </div>
-      <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+      <section className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 9 }).map((_, index) => (
           <div key={index} className="surface-panel overflow-hidden">
             <SkeletonBlock className="h-52 rounded-none border-b border-research-border" />
@@ -87,7 +87,7 @@ export function DevicesListSkeleton() {
           ))}
         </div>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 9 }).map((_, index) => (
           <div key={index} className="surface-panel overflow-hidden">
             <SkeletonBlock className="h-52 rounded-none border-b border-research-border" />
