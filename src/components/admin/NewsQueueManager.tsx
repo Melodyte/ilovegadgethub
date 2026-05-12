@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { ManualNewsComposer } from "@/components/admin/ManualNewsComposer";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
-import { normalizeRichTextHtml } from "@/lib/utils";
 
 type AdminArticle = {
   id: string;
@@ -79,14 +78,10 @@ export function NewsQueueManager({ initialArticles }: Props) {
     setSavingSlug(slug);
     setMessage("");
     try {
-      const cleanPayload = {
-        ...payload,
-        content: typeof payload.content === "string" ? normalizeRichTextHtml(payload.content) : payload.content,
-      };
       const response = await fetch(`/api/articles/${slug}`, {
         method: "PUT",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(cleanPayload),
+        body: JSON.stringify(payload),
       });
       const json = await response.json();
       if (!response.ok) {

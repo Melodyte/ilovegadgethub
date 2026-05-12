@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
-import { normalizeRichTextHtml, slugify } from "@/lib/utils";
+import { slugify } from "@/lib/utils";
 
 type ManualArticle = {
   title: string;
@@ -102,7 +102,7 @@ export function ManualNewsComposer({ onCreated }: Props) {
           slug: finalSlug,
           tags: [...(form.tags || []), "manual"],
           title: form.title.trim(),
-          content: normalizeRichTextHtml(form.content),
+          content: form.content.trim(),
           excerpt: form.excerpt?.trim() || undefined,
           coverImage: form.coverImage?.trim() || undefined,
           metaTitle: form.metaTitle?.trim() || undefined,
