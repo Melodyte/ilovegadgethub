@@ -39,7 +39,7 @@ export function Header() {
   }, [isMobileMenuOpen]);
 
   return (
-    <div className="fixed inset-x-0 top-0 z-50 border-b border-research-border bg-[rgba(247,251,255,0.74)] px-3 py-2.5 backdrop-blur-xl sm:px-6 lg:px-8">
+    <div className="fixed inset-x-0 top-0 z-50 border-b border-research-border bg-[rgba(247,251,255,0.92)] px-3 py-2.5 backdrop-blur-md sm:px-6 lg:px-8 lg:backdrop-blur-none">
       <header className="pointer-events-auto relative mx-auto max-w-7xl px-1 sm:px-2">
         <div className="flex items-center gap-4 lg:gap-6">
           <Link

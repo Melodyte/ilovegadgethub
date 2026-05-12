@@ -104,7 +104,7 @@ export default async function HomePage() {
   return (
     <div className="space-y-10" id="main-content">
       <section className="space-y-5">
-        <div className="grid gap-4 xl:grid-cols-[1.14fr_0.86fr]">
+        <div className="grid gap-4 lg:grid-cols-[1.14fr_0.86fr]">
           <Link
             href={topStory ? `/news/${topStory.slug}` : "/news"}
             className="group relative min-h-[480px] overflow-hidden rounded-[2rem] border border-research-border shadow-[0_24px_70px_rgba(25,55,115,0.16)]"

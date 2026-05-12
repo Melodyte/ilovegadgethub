@@ -7,6 +7,9 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const userAgent = window.navigator.userAgent.toLowerCase();
+    const isSafari = /safari/.test(userAgent) && !/chrome|chromium|crios|android|fxios|edg\//.test(userAgent);
+    if (!isSafari) return;
 
     const lenis = new Lenis({
       autoRaf: true,

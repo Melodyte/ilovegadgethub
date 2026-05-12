@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { articleSchema } from "@/lib/validations";
 import { failure, success } from "@/lib/api-response";
 import { requireRole } from "@/lib/auth-guards";
-import { readTimeEstimate, slugify } from "@/lib/utils";
+import { normalizeRichTextHtml, readTimeEstimate, slugify } from "@/lib/utils";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -34,6 +34,7 @@ export async function POST(req: NextRequest) {
       const payload = {
         ...body,
         slug: String(body?.slug || "").trim() || generatedSlug,
+        content: typeof body?.content === "string" ? normalizeRichTextHtml(body.content) : body?.content,
       };
       const parsed = articleSchema.safeParse(payload);
       if (!parsed.success) return failure(400, { code: "BAD_REQUEST", message: "Invalid payload", details: parsed.error.flatten() });

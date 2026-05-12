@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { articleSchema } from "@/lib/validations";
 import { failure, success } from "@/lib/api-response";
 import { requireRole } from "@/lib/auth-guards";
-import { readTimeEstimate, slugify } from "@/lib/utils";
+import { normalizeRichTextHtml, readTimeEstimate, slugify } from "@/lib/utils";
 
 export async function GET(_: NextRequest, { params }: { params: { slug: string } }) {
   const article = await prisma.article.findUnique({ where: { slug: params.slug }, include: { author: true } });
@@ -31,7 +31,7 @@ export async function PUT(req: NextRequest, { params }: { params: { slug: string
         ...body,
         title: nextTitle ?? body?.title,
         slug: nextSlug,
-        content: typeof body?.content === "string" ? body.content.trim() : body?.content,
+        content: typeof body?.content === "string" ? normalizeRichTextHtml(body.content) : body?.content,
         excerpt: typeof body?.excerpt === "string" ? body.excerpt.trim() : body?.excerpt,
         metaTitle: typeof body?.metaTitle === "string" ? body.metaTitle.trim() : body?.metaTitle,
         metaDescription: typeof body?.metaDescription === "string" ? body.metaDescription.trim() : body?.metaDescription,

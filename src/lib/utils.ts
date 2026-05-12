@@ -19,3 +19,16 @@ export function readTimeEstimate(content: string): number {
   return Math.max(1, Math.ceil(words / 200));
 }
 
+export function normalizeRichTextHtml(content: string): string {
+  if (!content.trim()) return "";
+
+  let next = content;
+  next = next.replace(/<div\b[^>]*>/gi, "<p>");
+  next = next.replace(/<\/div>/gi, "</p>");
+  next = next.replace(/<\/?(span|font)\b[^>]*>/gi, "");
+  next = next.replace(/\s(?:style|class|id|dir|data-[a-z0-9_-]+)=(".*?"|'.*?'|[^\s>]+)/gi, "");
+  next = next.replace(/<p>\s*<\/p>/gi, "");
+  next = next.replace(/\n{3,}/g, "\n\n");
+  return next.trim();
+}
+
