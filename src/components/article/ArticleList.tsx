@@ -23,7 +23,7 @@ export async function ArticleList() {
       return <EmptyState title="No articles are available yet." />;
     }
 
-    return <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{articles.map((a) => <ArticleCard key={a.id} article={a} />)}</div>;
+    return <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{articles.map((a) => <ArticleCard key={a.id} article={a} />)}</div>;
   } catch {
     return <EmptyState title="Articles are temporarily unavailable." />;
   }

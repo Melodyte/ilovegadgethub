@@ -47,7 +47,7 @@ export default async function TaggedNewsPage({ params }: Props) {
       {articles.length === 0 ? (
         <EmptyState title="No articles under this tag yet." />
       ) : (
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {articles.map((article) => (
             <ArticleCard key={article.id} article={article} />
           ))}

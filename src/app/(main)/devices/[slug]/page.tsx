@@ -347,7 +347,7 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
       />
       <div className="-mx-2 overflow-hidden rounded-2xl border border-research-border bg-[rgba(255,255,255,0.34)] backdrop-blur-xl shadow-[0_24px_70px_rgba(15,23,42,0.06)] sm:-mx-3 lg:mx-0">
         <section className="px-3 pt-4 pb-6 sm:px-6 lg:pb-8">
-          <div className="grid gap-7 xl:grid-cols-[320px_minmax(0,1fr)]">
+          <div className="grid gap-7 lg:grid-cols-[320px_minmax(0,1fr)]">
             <ImageGallery images={[primaryDeviceImage]} name={pageName} />
 
             <div className="space-y-5 pt-2">
@@ -372,7 +372,7 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
                 </div>
               </div>
 
-              <div className="grid gap-4 lg:grid-cols-[96px_minmax(0,1fr)] xl:grid-cols-[96px_minmax(0,1fr)_120px_160px] xl:items-center">
+              <div className="grid gap-4 lg:grid-cols-[96px_minmax(0,1fr)] lg:grid-cols-[96px_minmax(0,1fr)_120px_160px] lg:items-center">
                 <div className="px-1 py-1">
                   <div className="flex items-end gap-2">
                     <span className="text-[3rem] font-semibold leading-none text-slate-950 sm:text-[3.2rem]">{score}</span>
@@ -401,7 +401,7 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
                 />
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {[
                   {
                     label: "Display",
@@ -452,7 +452,7 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
           compareHref="/compare"
           reviewCount={approvedReviewCount}
           overview={
-            <div className="grid gap-7 xl:grid-cols-[minmax(0,1fr)_300px]">
+            <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_300px]">
               <div className="p-1">
                 <h2 className="text-[1.25rem] font-semibold tracking-tight text-slate-950 sm:text-[1.4rem]">Quick specifications</h2>
                 <div className="mt-4 grid gap-x-8 gap-y-1.5 lg:grid-cols-2">
@@ -550,7 +550,7 @@ export default async function DeviceDetailPage({ params }: { params: { slug: str
                 See all {device.brand.name} →
               </Link>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {relatedDevices.map((related) => (
                 <Link
                   key={related.id}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useCallback } from "react";
 
 type Props = {
   value: string;
@@ -23,12 +23,11 @@ function escapeHtml(value: string) {
 }
 
 function toEditorHtml(value: string) {
-  if (!value.trim()) return "<p></p>";
+  if (!value.trim()) return "";
   if (hasHtmlMarkup(value)) return value;
-
   return value
     .split(/\n{2,}/)
-    .map((paragraph) => `<p>${escapeHtml(paragraph).replace(/\n/g, "<br />")}</p>`)
+    .map((paragraph) => `<p>${escapeHtml(paragraph).replace(/\n/g, "<br>")}</p>`)
     .join("");
 }
 
@@ -44,50 +43,34 @@ const toolbar: Array<{ label: string; command: string; value?: string }> = [
 ];
 
 const ALLOWED_TAGS = new Set([
-  "P",
-  "DIV",
-  "BR",
-  "STRONG",
-  "B",
-  "EM",
-  "I",
-  "U",
-  "H1",
-  "H2",
-  "H3",
-  "H4",
-  "H5",
-  "H6",
-  "UL",
-  "OL",
-  "LI",
-  "BLOCKQUOTE",
-  "A",
+  "P", "DIV", "BR", "STRONG", "B", "EM", "I", "U",
+  "H1", "H2", "H3", "H4", "H5", "H6",
+  "UL", "OL", "LI", "BLOCKQUOTE", "A",
 ]);
 
-function sanitizeHtmlForEditor(rawHtml: string) {
+function sanitizeHtml(rawHtml: string) {
   if (typeof window === "undefined") return rawHtml;
   const parser = new DOMParser();
   const doc = parser.parseFromString(rawHtml, "text/html");
 
   const walk = (node: Node) => {
     if (node.nodeType === Node.ELEMENT_NODE) {
-      const element = node as HTMLElement;
-      if (!ALLOWED_TAGS.has(element.tagName)) {
-        const parent = element.parentNode;
+      const el = node as HTMLElement;
+      if (!ALLOWED_TAGS.has(el.tagName)) {
+        const parent = el.parentNode;
         if (parent) {
-          while (element.firstChild) parent.insertBefore(element.firstChild, element);
-          parent.removeChild(element);
+          while (el.firstChild) parent.insertBefore(el.firstChild, el);
+          parent.removeChild(el);
           return;
         }
       } else {
-        [...element.attributes].forEach((attribute) => {
-          const isAnchorHref = element.tagName === "A" && attribute.name === "href";
-          if (!isAnchorHref) element.removeAttribute(attribute.name);
+        [...el.attributes].forEach((attr) => {
+          if (!(el.tagName === "A" && attr.name === "href")) {
+            el.removeAttribute(attr.name);
+          }
         });
       }
     }
-
     [...node.childNodes].forEach(walk);
   };
 
@@ -95,10 +78,10 @@ function sanitizeHtmlForEditor(rawHtml: string) {
   return doc.body.innerHTML;
 }
 
-function textToEditorHtml(value: string) {
-  return value
+function plainTextToHtml(text: string) {
+  return text
     .split(/\n{2,}/)
-    .map((paragraph) => `<p>${escapeHtml(paragraph).replace(/\n/g, "<br />")}</p>`)
+    .map((p) => `<p>${escapeHtml(p).replace(/\n/g, "<br>")}</p>`)
     .join("");
 }
 
@@ -109,94 +92,106 @@ export function RichTextEditor({
   minHeightClassName = "min-h-[280px]",
 }: Props) {
   const editorRef = useRef<HTMLDivElement | null>(null);
-  const isUpdatingRef = useRef(false);
+  // Guard: when WE set innerHTML programmatically, skip the next onInput.
+  const internalUpdateRef = useRef(false);
+  // Track the last value we pushed to parent so we don't loop.
+  const lastPushedRef = useRef(value);
 
+  // Sync external value → editor DOM (only when parent changes value externally,
+  // e.g. on initial load or when switching articles in the queue).
   useEffect(() => {
-    if (!editorRef.current) return;
-    const normalized = toEditorHtml(value);
-    if (editorRef.current.innerHTML !== normalized) {
-      isUpdatingRef.current = true;
-      editorRef.current.innerHTML = normalized;
-    }
+    const editor = editorRef.current;
+    if (!editor) return;
+    // If the value matches what we last pushed, skip — it's our own echo.
+    if (value === lastPushedRef.current) return;
+    const html = toEditorHtml(value);
+    internalUpdateRef.current = true;
+    editor.innerHTML = html;
+    lastPushedRef.current = value;
   }, [value]);
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional mount-only initialization
-  useEffect(() => {
-    if (!editorRef.current) return;
-    const normalized = toEditorHtml(value);
-    if (editorRef.current.innerHTML !== normalized) {
-      editorRef.current.innerHTML = normalized;
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // Push editor DOM → parent state.
+  const pushToParent = useCallback(() => {
+    const editor = editorRef.current;
+    if (!editor) return;
+    const html = editor.innerHTML || "";
+    // Don't push if nothing changed.
+    if (html === lastPushedRef.current) return;
+    lastPushedRef.current = html;
+    onChange(html);
+  }, [onChange]);
 
-  function syncValue() {
-    if (!editorRef.current) return;
-    const next = sanitizeHtmlForEditor(editorRef.current.innerHTML || "");
-    if (editorRef.current.innerHTML !== next) {
-      isUpdatingRef.current = true;
-      editorRef.current.innerHTML = next;
+  function handleInput() {
+    // If we just set innerHTML ourselves, ignore this event.
+    if (internalUpdateRef.current) {
+      internalUpdateRef.current = false;
+      return;
     }
-    onChange(next);
+    pushToParent();
   }
 
   function runCommand(command: string, commandValue?: string) {
     editorRef.current?.focus();
     document.execCommand(command, false, commandValue);
-    syncValue();
+    pushToParent();
   }
 
   function handlePaste(event: React.ClipboardEvent<HTMLDivElement>) {
     event.preventDefault();
-    const htmlValue = event.clipboardData.getData("text/html");
-    const textValue = event.clipboardData.getData("text/plain");
-    if (!htmlValue && !textValue) return;
+
+    const html = event.clipboardData.getData("text/html");
+    const text = event.clipboardData.getData("text/plain");
+    if (!html && !text) return;
 
     const editor = editorRef.current;
     if (!editor) return;
 
-    const sanitized = htmlValue
-      ? sanitizeHtmlForEditor(htmlValue)
-      : textToEditorHtml(textValue);
-    if (!sanitized) return;
+    // Build sanitized content to insert.
+    const cleaned = html ? sanitizeHtml(html) : plainTextToHtml(text);
+    if (!cleaned) return;
 
-    // Use Selection/Range API instead of deprecated execCommand("insertHTML")
-    // which fails silently in Safari and some Firefox builds.
-    const selection = window.getSelection();
-    if (!selection) return;
+    // Insert via Selection/Range — works in Safari, Chrome, Firefox.
+    const sel = window.getSelection();
+    if (!sel) return;
 
-    // Ensure we have a range inside the editor
-    if (selection.rangeCount === 0) {
+    // If no selection exists inside the editor, place cursor at end.
+    if (sel.rangeCount === 0 || !editor.contains(sel.anchorNode)) {
       editor.focus();
-      const range = document.createRange();
-      range.selectNodeContents(editor);
-      range.collapse(false);
-      selection.removeAllRanges();
-      selection.addRange(range);
+      const r = document.createRange();
+      r.selectNodeContents(editor);
+      r.collapse(false);
+      sel.removeAllRanges();
+      sel.addRange(r);
     }
 
-    const range = selection.getRangeAt(0);
+    const range = sel.getRangeAt(0);
     range.deleteContents();
 
-    const fragment = document.createRange().createContextualFragment(sanitized);
-    range.insertNode(fragment);
+    // Parse the HTML into a fragment and insert.
+    const frag = range.createContextualFragment(cleaned);
+    const lastInserted = frag.lastChild;
+    range.insertNode(frag);
 
-    // Move cursor to end of inserted content
-    range.collapse(false);
-    selection.removeAllRanges();
-    selection.addRange(range);
+    // Move cursor after the inserted content.
+    if (lastInserted) {
+      const after = document.createRange();
+      after.setStartAfter(lastInserted);
+      after.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(after);
+    }
 
-    syncValue();
+    pushToParent();
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-300 bg-white" data-lenis-prevent>
+    <div className="overflow-hidden rounded-xl border border-slate-300 bg-white">
       <div className="flex flex-wrap gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2">
         {toolbar.map((item) => (
           <button
             key={`${item.command}-${item.label}`}
             type="button"
-            onMouseDown={(event) => event.preventDefault()}
+            onMouseDown={(e) => e.preventDefault()}
             onClick={() => runCommand(item.command, item.value)}
             className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:border-primary hover:text-primary"
           >
@@ -208,9 +203,9 @@ export function RichTextEditor({
         ref={editorRef}
         contentEditable
         suppressContentEditableWarning
+        onInput={handleInput}
+        onBlur={pushToParent}
         onPaste={handlePaste}
-        onInput={syncValue}
-        onBlur={syncValue}
         data-placeholder={placeholder}
         className={`prose prose-slate max-w-none overflow-y-auto px-4 py-3 font-sans text-sm text-slate-800 outline-none ${minHeightClassName} max-h-[420px] [&:empty:before]:pointer-events-none [&:empty:before]:text-slate-400 [&:empty:before]:content-[attr(data-placeholder)] [&_*]:font-sans [&_blockquote]:border-l-4 [&_blockquote]:border-slate-300 [&_blockquote]:pl-4 [&_h2]:mt-2 [&_h2]:font-sans [&_h2]:text-lg [&_h3]:font-sans [&_li]:my-1 [&_p]:font-sans [&_strong]:font-semibold`}
       />
