@@ -139,37 +139,15 @@ export function RichTextEditor({
     const textValue = event.clipboardData.getData("text/plain");
     if (!htmlValue && !textValue) return;
     event.preventDefault();
-    const sanitized = sanitizeHtmlForEditor(htmlValue || textToEditorHtml(textValue));
-    const selection = window.getSelection();
+
     const editor = editorRef.current;
+    if (!editor) return;
 
-    if (!selection || !selection.rangeCount || !editor) return;
+    editor.focus();
 
-    const range = selection.getRangeAt(0);
-    const anchor = range.commonAncestorContainer.nodeType === Node.TEXT_NODE ? range.commonAncestorContainer.parentElement : range.commonAncestorContainer;
-    if (!anchor || !editor.contains(anchor)) {
-      editor.focus();
-      const endRange = document.createRange();
-      endRange.selectNodeContents(editor);
-      endRange.collapse(false);
-      selection.removeAllRanges();
-      selection.addRange(endRange);
-    }
-
-    const activeRange = selection.getRangeAt(0);
-    activeRange.deleteContents();
-    const template = document.createElement("template");
-    template.innerHTML = sanitized;
-    const fragment = template.content;
-    const lastNode = fragment.lastChild;
-    activeRange.insertNode(fragment);
-
-    if (lastNode) {
-      const nextRange = document.createRange();
-      nextRange.setStartAfter(lastNode);
-      nextRange.collapse(true);
-      selection.removeAllRanges();
-      selection.addRange(nextRange);
+    const sanitized = sanitizeHtmlForEditor(htmlValue || textToEditorHtml(textValue));
+    if (sanitized) {
+      document.execCommand("insertHTML", false, sanitized);
     }
 
     syncValue();
