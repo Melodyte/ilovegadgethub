@@ -43,6 +43,38 @@ const toolbar: Array<{ label: string; command: string; value?: string }> = [
   { label: "Quote", command: "formatBlock", value: "<blockquote>" },
 ];
 
+const ALLOWED_TAGS = new Set(["P", "BR", "STRONG", "B", "EM", "I", "U", "H2", "H3", "UL", "OL", "LI", "BLOCKQUOTE", "A"]);
+
+function sanitizeHtmlForEditor(rawHtml: string) {
+  if (typeof window === "undefined") return rawHtml;
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(rawHtml, "text/html");
+
+  const walk = (node: Node) => {
+    if (node.nodeType === Node.ELEMENT_NODE) {
+      const element = node as HTMLElement;
+      if (!ALLOWED_TAGS.has(element.tagName)) {
+        const parent = element.parentNode;
+        if (parent) {
+          while (element.firstChild) parent.insertBefore(element.firstChild, element);
+          parent.removeChild(element);
+          return;
+        }
+      } else {
+        [...element.attributes].forEach((attribute) => {
+          const isAnchorHref = element.tagName === "A" && attribute.name === "href";
+          if (!isAnchorHref) element.removeAttribute(attribute.name);
+        });
+      }
+    }
+
+    [...node.childNodes].forEach(walk);
+  };
+
+  walk(doc.body);
+  return doc.body.innerHTML;
+}
+
 export function RichTextEditor({
   value,
   onChange,
@@ -61,7 +93,10 @@ export function RichTextEditor({
   }, [normalizedValue]);
 
   function syncValue() {
-    const next = editorRef.current?.innerHTML || "";
+    const next = sanitizeHtmlForEditor(editorRef.current?.innerHTML || "");
+    if (editorRef.current && editorRef.current.innerHTML !== next) {
+      editorRef.current.innerHTML = next;
+    }
     setHtml(next);
     onChange(next);
   }
@@ -69,6 +104,16 @@ export function RichTextEditor({
   function runCommand(command: string, commandValue?: string) {
     editorRef.current?.focus();
     document.execCommand(command, false, commandValue);
+    syncValue();
+  }
+
+  function handlePaste(event: React.ClipboardEvent<HTMLDivElement>) {
+    const htmlValue = event.clipboardData.getData("text/html");
+    const textValue = event.clipboardData.getData("text/plain");
+    if (!htmlValue && !textValue) return;
+    event.preventDefault();
+    const sanitized = sanitizeHtmlForEditor(htmlValue || escapeHtml(textValue).replace(/\n/g, "<br />"));
+    document.execCommand("insertHTML", false, sanitized);
     syncValue();
   }
 
@@ -91,10 +136,11 @@ export function RichTextEditor({
         ref={editorRef}
         contentEditable
         suppressContentEditableWarning
+        onPaste={handlePaste}
         onInput={syncValue}
         onBlur={syncValue}
         data-placeholder={placeholder}
-        className={`prose prose-slate max-w-none overflow-y-auto px-4 py-3 text-sm text-slate-800 outline-none ${minHeightClassName} max-h-[420px] [&:empty:before]:pointer-events-none [&:empty:before]:text-slate-400 [&:empty:before]:content-[attr(data-placeholder)] [&_blockquote]:border-l-4 [&_blockquote]:border-slate-300 [&_blockquote]:pl-4 [&_h2]:mt-2 [&_h2]:text-lg [&_li]:my-1`}
+        className={`prose prose-slate max-w-none overflow-y-auto px-4 py-3 font-sans text-sm text-slate-800 outline-none ${minHeightClassName} max-h-[420px] [&:empty:before]:pointer-events-none [&:empty:before]:text-slate-400 [&:empty:before]:content-[attr(data-placeholder)] [&_*]:font-sans [&_blockquote]:border-l-4 [&_blockquote]:border-slate-300 [&_blockquote]:pl-4 [&_h2]:mt-2 [&_h2]:font-sans [&_h2]:text-lg [&_h3]:font-sans [&_li]:my-1 [&_p]:font-sans [&_strong]:font-semibold`}
         dangerouslySetInnerHTML={{ __html: html }}
       />
     </div>

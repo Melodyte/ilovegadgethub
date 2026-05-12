@@ -5,7 +5,7 @@ function resolveErrorMessage(code?: string) {
     case "OAuthSignin":
     case "OAuthCallback":
     case "OAuthCreateAccount":
-      return "Google or GitHub sign-in could not be completed. Retry the provider sign-in, and confirm the callback URL matches the provider console settings.";
+      return "Google sign-in could not be completed. Retry the provider sign-in and confirm the callback URL matches the Google console settings.";
     case "AccessDenied":
       return "Access was denied during sign-in.";
     case "CredentialsSignin":

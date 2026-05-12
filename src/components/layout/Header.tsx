@@ -104,7 +104,7 @@ export function Header() {
         </div>
 
         <div
-          className={`fixed inset-0 z-40 bg-[rgba(8,15,28,0.34)] backdrop-blur-xl transition-opacity duration-300 lg:hidden ${
+          className={`fixed inset-0 z-40 bg-[rgba(8,15,28,0.52)] backdrop-blur-2xl transition-opacity duration-300 lg:hidden ${
             isMobileMenuOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
           }`}
           onClick={() => setIsMobileMenuOpen(false)}
@@ -112,7 +112,7 @@ export function Header() {
         />
         <aside
           id="mobile-navigation"
-          className={`fixed right-0 top-0 z-50 h-dvh w-[88vw] max-w-sm border-l border-research-border bg-[rgba(248,251,255,0.96)] px-5 pb-6 pt-20 shadow-[0_20px_80px_rgba(15,23,42,0.16)] backdrop-blur-2xl transition-transform duration-300 lg:hidden ${
+          className={`fixed right-0 top-0 z-50 h-dvh w-[88vw] max-w-sm border-l border-white/25 bg-[rgba(248,251,255,0.985)] px-5 pb-6 pt-20 shadow-[0_24px_90px_rgba(15,23,42,0.24)] backdrop-blur-[28px] transition-transform duration-300 lg:hidden ${
             isMobileMenuOpen ? "translate-x-0" : "translate-x-full pointer-events-none"
           }`}
           aria-hidden={!isMobileMenuOpen}

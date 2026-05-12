@@ -107,39 +107,36 @@ export default async function HomePage() {
         <div className="grid gap-4 xl:grid-cols-[1.14fr_0.86fr]">
           <Link
             href={topStory ? `/news/${topStory.slug}` : "/news"}
-            className="group relative overflow-hidden rounded-[2rem] border border-research-border bg-[linear-gradient(135deg,#f8fbff_0%,#edf4ff_52%,#dfeefe_100%)] shadow-[0_24px_70px_rgba(25,55,115,0.12)]"
+            className="group relative min-h-[480px] overflow-hidden rounded-[2rem] border border-research-border shadow-[0_24px_70px_rgba(25,55,115,0.16)]"
           >
-            <div className="absolute left-5 top-5 z-10 rounded-full bg-[#0f4cc9] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.15em] text-white shadow-sm">
+            <Image
+              src={getArticleCoverImage(topStory?.coverImage, TOP_STORY_IMAGE)}
+              alt={topStory?.title || "Top story"}
+              fill
+              className="object-cover transition duration-700 group-hover:scale-[1.03]"
+              sizes="(max-width: 1280px) 100vw, 62vw"
+              priority
+            />
+            <div className="absolute inset-0 bg-[linear-gradient(96deg,rgba(7,18,48,0.9)_0%,rgba(7,18,48,0.74)_44%,rgba(7,18,48,0.28)_76%,rgba(7,18,48,0.1)_100%)]" />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.03)_0%,rgba(255,255,255,0)_35%,rgba(9,18,36,0.14)_100%)]" />
+            <div className="absolute left-5 top-5 z-10 rounded-full bg-white/14 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.15em] text-white backdrop-blur-md shadow-sm">
               Top story
             </div>
-            <div className="grid min-h-[460px] gap-0 lg:grid-cols-[1.04fr_0.96fr]">
-              <div className="relative z-10 flex flex-col justify-end p-6 sm:p-8">
-                <div className="max-w-[32rem] space-y-4">
-                  <p className="pt-10 text-[11px] uppercase tracking-[0.18em] text-slate-500 sm:pt-12">
+            <div className="relative z-10 flex min-h-[480px] items-end p-6 sm:p-8 lg:p-10">
+              <div className="max-w-[39rem] space-y-4">
+                <p className="pt-12 text-[11px] uppercase tracking-[0.18em] text-white/72">
                     {topStory ? `${formatDate(topStory.publishedAt)}  •  LEAD STORY` : "LATEST  •  LEAD STORY"}
-                  </p>
-                  <h1 className="max-w-[34rem] text-[2.1rem] font-semibold leading-[0.98] tracking-[-0.05em] text-slate-950 sm:text-[3.35rem]">
-                    {topStory?.title || "Latest gadget news and launches."}
-                  </h1>
-                  <p className="max-w-[30rem] text-sm leading-7 text-slate-700 sm:text-base">
-                    {topStory?.excerpt || "Latest device news and updates."}
-                  </p>
-                  <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#0f4cc9]">
-                    Read full story
-                    <ArrowRight className="h-4 w-4" />
-                  </span>
-                </div>
-              </div>
-              <div className="relative min-h-[280px] border-t border-research-border/60 lg:border-l lg:border-t-0">
-                <Image
-                  src={getArticleCoverImage(topStory?.coverImage, TOP_STORY_IMAGE)}
-                  alt={topStory?.title || "Top story"}
-                  fill
-                  className="object-cover transition duration-500 group-hover:scale-[1.02]"
-                  sizes="(max-width: 1280px) 100vw, 44vw"
-                  priority
-                />
-                <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.02)_0%,rgba(255,255,255,0)_48%,rgba(7,18,48,0.1)_100%)]" />
+                </p>
+                <h1 className="max-w-[34rem] text-[2.2rem] font-semibold leading-[0.98] tracking-[-0.05em] text-white sm:text-[3.5rem]">
+                  {topStory?.title || "Latest gadget news and launches."}
+                </h1>
+                <p className="max-w-[32rem] text-sm leading-7 text-white/84 sm:text-base">
+                  {topStory?.excerpt || "Latest device news and updates."}
+                </p>
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white backdrop-blur-md">
+                  Read full story
+                  <ArrowRight className="h-4 w-4" />
+                </span>
               </div>
             </div>
           </Link>

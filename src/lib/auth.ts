@@ -3,7 +3,6 @@ import { Role } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import GitHubProvider from "next-auth/providers/github";
 import GoogleProvider from "next-auth/providers/google";
 import { prisma } from "@/lib/prisma";
 
@@ -46,15 +45,11 @@ export const authOptions: NextAuthOptions = {
       clientId: process.env.GOOGLE_CLIENT_ID || "",
       clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
     }),
-    GitHubProvider({
-      clientId: process.env.GITHUB_CLIENT_ID || "",
-      clientSecret: process.env.GITHUB_CLIENT_SECRET || "",
-    }),
   ],
   callbacks: {
     async signIn({ user, account }) {
       if (!user.email || !account) return true;
-      if (account.provider === "google" || account.provider === "github") {
+      if (account.provider === "google") {
         await prisma.user.update({
           where: { email: user.email.toLowerCase() },
           data: { emailVerified: new Date() },

@@ -115,7 +115,7 @@ export default async function ArticlePage({ params }: { params: { slug: string }
       <div className="space-y-5">
         {renderedAsHtml ? (
           <div
-            className="prose prose-slate max-w-none text-research-text prose-headings:text-research-text prose-p:text-research-textMuted prose-strong:text-research-text prose-a:text-primary"
+            className="prose prose-slate max-w-none font-sans text-research-text prose-headings:font-sans prose-headings:text-research-text prose-p:font-sans prose-p:text-research-textMuted prose-li:font-sans prose-strong:text-research-text prose-a:text-primary"
             dangerouslySetInnerHTML={{ __html: article.content }}
           />
         ) : (

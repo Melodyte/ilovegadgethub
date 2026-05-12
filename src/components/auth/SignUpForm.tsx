@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { signIn } from "next-auth/react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -52,6 +53,12 @@ export function SignUpForm({ callbackUrl }: { callbackUrl: string }) {
       </div>
 
       <div className="surface-panel space-y-4 p-5">
+        <Button variant="outline" onClick={() => signIn("google", { callbackUrl })} className="h-11 w-full rounded-[1rem]">
+          Continue with Google
+        </Button>
+        <div className="relative py-1 text-center text-xs font-semibold uppercase tracking-[0.18em] text-research-textMuted">
+          <span className="bg-[rgb(var(--bg-panel))] px-3">or use email</span>
+        </div>
         <Input
           placeholder="Display name"
           value={name}

@@ -73,11 +73,8 @@ export function SignInForm({ callbackUrl }: { callbackUrl: string }) {
       </div>
 
       <div className="grid gap-2 sm:grid-cols-2">
-        <Button variant="outline" className="h-11 rounded-[1rem]" onClick={() => signIn("google", { callbackUrl })}>
+        <Button variant="outline" className="h-11 rounded-[1rem] sm:col-span-2" onClick={() => signIn("google", { callbackUrl })}>
           Continue with Google
-        </Button>
-        <Button variant="outline" className="h-11 rounded-[1rem]" onClick={() => signIn("github", { callbackUrl })}>
-          Continue with GitHub
         </Button>
       </div>
 
