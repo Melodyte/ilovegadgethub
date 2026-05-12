@@ -105,6 +105,7 @@ export function NewsQueueManager({ initialArticles }: Props) {
         published: data.published,
         publishedAt: data.publishedAt,
         category: data.category,
+        tags: data.tags || [],
       });
       if (typeof data.published === "boolean") {
         setStatusTab(data.published ? "published" : "queued");
@@ -370,6 +371,16 @@ export function NewsQueueManager({ initialArticles }: Props) {
                 className="rounded border border-slate-300 px-3 py-2 text-sm"
                 placeholder="Cover image URL"
               />
+              <input
+                value={article.tags.filter((t) => !t.startsWith("source-") && !t.startsWith("triage:") && !t.startsWith("draft:") && !t.startsWith("deleted:") && !t.startsWith("queue:") && t !== "manual" && t !== "phone-news" && t !== "tech-trend").join(", ")}
+                onChange={(event) => {
+                  const userTags = event.target.value.split(",").map((t) => t.trim()).filter(Boolean);
+                  const systemTags = article.tags.filter((t) => t.startsWith("source-") || t.startsWith("triage:") || t.startsWith("draft:") || t.startsWith("deleted:") || t.startsWith("queue:") || t === "manual" || t === "phone-news" || t === "tech-trend");
+                  updateLocal(article.slug, { tags: [...systemTags, ...userTags] });
+                }}
+                className="rounded border border-slate-300 px-3 py-2 text-sm"
+                placeholder="Tags (comma separated, e.g. samsung, galaxy, foldable)"
+              />
               <div className="flex flex-wrap items-center gap-2">
                 <label className="rounded border border-slate-300 px-3 py-2 text-sm">
                   {uploadingSlug === article.slug ? "Uploading..." : "Upload image"}
@@ -393,6 +404,7 @@ export function NewsQueueManager({ initialArticles }: Props) {
                       excerpt: article.excerpt || "",
                       content: article.content,
                       coverImage: article.coverImage || "",
+                      tags: article.tags,
                     })
                   }
                   disabled={savingSlug === article.slug}
