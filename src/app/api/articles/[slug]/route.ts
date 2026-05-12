@@ -40,12 +40,25 @@ export async function PUT(req: NextRequest, { params }: { params: { slug: string
 
       const nextPublished = parsed.data.published ?? existing.published;
       const nextContent = parsed.data.content ?? existing.content;
+
+      // Only include fields that were actually sent in the request.
+      // This prevents undefined values from accidentally resetting DB fields.
+      const updateData: Record<string, unknown> = {};
+      if (parsed.data.title !== undefined) updateData.title = parsed.data.title;
+      if (parsed.data.content !== undefined) updateData.content = parsed.data.content;
+      if (parsed.data.excerpt !== undefined) updateData.excerpt = parsed.data.excerpt;
+      if (parsed.data.coverImage !== undefined) updateData.coverImage = parsed.data.coverImage === "" ? null : parsed.data.coverImage;
+      if (parsed.data.category !== undefined) updateData.category = parsed.data.category;
+      if (parsed.data.tags !== undefined) updateData.tags = parsed.data.tags;
+      if (parsed.data.metaTitle !== undefined) updateData.metaTitle = parsed.data.metaTitle;
+      if (parsed.data.metaDescription !== undefined) updateData.metaDescription = parsed.data.metaDescription;
+      if (parsed.data.published !== undefined) updateData.published = parsed.data.published;
+
       const article = await prisma.article.update({
         where: { slug: params.slug },
         data: {
-          ...parsed.data,
+          ...updateData,
           slug: nextSlug,
-          coverImage: parsed.data.coverImage === "" ? null : parsed.data.coverImage,
           readTime: readTimeEstimate(nextContent),
           publishedAt:
             parsed.data.published === true && !existing.published
@@ -54,7 +67,7 @@ export async function PUT(req: NextRequest, { params }: { params: { slug: string
                 ? null
                 : nextPublished
                   ? existing.publishedAt ?? new Date()
-                  : null,
+                  : existing.publishedAt,
         },
       });
       return success(article);

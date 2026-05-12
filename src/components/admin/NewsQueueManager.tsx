@@ -107,9 +107,6 @@ export function NewsQueueManager({ initialArticles }: Props) {
         category: data.category,
         tags: data.tags || [],
       });
-      if (typeof data.published === "boolean") {
-        setStatusTab(data.published ? "published" : "queued");
-      }
       setMessage("Saved.");
     } finally {
       setSavingSlug(null);
@@ -405,6 +402,7 @@ export function NewsQueueManager({ initialArticles }: Props) {
                       content: article.content,
                       coverImage: article.coverImage || "",
                       tags: article.tags,
+                      published: article.published,
                     })
                   }
                   disabled={savingSlug === article.slug}
@@ -419,6 +417,7 @@ export function NewsQueueManager({ initialArticles }: Props) {
                       excerpt: article.excerpt || "",
                       content: article.content,
                       coverImage: article.coverImage || "",
+                      tags: article.tags,
                       published: !article.published,
                     })
                   }

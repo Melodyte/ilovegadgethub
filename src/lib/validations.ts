@@ -52,10 +52,10 @@ export const articleSchema = z.object({
   excerpt: z.string().optional(),
   coverImage: imagePathSchema.optional().or(z.literal("")),
   category: z.enum(["NEWS", "REVIEW", "RUMOR", "GUIDE", "COMPARISON", "LAUNCH_EVENT"]),
-  tags: z.array(z.string()).default([]),
+  tags: z.array(z.string()).optional(),
   metaTitle: z.string().optional(),
   metaDescription: z.string().optional(),
-  published: z.boolean().default(false),
+  published: z.boolean().optional(),
 });
 
 export const brandSchema = z.object({

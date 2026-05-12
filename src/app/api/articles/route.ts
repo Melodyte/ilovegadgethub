@@ -41,6 +41,8 @@ export async function POST(req: NextRequest) {
       const article = await prisma.article.create({
         data: {
           ...parsed.data,
+          tags: parsed.data.tags ?? [],
+          published: parsed.data.published ?? false,
           authorId: user.id,
           readTime: readTimeEstimate(parsed.data.content),
           publishedAt: parsed.data.published ? new Date() : null,
