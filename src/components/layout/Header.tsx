@@ -112,7 +112,7 @@ export function Header() {
         />
         <aside
           id="mobile-navigation"
-          className={`fixed right-0 top-0 z-50 h-dvh w-[88vw] max-w-sm border-l border-white/25 bg-[rgba(248,251,255,0.985)] px-5 pb-6 pt-20 shadow-[0_24px_90px_rgba(15,23,42,0.24)] backdrop-blur-[28px] transition-transform duration-300 lg:hidden ${
+          className={`fixed right-0 top-0 z-50 h-dvh-safe w-[88vw] max-w-sm border-l border-white/25 bg-[rgba(248,251,255,0.985)] px-5 pb-6 pt-20 shadow-[0_24px_90px_rgba(15,23,42,0.24)] backdrop-blur-[28px] transition-transform duration-300 lg:hidden ${
             isMobileMenuOpen ? "translate-x-0" : "translate-x-full pointer-events-none"
           }`}
           aria-hidden={!isMobileMenuOpen}

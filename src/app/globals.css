@@ -16,6 +16,9 @@
     --accent-primary: 47 111 237;
     --accent-soft: 211 228 255;
     --accent-warm: 201 99 37;
+
+    /* Fixed-header offset used everywhere a sticky/fixed header sits on top. */
+    --header-offset: 64px;
   }
 
   .dark {
@@ -36,6 +39,11 @@
   html {
     @apply overflow-x-hidden w-full;
     scroll-behavior: smooth;
+    /* Prevent in-page anchors from landing under the fixed header. */
+    scroll-padding-top: var(--header-offset);
+    /* iOS Safari: keep momentum scroll consistent with other desktop browsers. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   body {
@@ -43,10 +51,29 @@
     font-family: var(--font-body), sans-serif;
     color: rgb(var(--text-primary));
     background: rgb(var(--bg-page));
+    /* Normalize text rendering across Safari / Chromium / Firefox so the
+       same weight reads the same on every desktop browser. */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   .dark body {
     background: rgb(var(--bg-page));
+  }
+
+  /* Ensure form controls and buttons inherit the same font Safari would
+     otherwise override with its system stack. */
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  /* Safari leaves a 1px artifact around focused buttons. */
+  button:focus {
+    outline: none;
   }
 }
 
@@ -63,11 +90,21 @@
     @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
   }
 
+  /* Was using color-mix(), which Safari <16.4 and some early WebKit builds
+     don't render. Switched to fixed rgba() so every browser sees the same
+     translucent background. */
   .glass-panel {
-    @apply border backdrop-blur-2xl transition-all duration-300;
-    background: color-mix(in srgb, rgb(var(--bg-panel)) 72%, white 28%);
-    border-color: color-mix(in srgb, rgb(var(--border-soft)) 84%, white 16%);
+    @apply border transition-all duration-300;
+    background: rgba(252, 254, 255, 0.72);
+    border-color: rgba(214, 224, 239, 0.92);
     box-shadow: 0 18px 60px rgba(15, 23, 42, 0.08);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+  }
+
+  .dark .glass-panel {
+    background: rgba(13, 18, 28, 0.68);
+    border-color: rgba(44, 53, 68, 0.92);
   }
 
   .surface-panel {
@@ -84,8 +121,24 @@
 
   .surface-muted {
     @apply rounded-[1.35rem] border;
-    background: color-mix(in srgb, rgb(var(--bg-muted)) 82%, white 18%);
+    background: rgba(241, 246, 255, 0.88);
     border-color: rgb(var(--border-soft));
+  }
+
+  .dark .surface-muted {
+    background: rgba(18, 24, 36, 0.88);
+  }
+
+  /* A first-class frosted surface that works identically across Safari,
+     Chromium, and Firefox. */
+  .surface-frost {
+    background: rgba(255, 255, 255, 0.72);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+
+  .dark .surface-frost {
+    background: rgba(12, 16, 25, 0.72);
   }
 
   .eyebrow {
@@ -128,8 +181,27 @@
 }
 
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
+  /* Safari 17.4+ and Firefox 121+ support text-wrap: balance. Wrap it in a
+     @supports so older browsers don't get an unstyled fallback that looks
+     different from the supporting ones. */
+  @supports (text-wrap: balance) {
+    .text-balance {
+      text-wrap: balance;
+    }
+  }
+
+  /* `dvh` has weak Safari support on macOS 13 and iOS 15. Pair it with `vh`
+     so the fallback is still usable. Tailwind's `h-dvh` maps to `100dvh`. */
+  .h-dvh-safe {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  /* Explicit min-height: 0 resets help Safari respect aspect-ratio inside
+     grid/flex children. Chrome handles this implicitly. */
+  .aspect-safe {
+    min-height: 0;
+    min-width: 0;
   }
 }
 
@@ -161,7 +233,9 @@
   }
 }
 
-/* Premium Scrollbar */
+/* Cross-browser scrollbar. WebKit gets the custom painted scrollbar, Firefox
+   gets the equivalent via the standard CSS scrollbar properties so the two
+   experiences match. */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -174,4 +248,19 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   @apply bg-slate-400 dark:bg-slate-600;
+}
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.55) transparent;
+}
+
+.dark html {
+  scrollbar-color: rgba(71, 85, 105, 0.65) transparent;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --header-offset: 72px;
+  }
 }

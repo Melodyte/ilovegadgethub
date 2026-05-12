@@ -41,7 +41,9 @@ export function DeviceCard({ device, compact = false }: DeviceCardProps) {
           sizes={compact ? "(max-width: 640px) 44vw, (max-width: 1024px) 22vw, 14vw" : "(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 20vw"}
           quality={compact ? 80 : 85}
         />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.38),transparent_58%)] mix-blend-screen"></div>
+        {/* Subtle top-down gloss. Plain gradient — no mix-blend-mode because
+            Safari clips it differently from Chromium. */}
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.22),transparent_58%)]" />
       </div>
       <div className="flex flex-1 flex-col justify-between">
         <div className="px-1">
