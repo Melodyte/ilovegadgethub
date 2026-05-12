@@ -66,10 +66,26 @@ function sanitize(html: string): string {
       if (!parent) continue;
 
       if (BLOCK_CONVERTS.has(el.tagName)) {
-        // Replace with a <p> wrapping the children (preserves block spacing).
-        const p = doc.createElement("p");
-        while (el.firstChild) p.appendChild(el.firstChild);
-        parent.replaceChild(p, el);
+        // If children already contain block-level elements (p, h2, ul, etc.),
+        // just unwrap — don't nest blocks inside a new <p>.
+        const hasBlockChild = [...el.children].some(
+          (child) => ALLOWED_TAGS.has(child.tagName) && /^(P|H[1-6]|UL|OL|LI|BLOCKQUOTE)$/.test(child.tagName)
+        );
+        if (hasBlockChild) {
+          // Unwrap: move children up.
+          while (el.firstChild) parent.insertBefore(el.firstChild, el);
+          parent.removeChild(el);
+        } else {
+          // No block children — wrap text content in a <p>.
+          const p = doc.createElement("p");
+          while (el.firstChild) p.appendChild(el.firstChild);
+          // Only insert if there's actual content.
+          if (p.textContent?.trim()) {
+            parent.replaceChild(p, el);
+          } else {
+            parent.removeChild(el);
+          }
+        }
       } else {
         // Inline unknown (SPAN, FONT, etc.): unwrap (keep children in place).
         while (el.firstChild) parent.insertBefore(el.firstChild, el);
@@ -199,7 +215,7 @@ export function RichTextEditor({
         onBlur={emitChange}
         onPaste={handlePaste}
         data-placeholder={placeholder}
-        className={`prose prose-slate max-w-none overflow-y-auto px-4 py-3 font-sans text-sm text-slate-800 outline-none ${minHeightClassName} max-h-[420px] [&:empty:before]:pointer-events-none [&:empty:before]:text-slate-400 [&:empty:before]:content-[attr(data-placeholder)] [&_*]:font-sans [&_blockquote]:border-l-4 [&_blockquote]:border-slate-300 [&_blockquote]:pl-4 [&_h2]:mt-2 [&_h2]:font-sans [&_h2]:text-lg [&_h3]:font-sans [&_li]:my-1 [&_p]:font-sans [&_strong]:font-semibold`}
+        className={`prose prose-slate max-w-none overflow-y-auto px-4 py-3 font-sans text-sm text-slate-800 outline-none ${minHeightClassName} max-h-[420px] [&:empty:before]:pointer-events-none [&:empty:before]:text-slate-400 [&:empty:before]:content-[attr(data-placeholder)] [&_*]:font-sans [&_blockquote]:border-l-4 [&_blockquote]:border-slate-300 [&_blockquote]:pl-4 [&_h2]:mt-4 [&_h2]:mb-2 [&_h2]:font-sans [&_h2]:text-lg [&_h3]:font-sans [&_li]:my-1 [&_p]:my-3 [&_p]:font-sans [&_strong]:font-semibold`}
       />
     </div>
   );
